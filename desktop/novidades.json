@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.3.4",
+    "date": "2026-11-29",
+    "titulo": "Knobs do teclado respondem na hora",
+    "itens": [
+      "Girar um knob do seu controlador (filtro, volume etc.) muda o som na hora, sem esperar a tela, mesmo com a janela do AURA atrás de outra ou minimizada.",
+      "Pitch bend e modulação ficaram mais leves: o som muda na hora e o desenho das rodas é atualizado junto com a tela."
+    ]
+  },
+  {
     "version": "1.3.3",
     "date": "2026-11-29",
     "titulo": "Menos atraso e teclado por cabo USB",
