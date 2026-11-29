@@ -1128,7 +1128,12 @@
   // Erros que não devem travar o som são registrados em vez de sumir: abra o app com ?debug para vê-los no console, ou use window.__auraErros
   function dbg(e){ try{ const m=String((e&&e.message)||e); (window.__auraErros=window.__auraErros||[]).push(m); if(window.__auraErros.length>50) window.__auraErros.shift(); if(/[?&]debug\b/.test(location.search)) console.warn('[AURA]',e); }catch(_){ /* o próprio registro nunca pode quebrar o app */ } }
   window.auraDbg=dbg;
-  function knobChanged(k){ drawKnob(k); applyAll(); if(k.tune) retune(); if(ctx && gate){ if(LIVE_F[k.id]) trackFilter(); else if(k.id==='s') amp.gain.setTargetAtTime(P.s, ctx.currentTime, 0.03); } setDirty(true); flashParam(k); if(k.dial) k.dial.setAttribute('aria-valuetext',k.fmt(P[k.id])); }
+  function knobChanged(k){ drawKnob(k); knobSound([k]); setDirty(true); flashParam(k); if(k.dial) k.dial.setAttribute('aria-valuetext',k.fmt(P[k.id])); }
+  // parte sonora de um ou mais knobs (uma vez só para o grupo)
+  function knobSound(ks){ applyAll(); if(ks.some(k=>k.tune)) retune();
+    if(ctx && gate){ if(ks.some(k=>LIVE_F[k.id])) trackFilter(); if(ks.some(k=>k.id==='s')) amp.gain.setTargetAtTime(P.s, ctx.currentTime, 0.03); } }
+  // parte visual (desenho, preset alterado, nome no visor, leitor de tela)
+  function knobView(k){ drawKnob(k); setDirty(true); flashParam(k); if(k.dial) k.dial.setAttribute('aria-valuetext',k.fmt(P[k.id])); }
   KNOBS.forEach(k=>{
     const w=document.createElement('div'); w.className='kn'+(k.size?' '+k.size:'');
     w.innerHTML='<div class="dial"><div class="mk"></div><div class="cap"></div></div><label>'+k.label+'</label><output></output><span class="cc"></span>';
@@ -1206,10 +1211,15 @@
   function clearTarget(){ learnTarget=null; document.querySelectorAll('.target').forEach(e=>e.classList.remove('target')); }
   function applyCC(cc,val){
     const k=KN[ccMap[cc]]; if(!k) return false;
-    P[k.id]=toVal(k,val/127); pendK.add(k); if(!pendRaf) pendRaf=requestAnimationFrame(flushK); return true;
+    P[k.id]=toVal(k,val/127);
+    // o som muda na hora (no máximo a cada 4 ms, para uma rajada de mensagens não pesar); o desenho do knob espera o próximo quadro da tela
+    pendS.add(k); const dt=performance.now()-sLast; if(dt>=4) flushS(); else if(!sT) sT=setTimeout(flushS,4-dt);
+    pendK.add(k); if(!pendRaf) pendRaf=requestAnimationFrame(flushK); return true;
   }
-  const pendK=new Set(); let pendRaf=0;      // várias mensagens de CC por quadro viram uma só atualização de tela e de áudio
-  function flushK(){ pendRaf=0; const a=[...pendK]; pendK.clear(); a.forEach(k=>knobChanged(k)); }
+  const pendK=new Set(); let pendRaf=0;      // várias mensagens de CC por quadro viram uma só atualização de tela
+  function flushK(){ pendRaf=0; const a=[...pendK]; pendK.clear(); a.forEach(k=>knobView(k)); }
+  const pendS=new Set(); let sT=0, sLast=0;  // som dos knobs girados pelo controlador: aplicado na hora, sem esperar a tela
+  function flushS(){ sT=0; sLast=performance.now(); const a=[...pendS]; pendS.clear(); if(a.length) knobSound(a); }
   const lastCC = {}, lastActT = {};
   const liteOn=()=>G.lite===1||(G.lite!==2&&liteAuto); let liteAuto=false;
   const actAt={};
@@ -2268,8 +2278,10 @@
     whP.querySelector('.notch').style.top=(50-bend*40)+'%'; whP.querySelector('.roll').style.setProperty('--off',(-bend*18)+'px');
     whM.querySelector('.notch').style.top=(90-mod*80)+'%';  whM.querySelector('.roll').style.setProperty('--off',(-mod*36)+'px');
   }
-  function setBend(v,spring){ bend=Math.max(-1,Math.min(1,v)); whP.querySelector('.notch').classList.toggle('spring',!!spring); updateDetune(); drawWheels(); }
-  function setMod(v){ mod=Math.max(0,Math.min(1,v)); updateDetune(); drawWheels(); }
+  // rodas: o som muda na hora; o desenho das rodas é agrupado no próximo quadro da tela
+  let wheelRaf=0; const drawWheelsSoon=()=>{ if(!wheelRaf) wheelRaf=requestAnimationFrame(()=>{ wheelRaf=0; drawWheels(); }); };
+  function setBend(v,spring){ bend=Math.max(-1,Math.min(1,v)); updateDetune(); whP.querySelector('.notch').classList.toggle('spring',!!spring); drawWheelsSoon(); }
+  function setMod(v){ mod=Math.max(0,Math.min(1,v)); updateDetune(); drawWheelsSoon(); }
   function wheel(el,fn,onEnd){
     let on=false;
     const upd=e=>{ const r=el.getBoundingClientRect(); fn(e.clientY,r); };
