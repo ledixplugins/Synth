@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.3.3",
+    "date": "2026-11-29",
+    "titulo": "Menos atraso e teclado por cabo USB",
+    "itens": [
+      "O teclado conectado por cabo USB passa a funcionar assim que o AURA abre, sem precisar tocar na tela antes.",
+      "O som sai mais rápido: o AURA pede ao computador o menor tempo de resposta de áudio possível.",
+      "Com cabo e Bluetooth ligados ao mesmo tempo, vale o cabo (mais rápido) e o Bluetooth fica de reserva, sem notas repetidas.",
+      "Novo ajuste em Ajustes › Ao vivo › Latência do áudio: mostra o atraso medido e permite usar o modo SEGURA se ouvir estalos."
+    ]
+  },
+  {
     "version": "1.3.2",
     "date": "2026-11-26",
     "titulo": "Chaves de cortesia",

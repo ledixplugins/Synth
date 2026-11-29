@@ -1,5 +1,5 @@
 // AURA Synth — app desktop. © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
-const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog, powerSaveBlocker } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const cortesia = require('./cortesia');
 const { pathToFileURL } = require('url');
@@ -17,6 +17,12 @@ let ativa = null, buildEmbutido = 0, versaoEmbutida = '0', ultimo = null;   // u
 // O nome mudou para AURA Synth, mas os dados (presets, setlists, mapeamentos, licença, atualizações) continuam
 // na pasta do nome antigo: assim nada se perde para quem já usava o app. Precisa vir antes de qualquer uso de userData.
 try { app.setPath('userData', path.join(app.getPath('appData'), 'AURA Synth Bass')); } catch (e) {}
+
+// Ao vivo nenhuma nota pode atrasar: o sistema não deve "adormecer" o AURA nem desacelerar a página
+// quando a janela está atrás de outra (App Nap no Mac, economia de energia no Windows).
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'aura', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -84,6 +90,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('aura://')) e.preventDefault(); });
 }
 app.whenReady().then(() => {
+  try { powerSaveBlocker.start('prevent-app-suspension'); } catch (e) {}
   const root = path.join(__dirname, '..', 'app');
   try { const b = JSON.parse(fs.readFileSync(path.join(root, 'build.json'), 'utf8')); buildEmbutido = b.build || 0; versaoEmbutida = b.version || '0'; } catch (e) {}
   try { ativa = upd.raizAtiva(updBase(), UPDATE_PUB, SHELL_API); if (ativa && ativa.build <= buildEmbutido) ativa = null; } catch (e) { ativa = null; }

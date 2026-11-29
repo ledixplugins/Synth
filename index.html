@@ -627,6 +627,7 @@
   #mAt::before{background:#30d158 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/17px 17px no-repeat}
   #mHold::before{background:#30d158 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E") center/17px 17px no-repeat}
   #mLite::before{background:#ffd60a url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 13h6l-1 8 8-10h-6z'/%3E%3C/svg%3E") center/17px 17px no-repeat}
+  #mLat::before{background:#0a84ff url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2.5M9 2h6'/%3E%3C/svg%3E") center/17px 17px no-repeat}
   #mSafe::before{background:#ff453a url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'/%3E%3C/svg%3E") center/17px 17px no-repeat}
   #mBle::before{background:#5e5ce6 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 8l10 8-5 4V4l5 4-10 8'/%3E%3C/svg%3E") center/17px 17px no-repeat}
   #mMidi::before{background:#5e5ce6 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h16v9H4zM8 9V5m8 4V5M8 14h.01M12 14h.01M16 14h.01'/%3E%3C/svg%3E") center/17px 17px no-repeat}
@@ -820,9 +821,10 @@
       <button id="mHold" class="btn row">Hold<em id="mHoldSt">—</em></button>
   </div></section>
   <section class="ios-s"><h4>Ao vivo</h4><div class="ios-g">
+      <button id="mLat" class="btn row">Latência do áudio<em id="mLatSt">MÍNIMA</em></button>
       <button id="mLite" class="btn row">Modo leve (poupa CPU)<em id="mLiteSt">AUTO</em></button>
       <button id="mSafe" class="btn row">Preset de emergência</button>
-  </div><div class="ios-f">O modo leve desliga reverb e efeitos quando o aparelho não dá conta. O preset de emergência carrega um baixo simples e seguro.</div></section>
+  </div><div class="ios-f">Latência mínima: o som sai o mais rápido que o aparelho permite. Se ouvir estalos, use SEGURA (vale ao reabrir o AURA). O modo leve desliga reverb e efeitos quando o aparelho não dá conta. O preset de emergência carrega um baixo simples e seguro.</div></section>
   <section class="ios-s"><h4>Controlador</h4><div class="ios-g">
       <button id="mBle" class="btn row">Bluetooth<em id="mBleSt">—</em></button>
       <button id="mMidi" class="btn row">USB / MIDI do sistema<em id="mMidiSt">—</em></button>
@@ -1821,7 +1823,10 @@
     if(window.AuraLic && !window.AuraLic.ok()){ window.AuraLic.show(); return; }
     if(window.AuraDemo && !window.AuraDemo.allow()) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC({latencyHint:'interactive'}); ctx.onstatechange=()=>audioState();
+    // Latência: MÍNIMA pede ao sistema o menor buffer de áudio possível (o navegador ajusta ao limite do aparelho).
+    // SEGURA usa o buffer padrão "interativo", para aparelhos que estalam com o buffer mínimo.
+    try{ ctx = new AC({latencyHint: G.lat===1 ? 'interactive' : 0}); }catch(e){ dbg(e); ctx = new AC({latencyHint:'interactive'}); }
+    ctx.onstatechange=()=>audioState();
     if(window.AuraDemo) window.AuraDemo.start(ctx);
     amp = ctx.createGain(); amp.gain.value = 0;
     comp = ctx.createDynamicsCompressor();
@@ -2016,12 +2021,12 @@
   function coreOn(n, vel, fromArp){
     if(!ctx) return; if(ctx.state!=='running') ctx.resume();
     held.delete(n); stack = stack.filter(x=>x!==n); stack.push(n);
-    if(!fromArp) markKey(n,true);
-    if(gate && pickNote()!==n) return;                    // prioridade grave/aguda: esta nota não assume a voz
+    if(gate && pickNote()!==n){ if(!fromArp) markKey(n,true); return; }      // prioridade grave/aguda: esta nota não assume a voz
     lastNote = n;
     if(!gate){ setPitch(n,true); noteStart(); triggerEnv(vel||100); }
     else if(!P.leg){ setPitch(n,false); noteStart(); triggerEnv(vel||100); }          // legato desligado: cada nota redispara os envelopes
     else { setPitch(n,false); velApply(vel||100); trackFilter(); }
+    if(!fromArp) markKey(n,true);                         // a tecla na tela acende depois: o som sai primeiro
   }
   function coreOff(n, fromArp){ realOff(n, fromArp); }
   function realOff(n, fromArp){
@@ -2363,7 +2368,7 @@
     if(cmd===0x90 && d2>0){
       if(learnMode && learnTarget && learnTarget.startsWith('act:')){ learnMsgIn('n',rawN,chn); return; }
       if(actN()){ doAct(actN()); return; }
-      followKb(d1); noteOn(d1,d2);
+      noteOn(d1,d2); followKb(d1);                    // som primeiro, tela depois
     }
     else if(cmd===0x80 || (cmd===0x90&&d2===0)){ if(actN()) return; noteOff(d1); }
     else if(cmd===0xD0){ setAT(d1/127); }
@@ -2379,12 +2384,15 @@
     }
   }
   let bleDev=null, bleName='';
+  // Cabo USB (ou MIDI do sistema) conectado: ele vale e o Bluetooth direto fica só de reserva (o Bluetooth chega mais tarde
+  // e repetiria as notas com atraso). Se o cabo sair, o Bluetooth volta a tocar sozinho.
+  const viaCabo=()=>!!(midi && midi.inputs && midi.inputs.size>0);
   let lastInputs=0;
   function refreshInputs(){
     const names=[]; if(midi) midi.inputs.forEach(inp=>{ inp.onmidimessage=onMsg; names.push(inp.name||'ENTRADA MIDI'); });
     if(names.length<lastInputs){ allOff(); setBend(0); }      // controlador saiu: nenhuma nota fica presa
     lastInputs=names.length;
-    if(bleName) names.unshift(bleName+' (BLUETOOTH)');
+    if(bleName){ if(names.length) names.push(bleName+' (BLUETOOTH · RESERVA)'); else names.unshift(bleName+' (BLUETOOTH)'); }
     midiShort = names.length ? names[0].toUpperCase() : (midi ? 'SEM DISPOSITIVO' : midiShort); renderOled();
   }
   async function connectMidi(silent){
@@ -2392,6 +2400,13 @@
     try{ midi=await navigator.requestMIDIAccess({sysex:false}); midi.onstatechange=refreshInputs; refreshInputs(); if(silent!==true) say('MIDI: '+midiShort); }
     catch(err){ if(!bleName){ midiShort='PERMISSÃO DE MIDI NEGADA'; renderOled(); } }
   }
+  // Liga o MIDI do sistema (cabo USB) assim que o AURA abre, sem esperar um toque na tela
+  if(!triedMidi && navigator.requestMIDIAccess){ triedMidi=true; connectMidi(true); }
+  // No app instalado o áudio também liga sozinho ao abrir (lá não é preciso tocar na tela primeiro):
+  // assim a primeira nota do teclado já sai, sem esperar o motor de áudio carregar.
+  if(window.auraDesktop){ const ligaAudio=()=>{ if(!ctx && (!window.AuraLic || window.AuraLic.ok())) initAudio(); };
+    const espera=()=>{ if(window.__licReady) ligaAudio(); else setTimeout(espera,150); }; setTimeout(espera,0);      // espera a licença ser conferida
+    window.addEventListener('aura-licensed',ligaAudio); }
   // ---- MIDI por Bluetooth direto pela página (o pareamento nos ajustes do aparelho não cria a ligação MIDI)
   const BLE_SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700', BLE_CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
   let bleStatus=0, bleShowAll=false; const bleHooked=new WeakSet();
@@ -2405,7 +2420,7 @@
       if(hi<0x80 || hi===0xF0){ while(i<n && !(dv.getUint8(i)&0x80)) i++; continue; }
       const need=(hi===0xC0||hi===0xD0)?1:2, d=[bleStatus];
       while(d.length<=need && i<n && !(dv.getUint8(i)&0x80)){ d.push(dv.getUint8(i)); i++; }
-      if(d.length===need+1) onMsg({data:d});
+      if(d.length===need+1 && !viaCabo()) onMsg({data:d});
     }
   }
   async function bleLink(dev){
@@ -2481,6 +2496,10 @@
       else if(cpuStrike>0) cpuStrike--; }
     cpuT=n; cpuC=c; },1000);
   const LITE_N=['AUTO','LIGADO','DESLIG.'];
+  function drawLat(){ let ms=''; try{ if(ctx){ const v=((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000; if(v>0) ms=' · '+Math.round(v)+' MS'; } }catch(e){ dbg(e); }
+    $('mLatSt').textContent=(G.lat===1?'SEGURA':'MÍNIMA')+ms; }
+  $('mLat').addEventListener('click',()=>{ G.lat=G.lat===1?0:1; gSave(); drawLat(); say('LATÊNCIA '+(G.lat===1?'SEGURA':'MÍNIMA')+' · VALE AO REABRIR O AURA',3500); });
+  $('menuBtn').addEventListener('click',drawLat); drawLat();
   function drawLite(){ $('mLiteSt').textContent=LITE_N[G.lite|0]+(G.lite===0&&liteAuto?' · ATIVO':''); }
   $('mLite').addEventListener('click',()=>{ G.lite=((G.lite|0)+1)%3; liteAuto=false; cpuStrike=0; gSave(); drawLite(); fxApply(); say('MODO LEVE: '+LITE_N[G.lite],1800); });
   $('menuBtn').addEventListener('click',drawLite); drawLite();
