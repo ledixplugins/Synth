@@ -333,6 +333,9 @@ static void aura_render(int32_t *out, uint32_t n)
     const aura_d_t *d = &aura_dd[aura_cur];
     uint32_t i0;
     aura_events(d);
+#ifdef AURA_PAD_RENDER
+    AURA_PAD_RENDER(n);                         /* o banco PADS (aura_pads_dsp.h), somado antes da saturação de saída */
+#endif
     for (i0 = 0; i0 < n; i0 += AURA_AB) {
         uint32_t nb = n - i0 < AURA_AB ? n - i0 : AURA_AB, i;
         int32_t *o = out + 2u * i0;
@@ -451,6 +454,9 @@ static void aura_render(int32_t *out, uint32_t n)
                 y += m16(r0 + (((r1 - r0) >> 8) * df), d->xm_wet);
                 AV.cw++;
             }
+#ifdef AURA_PAD_RENDER
+            y += aura_pad_buf[i0 + i];
+#endif
             y = m16(clip24(y), aura_vol15 << 1);
             y >>= 9;                                             /* Q24 -> Q15 */
             o[2u * i] = y; o[2u * i + 1u] = y;

@@ -17,7 +17,8 @@ resgate por USB) e instale de novo.
 | --- | --- |
 | Teclas | o AURA, monofônico, com velocidade, legato e glide como no app; também saem por USB-MIDI |
 | Pads | escolhem o preset do banco (cor = família, branco = o atual) |
-| `<` `>` | banco anterior / próximo (36 presets em 3 bancos) |
+| `<` `>` | banco anterior / próximo: 3 bancos de presets (36) e o banco PADS |
+| Banco PADS | pads escolhem o som do AURA Pad, teclas escolhem o tom (a mesma tecla de novo para); K2 volume, K3 tom |
 | K1 | volume geral |
 | K2, K3, K4 | SUB, GLIDE, preset anterior/próximo |
 | K5..K8 | CORTE, RESSONÂNCIA, ENVELOPE, DRIVE |

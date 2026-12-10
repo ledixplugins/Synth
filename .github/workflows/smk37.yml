@@ -45,6 +45,9 @@ jobs:
             mkdir -p build/telas
             gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src -Ifirmware/gen tests/aura_ui_test.c -o build/aura_ui_test
             build/aura_ui_test build/telas
+            # o banco PADS: sem estouro, sem estalo, silêncio depois de parar
+            gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_pads_test.c -o build/aura_pads_test -lm
+            build/aura_pads_test build
             # toolchain e SDK
             sh tools/get_toolchain.sh
             for i in 1 2 3; do

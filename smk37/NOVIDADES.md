@@ -1,5 +1,12 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 0.3
+- Banco PADS (o 4º banco, depois dos 3 de presets): 16 pads do AURA Pad tocando sem fim por baixo do baixo.
+- Cada pad toca por um botão de pad (o som) ou pela tecla do teclado da nota (o tom): como no AURA Pad, a mesma tecla
+  de novo para, outra tecla cruza para o novo tom, outro pad cruza para o novo som. Entra e sai em 4 s.
+- No banco PADS: K2 volume do pad, K3 tom; os pads acendem na cor da família (Worship, Analog, Shimmer, Dark), o que
+  toca em branco. O pad segue tocando quando você volta aos bancos do baixo.
+
 ## 0.2
 - Tela no visual do app: painel grafite com laterais de madeira, a marca AURA SYNTH, o visor preto com o texto ciano
   ("01 WORSHIP SYNTH BASS" e a onda do OSC 1), knobs prateados com o valor em âmbar (CUTOFF, RESSON, ENV, DRIVE, SUB,

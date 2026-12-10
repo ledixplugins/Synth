@@ -157,8 +157,8 @@ static void ui_wave_icon(int32_t x, int32_t y, int32_t w, uint16_t c)   /* a for
         prev = v;
     }
 }
-/* o visor: linha 1 = preset (ou o controle mexido, em âmbar), linha 2 = banco e oitava */
-static void ui_screen(uint32_t idx, int32_t wave, uint32_t edited, const char *flash, uint32_t bank, uint32_t nbank, int32_t oct)
+/* o visor: linha 1 = preset (ou o controle mexido, em âmbar), linha 2 = oitava, banco e o pad (montada pelo aura.c) */
+static void ui_screen(uint32_t idx, int32_t wave, uint32_t edited, const char *flash, const char *line2)
 {
     char s[48], *p;
     cv_begin(228, 54, UI_BG);
@@ -174,9 +174,7 @@ static void ui_screen(uint32_t idx, int32_t wave, uint32_t edited, const char *f
         if (edited) ui_put(p, " *");
         ui_text(44, 9, &FONT_S, s, UI_OLED);
     }
-    p = ui_put(s, "OCT "); *p++ = oct < 0 ? '-' : '+'; *p++ = (char)('0' + (oct < 0 ? -oct : oct));
-    p = ui_put(p, "   BANCO "); p = ui_u(p, bank + 1u); p = ui_put(p, "/"); ui_u(p, nbank);
-    ui_text(12, 31, &FONT_S, s, UI_OLED_DIM);
+    ui_text(12, 31, &FONT_S, line2, UI_OLED_DIM);
     cv_blit(6, 40);
 }
 static void ui_filter(const aura_patch_t *c, int32_t pcut, int32_t pres, int32_t penv, int32_t pdrv)
@@ -209,6 +207,29 @@ static void ui_bottom(const aura_patch_t *c, int32_t psub, int32_t pgl, int32_t 
     cv_line(xd, ys, xs, ys, UI_OLED);
     cv_line(xs, ys, xr, y0 + h - 3, UI_OLED);
     ui_text_c(x0 + w / 2, 54, &FONT_S, "ENVELOPE", UI_LABEL);
+    cv_blit(6, 168);
+}
+static const char *const UI_NOTE[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+/* banco PADS: VOL PAD e TOM nos knobs K2 e K3, e o nome do pad num visor pequeno */
+static void ui_bottom_pads(int32_t volpct, uint32_t tom, const char *name, uint32_t playing)
+{
+    char v[16], a[24], *b;
+    int32_t x0 = 120, y0 = 8, w = 100, h = 40, n;
+    cv_begin(228, 72, UI_BG);
+    cv_rect(6, 0, 216, 1, UI_LINE);
+    ui_put(ui_u(v, (uint32_t)volpct), "%"); ui_knob(28, 22, volpct * 10, "VOL PAD", v);
+    ui_knob(85, 22, (int32_t)tom * 1000 / 11, "TOM", UI_NOTE[tom % 12u]);
+    cv_rect(x0 - 2, y0 - 2, w + 4, h + 4, UI_LINE);
+    cv_rect(x0, y0, w, h, UI_SCREEN);
+    for (n = 0; name[n] && n < 23; n++) a[n] = name[n];
+    a[n] = 0;
+    b = 0;                                      /* quebra o nome em duas linhas de até 12 letras, num espaço */
+    if (n > 12) { int32_t k; for (k = 12; k > 0; k--) if (a[k] == ' ') { a[k] = 0; b = a + k + 1; break; } if (!b) { b = a + 12; } }
+    if (b && b == a + 12) { char t[24]; int32_t k; for (k = 0; a[12 + k]; k++) t[k] = a[12 + k]; t[k] = 0; a[12] = 0;
+        ui_text_c(x0 + w / 2, y0 + 3, &FONT_S, a, playing ? UI_OLED : UI_OLED_DIM); ui_text_c(x0 + w / 2, y0 + 21, &FONT_S, t, playing ? UI_OLED : UI_OLED_DIM); }
+    else if (b) { ui_text_c(x0 + w / 2, y0 + 3, &FONT_S, a, playing ? UI_OLED : UI_OLED_DIM); ui_text_c(x0 + w / 2, y0 + 21, &FONT_S, b, playing ? UI_OLED : UI_OLED_DIM); }
+    else ui_text_c(x0 + w / 2, y0 + 12, &FONT_S, a, playing ? UI_OLED : UI_OLED_DIM);
+    ui_text_c(x0 + w / 2, 54, &FONT_S, playing ? "TOCANDO" : "PARADO", playing ? UI_AMBER : UI_LABEL);
     cv_blit(6, 168);
 }
 static void ui_global(uint32_t ch, uint32_t load, const char *ver)

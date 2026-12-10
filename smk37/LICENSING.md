@@ -3,7 +3,8 @@
 **AURA Synth para o SMK-37 Pro** (© 2026 Thiago R. Galvão, Ledix Plugins) é Dinghy com o app trocado: `firmware/src/aura.c`,
 `aura_dsp.h`, `aura_gen.h`, `tools/gen_aura.js`, `tools/make_installer.py`, `web/instalar.html`, `tests/aura_*`, sob a mesma
 GPL-3.0. A página de instalação traz `web/fm1ota.js` e `web/fm1pkg.js` do instalador web do Felucca (Leo Kuroshita,
-Hügelton Instruments, GPL-3.0), como o FMEL-1 (AntonioAltea) os carrega. O resto abaixo é o texto do Dinghy.
+Hügelton Instruments, GPL-3.0), como o FMEL-1 (AntonioAltea) os carrega. As gravações do banco PADS (`firmware/src/aura_pads.h`, geradas por `tools/gen_pads.py` a partir do AURA Pad) são
+© 2026 Thiago R. Galvão, todos os direitos reservados: não são GPL, valem só dentro deste firmware. O resto abaixo é o texto do Dinghy.
 
 
 Dinghy is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in

@@ -25,7 +25,11 @@ static void app_idle(void);
 #if BOARD_SMK37
 #include "smk_wheel.h"
 #endif
+static void aura_pad_render(uint32_t n);
+static int32_t aura_pad_buf[512];
+#define AURA_PAD_RENDER(n) aura_pad_render(n)   /* o banco PADS soma na saída do motor (aura_dsp.h) */
 #include "aura_dsp.h"
+#include "aura_pads_dsp.h"
 
 /* ---- a ponte com o motor */
 static volatile uint32_t load_pct;              /* uso do processador pelo áudio, % (o maior dos últimos blocos) */
@@ -139,11 +143,14 @@ static uint32_t idle_ok;                        /* só durante os desenhos do ap
 static void app_idle(void) { if (idle_ok) midi_poll(1); }
 
 /* ---- o que fica guardado */
-#define SET_VER 1u
-static struct { uint8_t ver, oct, ch, preset; } set = {SET_VER, 0, 0, 0};
+#define SET_VER 2u
+static struct { uint8_t ver, oct, ch, preset, pad, tom, padvol, r; } set = {SET_VER, 0, 0, 0, 0, 0, 80, 0};
 static void set_load(void)
 {
-    if (settings_load(&set, sizeof set) || set.ver != SET_VER) { set.ver = SET_VER; set.oct = 0; set.ch = 0; set.preset = 0; }
+    if (settings_load(&set, sizeof set) || set.ver != SET_VER) { set.ver = SET_VER; set.oct = 0; set.ch = 0; set.preset = 0; set.pad = 0; set.tom = 0; set.padvol = 80; }
+    if (set.pad >= AURA_NPADS) set.pad = 0;
+    if (set.tom > 11u) set.tom = 0;
+    if (set.padvol > 100u) set.padvol = 80;
     if ((int8_t)set.oct < -2 || (int8_t)set.oct > 2) set.oct = 0;
     if (set.ch > 16u) set.ch = 0;
     if (set.preset >= AURA_NPRESETS) set.preset = 0;
@@ -153,14 +160,28 @@ static void set_load(void)
 static const uint8_t FAM_RGB[8][3] = {
     {255, 140, 20}, {40, 90, 255}, {255, 30, 20}, {150, 40, 255}, {20, 200, 60}, {0, 200, 200}, {255, 220, 0}, {255, 60, 160},
 };
-#define NBANK ((AURA_NPRESETS + 15u) / 16u)
+#define NSYN ((AURA_NPRESETS + 15u) / 16u)       /* os bancos de presets do baixo */
+#define PADBANK NSYN                            /* e o banco PADS, depois deles */
+#define NBANK (NSYN + 1u)
 
 #include "aura_ui.h"
 
+static const uint8_t PADFAM_RGB[4][3] = {{255, 140, 20}, {40, 90, 255}, {120, 220, 255}, {150, 40, 255}};   /* worship analog shimmer dark */
 static void pads_light(uint32_t bank)
 {
 #if BOARD_SMK37
     uint32_t k;
+    if (bank == PADBANK) {                      /* PADS: a cor da família; o que toca, branco; o escolhido parado, a cor forte */
+        for (k = 0; k < 16u; k++) {
+            const uint8_t *c = PADFAM_RGB[AURA_PAD_FAM[k % AURA_NPADS] & 3];
+            if (k >= AURA_NPADS) padled_set(k, 0, 0, 0);
+            else if ((int32_t)k == pad_now) padled_set(k, 255, 255, 255);
+            else if (k == set.pad) padled_set(k, c[0], c[1], c[2]);
+            else padled_set(k, (uint8_t)(c[0] / 10u), (uint8_t)(c[1] / 10u), (uint8_t)(c[2] / 10u));
+        }
+        padled_flush();
+        return;
+    }
     for (k = 0; k < 16u; k++) {
         uint32_t i = bank * 16u + k;
         if (i >= AURA_NPRESETS) { padled_set(k, 0, 0, 0); continue; }
@@ -172,6 +193,21 @@ static void pads_light(uint32_t bank)
 #else
     (void)bank;
 #endif
+}
+
+/* banco PADS: uma tecla escolhe o tom; sem pad tocando, começa; no mesmo tom, para; em outro, cruza (o AURA Pad) */
+static void pad_key(uint32_t note)
+{
+    uint32_t tom = note % 12u;
+    if (pad_now < 0) { set.tom = (uint8_t)tom; aura_pad_set_tom((int32_t)tom); aura_pad_play(set.pad); }
+    else if (tom == set.tom) aura_pad_stop();
+    else { set.tom = (uint8_t)tom; aura_pad_set_tom((int32_t)tom); }
+}
+static void pad_button(uint32_t pad)             /* um pad: toca esse som (no tom atual); o mesmo de novo, para */
+{
+    if (pad >= AURA_NPADS) return;
+    if ((int32_t)pad == pad_now) aura_pad_stop();
+    else { set.pad = (uint8_t)pad; aura_pad_play((int32_t)pad); }
 }
 
 static void app_main(void)
@@ -193,6 +229,7 @@ static void app_main(void)
     aura_init();
     load_preset(set.preset);
     bank = pre_idx / 16u;
+    aura_pad_set_tom(set.tom);
     lcd_fill(0, 0, 240, 240, UI_BG);
     ui_wood();
     ui_brand();
@@ -212,19 +249,24 @@ static void app_main(void)
 #else
             uint32_t vel = 100;
 #endif
-            if (down >> k & 1u) { held[k] = (uint8_t)(base + k); key_note(1, held[k], vel ? vel : 100u); }
-            if (up >> k & 1u) key_note(0, held[k], 0);
+            if (down >> k & 1u) {
+                if (bank == PADBANK) { held[k] = 0; pad_key(base + k); dirty = 1; t_change = fm1_ms; }
+                else { held[k] = (uint8_t)(base + k); key_note(1, held[k], vel ? vel : 100u); }
+            }
+            if (up >> k & 1u && held[k]) { key_note(0, held[k], 0); held[k] = 0; }
         }
 #if BOARD_SMK37
         while ((e = smk_extkey_take()) >= 0) {  /* as teclas de fora das 27: tecla << 8 | velocidade */
             uint32_t key = (uint32_t)e >> 8, vel = (uint32_t)e & 0x7Fu;
             if (key >= FM1_NKEY) continue;
-            if (vel) { ext_note[key] = (uint8_t)(base + key - SMK_KEY_F3); key_note(1, ext_note[key], vel); }
+            if (vel && bank == PADBANK) { pad_key(base + key - SMK_KEY_F3); dirty = 1; t_change = fm1_ms; }
+            else if (vel) { ext_note[key] = (uint8_t)(base + key - SMK_KEY_F3); key_note(1, ext_note[key], vel); }
             else if (ext_note[key]) { key_note(0, ext_note[key], 0); ext_note[key] = 0; }
         }
-        while ((e = smk_pad_take()) >= 0) {     /* pad: escolhe o preset (só ao bater, não ao soltar) */
+        while ((e = smk_pad_take()) >= 0) {     /* pad: escolhe o preset, ou no banco PADS toca o pad (só ao bater) */
             uint32_t pad = ((uint32_t)e >> 8) & 15u, vel = (uint32_t)e & 0x7Fu, i = bank * 16u + pad;
-            if (vel && i < AURA_NPRESETS) { load_preset(i); dirty = 1; t_change = fm1_ms; }
+            if (vel && bank == PADBANK) { pad_button(pad); dirty = 1; t_change = fm1_ms; }
+            else if (vel && i < AURA_NPRESETS) { load_preset(i); dirty = 1; t_change = fm1_ms; }
         }
         /* rodas e pedal */
         {
@@ -279,10 +321,16 @@ static void app_main(void)
         if ((e = fm1_enc_take(ENC_PRESETS)) != 0) {
             int32_t i = (int32_t)pre_idx + e;
             while (i < 0) i += AURA_NPRESETS;
-            load_preset((uint32_t)i % AURA_NPRESETS); bank = pre_idx / 16u; dirty = 1; t_change = fm1_ms;
+            load_preset((uint32_t)i % AURA_NPRESETS); if (bank != PADBANK) bank = pre_idx / 16u; dirty = 1; t_change = fm1_ms;
         }
-        pr_turn(PR_SUB, fm1_enc_take(ENC_SELECT));
-        pr_turn(PR_GLIDE, fm1_enc_take(ENC_ALGORITHM));
+        if (bank == PADBANK) {                  /* PADS: K2 volume do pad, K3 tom */
+            if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.padvol + e * 2; set.padvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
+            if ((e = fm1_enc_take(ENC_ALGORITHM)) != 0) { set.tom = (uint8_t)((((int32_t)set.tom + e) % 12 + 12) % 12); aura_pad_set_tom(set.tom); dirty = 1; t_change = fm1_ms; }
+        } else {
+            pr_turn(PR_SUB, fm1_enc_take(ENC_SELECT));
+            pr_turn(PR_GLIDE, fm1_enc_take(ENC_ALGORITHM));
+        }
+        aura_pad_vol = (int32_t)set.padvol * 65536 / 100;
         if (page == 1u) {
             if ((e = fm1_enc_take(ENC_KNOB1)) != 0) { int32_t c = (int32_t)set.ch + e; set.ch = (uint8_t)(c < 0 ? 0 : c > 16 ? 16 : c);
                 midi_ch = set.ch; dirty = 1; t_change = fm1_ms; drawn_page = ~0u; }
@@ -301,7 +349,8 @@ static void app_main(void)
         fm1_led_key(BTN_OCT_DOWN, oct < 0);
         fm1_led_key(BTN_OCT_UP, oct > 0);
         fm1_led_key(BTN_GLO, page == 1u);
-        if (lit_bank != bank || lit_pre != pre_idx) { lit_bank = bank; lit_pre = pre_idx; pads_light(bank); }
+        { uint32_t lp = pre_idx | (uint32_t)(pad_now + 1) << 8 | (uint32_t)set.pad << 16;   /* (o pad tocando e o escolhido também acendem) */
+          if (lit_bank != bank || lit_pre != lp) { lit_bank = bank; lit_pre = lp; pads_light(bank); } }
 
         /* tela: só o que mudou, no máximo a cada 40 ms (os knobs desenhados custam alguns ms) */
         if (fm1_ms - t_draw >= 40u) {
@@ -320,7 +369,20 @@ static void app_main(void)
                 ui_put(p, v);
             }
             h = pre_idx | edited << 7 | bank << 8 | (uint32_t)(oct + 2) << 12 | (showp != 255u ? (showp + 1u) << 16 | (uint32_t)pr_get(showp) << 20 : 0u);
-            if (h != drawn_scr) { drawn_scr = h; ui_screen(pre_idx, cur.wave, edited, showp != 255u ? fl : 0, bank, NBANK, oct); }
+            h ^= (uint32_t)(pad_now + 1) << 26 ^ (uint32_t)set.tom << 21 ^ (uint32_t)set.pad << 3;
+            if (h != drawn_scr) {
+                char l2[40], *p;
+                drawn_scr = h;
+                if (bank == PADBANK) {
+                    p = ui_put(l2, "PADS   TOM "); p = ui_put(p, UI_NOTE[set.tom % 12u]);
+                    ui_put(p, pad_now >= 0 ? "   TOCANDO" : "   PARADO");
+                } else {
+                    p = ui_put(l2, "OCT "); *p++ = oct < 0 ? '-' : '+'; *p++ = (char)('0' + (oct < 0 ? -oct : oct));
+                    p = ui_put(p, "  BANCO "); p = ui_u(p, bank + 1u); p = ui_put(p, "/"); p = ui_u(p, NBANK);
+                    if (pad_now >= 0) { p = ui_put(p, "  PAD "); ui_put(p, UI_NOTE[set.tom % 12u]); }
+                }
+                ui_screen(pre_idx, cur.wave, edited, showp != 255u ? fl : 0, l2);
+            }
             if (page != drawn_page) { drawn_page = page; drawn_flt = drawn_bot = drawn_glob = ~0u; }
             if (page == 0u) {
                 uint32_t pc = (uint32_t)pr_get(PR_CUT), prs = (uint32_t)pr_get(PR_RES), pe = (uint32_t)pr_get(PR_ENV), pdv = (uint32_t)pr_get(PR_DRV);
@@ -328,8 +390,13 @@ static void app_main(void)
                 uint32_t pss = (uint32_t)pr_get(PR_S), pr = (uint32_t)pr_get(PR_R);
                 h = pc ^ prs << 10 ^ pe << 20 ^ pdv << 22 ^ (uint32_t)cur.cut * 7u ^ (uint32_t)cur.fenv * 13u;
                 if (h != drawn_flt) { drawn_flt = h; ui_filter(&cur, (int32_t)pc, (int32_t)prs, (int32_t)pe, (int32_t)pdv); }
-                h = ps ^ pg << 10 ^ pa << 20 ^ pd << 5 ^ pss << 15 ^ pr << 25 ^ (uint32_t)cur.glide * 3u;
-                if (h != drawn_bot) { drawn_bot = h; ui_bottom(&cur, (int32_t)ps, (int32_t)pg, (int32_t)pa, (int32_t)pd, (int32_t)pss, (int32_t)pr); }
+                if (bank == PADBANK) {
+                    h = 0x80000000u | set.padvol | (uint32_t)set.tom << 8 | (uint32_t)set.pad << 12 | (uint32_t)(pad_now + 1) << 18;
+                    if (h != drawn_bot) { drawn_bot = h; ui_bottom_pads(set.padvol, set.tom, AURA_PAD_NAMES[pad_now >= 0 ? (uint32_t)pad_now : set.pad], pad_now >= 0); }
+                } else {
+                    h = (ps ^ pg << 10 ^ pa << 20 ^ pd << 5 ^ pss << 15 ^ pr << 25 ^ (uint32_t)cur.glide * 3u) & 0x7FFFFFFFu;
+                    if (h != drawn_bot) { drawn_bot = h; ui_bottom(&cur, (int32_t)ps, (int32_t)pg, (int32_t)pa, (int32_t)pd, (int32_t)pss, (int32_t)pr); }
+                }
             } else {
                 h = set.ch | load_pct << 8;
                 if (h != drawn_glob) { drawn_glob = h; ui_global(set.ch, load_pct, APP_VER); lcd_fill(6, 220, 228, 20, UI_BG); }
