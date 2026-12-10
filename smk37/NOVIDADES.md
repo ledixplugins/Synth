@@ -1,5 +1,17 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 1.1
+- **Editor no navegador** (Editor-AURA-Synth-SMK37.html, no Chrome com o teclado no USB): todos os parâmetros do som com
+  os knobs do AURA (osciladores, sub e ruído, filtro, os dois envelopes, glide, LFO, efeitos), mudando o som na hora;
+  os presets de fábrica; os 16 presets do usuário (guardar, carregar, apagar, exportar e importar arquivo); volumes do
+  pad e da bateria, o pad e o tom, o canal MIDI; um teclado de teste; atualização do firmware e backup.
+- **Instalador novo** (Instalar-AURA-Synth-SMK37.html) em 4 passos: conexão, backup opcional dos seus dados, o firmware
+  (o AURA incluso ou outro .fwsc da família Felucca) e a instalação, com as fases, o registro técnico e a licença.
+- **Banco USER** no teclado (o 4º, depois dos 3 de fábrica): os 16 presets do usuário nos pads. Para guardar o som que
+  está tocando (com as mudanças dos knobs): segure **BT** e bata no pad do lugar.
+- **Backup e restauração** dos ajustes e dos presets do usuário pelo instalador e pelo editor.
+- Program change 100..115 pelo USB carrega os presets do usuário.
+
 ## 1.0
 Versão final, depois de uma revisão completa do firmware:
 - O PATCH (pânico) não funcionava: o sinal de "tudo desligado" virava uma nota comum. Agora corta o baixo na hora e

@@ -177,9 +177,9 @@ static int backup_poll(void)
     if (bk_lock && !bk_drawn) {
         bk_drawn = 1;
         lcd_fill(0, 0, 240, 240, C_BLACK);
-        draw_text_box(0, 84, 240, &FONT_L, "RESTORE", C_WHITE, 1);
-        draw_text_box(0, 124, 240, &FONT_S, "from the backup page", RGB(160, 160, 160), 1);
-        draw_text_box(0, 150, 240, &FONT_S, APP_NAME " starts again when done", RGB(110, 110, 110), 1);
+        draw_text_box(0, 84, 240, &FONT_L, "RESTAURANDO", C_WHITE, 1);
+        draw_text_box(0, 124, 240, &FONT_S, "pelo instalador do AURA", RGB(160, 160, 160), 1);
+        draw_text_box(0, 150, 240, &FONT_S, "o AURA reinicia ao terminar", RGB(110, 110, 110), 1);
     }
     return bk_lock;
 }

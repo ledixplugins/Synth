@@ -172,7 +172,7 @@ static void ui_wave_icon(int32_t x, int32_t y, int32_t w, uint16_t c)   /* a for
     }
 }
 /* o visor: linha 1 = preset (ou o controle mexido, em âmbar), linha 2 = oitava, banco e o pad (montada pelo aura.c) */
-static void ui_screen(uint32_t idx, int32_t wave, uint32_t edited, const char *flash, const char *line2)
+static void ui_screen(const char *num, const char *name, int32_t wave, uint32_t edited, const char *flash, const char *line2)
 {
     char s[48], *p;
     cv_begin(228, 54, UI_BG);
@@ -182,9 +182,8 @@ static void ui_screen(uint32_t idx, int32_t wave, uint32_t edited, const char *f
     ui_wave_icon(12, 11, wave, flash ? UI_AMBER : UI_OLED);
     if (flash) ui_text(44, 9, &FONT_S, flash, UI_AMBER);
     else {
-        p = s;
-        *p++ = (char)('0' + (idx + 1u) / 10u); *p++ = (char)('0' + (idx + 1u) % 10u); *p++ = ' ';
-        p = ui_put(p, AURA_NAMES[idx]);
+        p = ui_put(s, num); *p++ = ' ';         /* "01 WORSHIP SYNTH BASS", "U3 MEU BAIXO" */
+        p = ui_put(p, name);
         if (edited) ui_put(p, " *");
         ui_text(44, 9, &FONT_S, s, UI_OLED);
     }

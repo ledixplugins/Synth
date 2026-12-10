@@ -34,7 +34,7 @@ jobs:
             python3 -m pip install -q Pillow
             # os presets e as tabelas do firmware precisam estar em dia com o index.html do app
             node tools/gen_aura.js
-            git diff --exit-code -- firmware/src/aura_gen.h
+            git diff --exit-code -- firmware/src/aura_gen.h web/aura_campos.json
             # o motor no computador: sem estouro, e igual ao app (volume e espectro)
             mkdir -p build/aura_c build/aura_js
             gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_dsp_test.c -o build/aura_dsp_test
@@ -61,8 +61,8 @@ jobs:
             test -d ~/fw-AC79_AIoT_SDK
             BOARD=smk37 sh build.sh --release "$V"
             ls -l build/*.fwsc
-            python3 tools/make_installer.py "build/aura-$V-smk37.fwsc" "$V" build/Instalar-AURA-Synth-SMK37.html
-            (cd build && sha256sum aura-*.fwsc Instalar-AURA-Synth-SMK37.html > SHA256SUMS && cat SHA256SUMS)
+            python3 tools/make_pages.py "build/aura-$V-smk37.fwsc" "$V" build
+            (cd build && sha256sum aura-*.fwsc Instalar-AURA-Synth-SMK37.html Editor-AURA-Synth-SMK37.html > SHA256SUMS && cat SHA256SUMS)
           ) 2>&1 | while IFS= read -r l; do echo "$(date +%T) $l"; done | tee /tmp/smk37.log
       - uses: actions/upload-artifact@v4
         with:
@@ -70,6 +70,7 @@ jobs:
           path: |
             smk37/build/aura-*.fwsc
             smk37/build/Instalar-AURA-Synth-SMK37.html
+            smk37/build/Editor-AURA-Synth-SMK37.html
       - name: Release (só quando a versão em smk37/VERSION ainda não tem a sua)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +81,7 @@ jobs:
           else
             awk -v v="$V" '/^## /{p = ($2 == v); next} p' NOVIDADES.md > build/NOTAS.md
             test -s build/NOTAS.md || echo "Firmware AURA Synth $V para o SMK-37 Pro." > build/NOTAS.md
-            gh release create "$T" build/aura-"$V"*.fwsc build/Instalar-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
+            gh release create "$T" build/aura-"$V"*.fwsc build/Instalar-AURA-Synth-SMK37.html build/Editor-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Synth para SMK-37 Pro $V" --notes-file build/NOTAS.md --latest=false
           fi
       - name: Enviar log

@@ -3,81 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Instalar o AURA Synth no SMK-37 Pro</title>
+<title>AURA Synth para o SMK-37 Pro · Instalador</title>
 <!-- SPDX-License-Identifier: GPL-3.0-only
      Instalador do firmware AURA Synth para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
      O protocolo de atualização por USB-MIDI (fm1ota.js) e a leitura do pacote (fm1pkg.js) são do Felucca,
-     © 2026 Leo Kuroshita (Hügelton Instruments), GPL-3.0, como o instalador do FMEL-1 os traz.
-     Gerado por smk37/tools/make_installer.py: o firmware vai dentro desta página. -->
-<style>
-  :root { --bg:#0b0a09; --panel:#171513; --line:#2a2622; --txt:#e8e2da; --mut:#8b847b; --amber:#ffab2e; --ok:#5fd38a; --bad:#ff5a36; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.5 "Avenir Next", Futura, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:620px; margin:0 auto; padding:28px 20px 40px; }
-  h1 { font-size:26px; margin:0 0 4px; letter-spacing:.04em; } h1 b { color:var(--amber); }
-  .sub { color:var(--mut); margin:0 0 22px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin:0 0 14px; }
-  .card h2 { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--mut); margin:0 0 10px; }
-  ol { margin:0; padding-left:20px; } li { margin:4px 0; }
-  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:12px 18px; margin:6px 8px 6px 0; cursor:pointer;
-           background:linear-gradient(#ffbe55,#f59a12); color:#1a1206; min-height:44px; }
-  button.sec { background:#2c2824; color:var(--txt); }
-  button:disabled { opacity:.35; cursor:default; }
-  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-  .msg { min-height:1.5em; margin:6px 0; } .ok { color:var(--ok); } .bad { color:var(--bad); } .mut { color:var(--mut); }
-  progress { width:100%; height:14px; accent-color:var(--amber); }
-  details { color:var(--mut); } summary { cursor:pointer; }
-  pre { white-space:pre-wrap; font:12px/1.4 "SF Mono", Menlo, monospace; color:var(--mut); max-height:220px; overflow:auto; }
-  small { color:var(--mut); }
+     © 2026 Leo Kuroshita (Hügelton Instruments), GPL-3.0. Gerado por smk37/tools/make_pages.py. -->
+<style>/*@@CSS@@*/
+.steps{display:grid;gap:14px}
+.status{min-height:22px;font-size:14px}
+.fw{display:flex;flex-direction:column;gap:8px}
+.fw label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.fw input[type=radio]{accent-color:var(--amber);width:18px;height:18px}
+.phase{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.phase span{font:600 11px var(--mono);letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:#0c0d0f;color:var(--faint);box-shadow:inset 0 1px 3px #000}
+.phase span.on{color:#1b1206;background:var(--amber)}
+.phase span.done{color:var(--ok)}
 </style>
 </head>
 <body>
+<div class="cheek l"></div><div class="cheek r"></div>
 <main>
-  <h1><b>AURA</b> SYNTH <small>para o SMK-37 Pro</small></h1>
-  <p class="sub">Firmware <span id="ver"></span>. Coloca o som do AURA Synth dentro do teclado, para tocar sem computador.</p>
-
-  <div class="card">
-    <h2>Antes de começar</h2>
-    <ol>
-      <li>Use o <b>Google Chrome</b> ou o Edge no computador (o Safari não fala MIDI).</li>
-      <li>Ligue o SMK-37 Pro e conecte pelo <b>cabo USB</b> (o Bluetooth não serve para instalar).</li>
-      <li>Feche qualquer programa que esteja usando o teclado (o app do AURA, DAWs, o atualizador da M-Vave).</li>
-      <li>Não desconecte o cabo durante a instalação (uns 2 minutos).</li>
-    </ol>
+  <div class="top">
+    <a class="brand" href="#" aria-label="AURA Synth"><svg viewBox="0 0 540 160" role="img" aria-label="AURA"><g fill="none" stroke="#eceef0" stroke-width="22"><polyline points="20,148 70,16 120,148"/><path d="M160 16 V96 a40 40 0 0 0 80 0 V16"/><path d="M290 148 V27 H337 a32 32 0 0 1 0 64 H290 M334 91 L378 148"/><polyline points="420,148 470,16 520,148"/></g><g fill="none" stroke="#E8890C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M40 104 C 52 84, 58 84, 70 104 S 88 124, 100 104"/><path d="M440 108 H456 V92 H484 V108 H500"/></g></svg><span>Synth</span></a>
+    <div class="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">INSTALADOR · SMK-37 PRO</b><span id="oSub">FIRMWARE /*@@VER@@*/ · NENHUM TECLADO CONECTADO</span></div></div>
   </div>
 
-  <div class="card">
-    <h2>1. Encontrar o teclado</h2>
-    <button id="find">Encontrar teclado</button>
-    <div id="dev" class="msg mut">Nenhum teclado encontrado ainda.</div>
+  <div class="steps">
+    <section class="panel">
+      <div class="sec-t"><span class="step" id="s1">1</span>Conexão <em>o SMK-37 Pro pelo cabo USB</em></div>
+      <p class="note" style="margin-top:0">Use o Google Chrome ou o Edge no computador. Ligue o teclado pelo cabo USB de dados (o Bluetooth não instala) e feche o app do AURA, DAWs e o atualizador da M-Vave.</p>
+      <div class="row"><button class="hw amber" id="find">Conectar ao teclado</button><span class="status" id="dev">Nenhum teclado conectado.</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-t"><span class="step" id="s2">2</span>Backup <em>opcional, recomendado</em></div>
+      <p class="note" style="margin-top:0">Guarda num arquivo os seus ajustes e os 16 presets do usuário que estão no teclado. Só funciona com o AURA já instalado. Uma atualização do AURA mantém esses dados; trocar para outro firmware os apaga.</p>
+      <div class="row">
+        <button class="hw" id="bk" disabled>Salvar backup</button>
+        <label class="hw" id="rsL">Restaurar backup<input type="file" id="rs" accept=".json,application/json"></label>
+        <span class="status" id="bkSt"></span>
+      </div>
+      <progress id="bkBar" max="1" value="0" hidden></progress>
+    </section>
+
+    <section class="panel">
+      <div class="sec-t"><span class="step" id="s3">3</span>Firmware</div>
+      <div class="fw">
+        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Synth /*@@VER@@*/</b> <span class="muted">(incluso nesta página · <span id="sha"></span>)</span></label>
+        <label><input type="radio" name="fw" value="file"> Outro arquivo .fwsc <span class="muted">(um firmware da família Felucca para o SMK-37 Pro)</span></label>
+        <div class="row" id="fileRow" hidden><label class="hw sm">Escolher arquivo<input type="file" id="fwFile" accept=".fwsc"></label><span class="status" id="fwSt">Nenhum arquivo escolhido.</span></div>
+      </div>
+      <p class="note">Para voltar ao som de fábrica, use o atualizador oficial da M-Vave (M-UPGRADE) com o arquivo do SMK-37 Pro do site da M-Vave.</p>
+    </section>
+
+    <section class="panel">
+      <div class="sec-t"><span class="step" id="s4">4</span>Instalar</div>
+      <label class="check"><input type="checkbox" id="ok1"><span>Sei como voltar: o atualizador da M-Vave instala o firmware de fábrica, e segurar <b>OCTAVE −</b> ao ligar abre o modo de resgate por USB.</span></label>
+      <label class="check"><input type="checkbox" id="ok2"><span>Entendo que instalar firmware alternativo é por minha conta e risco, e que conferir o pacote não garante que tudo vai funcionar.</span></label>
+      <div class="row" style="margin-top:8px">
+        <button class="hw amber" id="install" disabled>Instalar firmware</button>
+        <button class="hw" id="resume" hidden>Terminar instalação interrompida</button>
+      </div>
+      <p class="status" id="st"></p>
+      <progress id="bar" max="100" value="0" hidden></progress>
+      <div class="phase" id="phase"><span data-k="start">CONFERIR</span><span data-k="loader">MODO DE GRAVAÇÃO</span><span data-k="write">GRAVAR</span><span data-k="reboot">REINICIAR</span><span data-k="done">PRONTO</span></div>
+      <p class="note">Durante a gravação não desligue o teclado, não tire o cabo e não feche esta página (uns 2 minutos).</p>
+    </section>
+
+    <section class="panel">
+      <details><summary>Registro técnico</summary>
+        <pre class="log" id="log"></pre>
+        <div class="row" style="margin-top:8px"><button class="hw sm" id="saveLog">Salvar registro</button></div>
+      </details>
+    </section>
   </div>
 
-  <div class="card">
-    <h2>2. Instalar</h2>
-    <button id="install" disabled>Instalar o AURA Synth</button>
-    <button id="resume" class="sec" hidden>Terminar instalação interrompida</button>
-    <div id="status" class="msg"></div>
-    <progress id="bar" max="100" value="0" hidden></progress>
+  <div class="foot">
+    AURA Synth para o SMK-37 Pro © 2026 Thiago R. Galvão · Ledix Plugins. Firmware livre (GPL-3.0), feito sobre o Dinghy (zvenson), o Felucca (Leo Kuroshita,
+    Hügelton Instruments) e o SLOOP (isod89), com a camada do SMK-37 de genkigenki. As gravações dos bancos PADS e DRUMS são do AURA Pad, todos os direitos reservados.<br>
+    Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/smk37">github.com/ledixplugins/Synth (pasta smk37)</a>. O código JavaScript desta página está nela, sem compactação.
+    <details style="margin-top:8px"><summary>Licença GPL-3.0</summary><pre>/*@@GPL@@*/</pre></details>
   </div>
-
-  <div class="card">
-    <h2>Voltar ao firmware original</h2>
-    <p class="mut" style="margin:0">Use o atualizador oficial da M-Vave (M-UPGRADE) com o arquivo do SMK-37 Pro baixado do site da M-Vave.
-      Se o teclado não ligar normalmente: segure <b>OCTAVE −</b> enquanto liga (modo de resgate por USB) e instale de novo por esta página
-      ou pelo atualizador da M-Vave.</p>
-  </div>
-
-  <details><summary>Detalhes técnicos</summary><pre id="log"></pre></details>
-  <p><small>Firmware livre (GPL-3.0), feito sobre o Dinghy, o Felucca e o SLOOP, com a camada do SMK-37 de genkigenki.
-    Instalar firmware alternativo é por sua conta e risco; nada aqui apaga a calibração do teclado nem o pareamento Bluetooth.</small></p>
 </main>
 <script type="module">
 /*@@LIBS@@*/
 
 const PKG_B64 = "/*@@PKG@@*/", PKG_SHA = "/*@@SHA@@*/", PKG_VER = "/*@@VER@@*/";
 const $ = (id) => document.getElementById(id);
-const log = (t) => { $("log").textContent += t + "\n"; };
-const say = (el, t, cls = "") => { $(el).textContent = t; $(el).className = "msg " + cls; };
+const stamp = () => new Date().toLocaleTimeString("pt-BR");
+const log = (t) => { $("log").textContent += `[${stamp()}] ${t}\n`; $("log").scrollTop = 1e9; };
+const say = (el, t, cls = "") => { $(el).textContent = t; $(el).className = "status " + cls; };
+const oled = (top, sub, led) => { if (top) $("oTop").textContent = top; if (sub != null) $("oSub").textContent = sub; $("led").className = "led " + (led || ""); };
 const MODEL = "SMK-37 Pro";
 const isLoader = (id) => /^ota-/i.test(id.model);
 const plain = (id) => id.model.replace(/^ota-/i, "");
@@ -85,56 +101,53 @@ const onSmk = (id) => sameKeyboard(plain(id), MODEL);
 const isAura = (id) => /_92\d$/.test(id.text) && !isLoader(id);
 const isOurLoader = (id) => /^ota-.+_9\d\d$/i.test(id.text);
 
-let pkg = null, access = null, device = null, busy = false;
-$("ver").textContent = PKG_VER;
+const link = new AuraLink(log);
+let aura = null, other = null, device = null, busy = false;
 
-async function loadPackage() {
+async function loadAura() {
   const bytes = Uint8Array.from(atob(PKG_B64), (c) => c.charCodeAt(0));
-  if (await sha256hex(bytes) !== PKG_SHA) throw new Error("a página está corrompida (impressão digital não confere): baixe de novo");
-  const p = new Package(bytes);                        // confere os CRCs do pacote
+  if (await sha256hex(bytes) !== PKG_SHA) throw new Error("a página está corrompida (a impressão digital do firmware não confere): baixe de novo");
+  const p = new Package(bytes);
   if (!/^SMK-37 Pro_92\d$/.test(p.product)) throw new Error("pacote inesperado: " + p.product);
-  pkg = { product: p.product, image: logicalImage(bytes) };
-  log(`pacote ${p.product} ${PKG_VER} sha256 ${PKG_SHA}`);
+  aura = { product: p.product, image: logicalImage(bytes), name: "AURA Synth " + PKG_VER };
+  $("sha").textContent = "SHA-256 " + PKG_SHA.slice(0, 12) + "…";
+  log(`pacote incluso ${p.product} ${PKG_VER} sha256 ${PKG_SHA}`);
 }
+const chosen = () => (document.querySelector("[name=fw]:checked").value === "aura" ? aura : other);
 
 function refresh() {
-  $("install").disabled = busy || !pkg || !device || isLoader(device) || !onSmk(device);
+  const pkg = chosen();
+  $("install").disabled = busy || !pkg || !device || isLoader(device) || !onSmk(device) || !$("ok1").checked || !$("ok2").checked;
   $("resume").hidden = !(device && onSmk(device) && isOurLoader(device));
   $("resume").disabled = busy || !pkg;
   $("find").disabled = busy;
+  $("bk").disabled = busy || !device || !isAura(device);
+  $("rsL").style.opacity = busy || !device || !isAura(device) ? .38 : 1;
+  $("rs").disabled = busy || !device || !isAura(device);
+  $("s1").classList.toggle("done", !!device && onSmk(device));
+  $("s3").classList.toggle("done", !!pkg);
+  $("s4").classList.toggle("done", $("ok1").checked && $("ok2").checked);
+  $("fileRow").hidden = document.querySelector("[name=fw]:checked").value !== "file";
 }
 
 async function find() {
   try {
-    if (!navigator.requestMIDIAccess) throw new Error("este navegador não tem MIDI: abra esta página no Google Chrome");
-    try { access = access || await navigator.requestMIDIAccess({ sysex: true }); }
-    catch (e) { throw new Error("o navegador não deu permissão de MIDI: clique em Permitir quando ele perguntar"); }
-    say("dev", "Procurando…", "mut");
-    const dev = await new Updater(access, log).find();
-    if (!dev) { device = null; say("dev", "Não achei o SMK-37. Confira o cabo USB, ligue o teclado e feche outros programas de música.", "bad"); return refresh(); }
-    dev.link.close();
-    device = dev.id;
-    log(`teclado ${device.text} em ${dev.name}`);
+    say("dev", "Procurando…", "muted");
+    const r = await link.identify();
+    if (!r) { device = null; say("dev", "Não achei o SMK-37. Confira o cabo USB, ligue o teclado e feche outros programas de música.", "bad"); oled(null, "FIRMWARE " + PKG_VER + " · NENHUM TECLADO CONECTADO", "err"); return refresh(); }
+    device = r.id;
+    log(`teclado ${device.text} em ${r.port}`);
     if (!onSmk(device)) say("dev", `Este aparelho é ${device.text}: este firmware é só para o SMK-37 Pro.`, "bad");
     else if (isLoader(device) && isOurLoader(device)) say("dev", "O teclado está no meio de uma instalação interrompida: clique em Terminar instalação interrompida.", "bad");
     else if (isLoader(device)) say("dev", `O teclado está no modo de atualização de outro firmware (${device.text}). Desligue, ligue e tente de novo.`, "bad");
-    else if (isAura(device)) say("dev", `Encontrado: o AURA Synth já está instalado (${device.text}). Pode instalar de novo para atualizar.`, "ok");
-    else if (/_000$/.test(device.text)) say("dev", "Encontrado no modo de resgate. Pode instalar.", "ok");
-    else say("dev", `Encontrado: ${device.text}. Pronto para instalar.`, "ok");
+    else if (isAura(device)) say("dev", `Conectado. O AURA Synth já está instalado (${device.text}): instalar de novo atualiza e mantém seus presets.`, "ok");
+    else if (/_000$/.test(device.text)) say("dev", "Conectado no modo de resgate. Pode instalar.", "ok");
+    else if (/_0\d\d$/.test(device.text)) say("dev", `Conectado. O teclado está com o firmware de fábrica da M-Vave (${device.text}).`, "ok");
+    else say("dev", `Conectado: ${device.text}.`, "ok");
+    oled("SMK-37 PRO CONECTADO", (isAura(device) ? "AURA SYNTH · " : "") + device.text, onSmk(device) && !isLoader(device) ? "on" : "warn");
+    if (isAura(device)) link.open(r.port);
   } catch (e) { say("dev", e.message, "bad"); }
   refresh();
-}
-
-function progress(total) {
-  return (k, n) => {
-    if (k === "start") say("status", "Começando… (o teclado confere o pacote)");
-    else if (k === "verify") say("status", "Conferindo o pacote…");
-    else if (k === "loader") say("status", "Reiniciando no modo de gravação…");
-    else if (k === "write") { const pc = Math.min(99, Math.round(n * 512 * 100 / total)); $("bar").hidden = false; $("bar").value = pc; say("status", `Gravando… ${pc}%  (não desconecte)`); }
-    else if (k === "reboot") say("status", "Reiniciando com o AURA Synth…");
-    else if (k === "done") { $("bar").value = 100; say("status", "Pronto! O AURA Synth está instalado. Toque o teclado.", "ok"); }
-    log(`${k} ${n ?? ""}`);
-  };
 }
 
 async function guarded(work) {
@@ -144,33 +157,93 @@ async function guarded(work) {
   let wake = null;
   try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) {}
   try { await work(); }
-  catch (e) { say("status", traduz(e), "bad"); log(`erro ${e.code || ""} ${e.message}`); }
-  finally { window.removeEventListener("beforeunload", warn); try { if (wake) await wake.release(); } catch (e) {} busy = false; device = null; refresh(); }
+  catch (e) { say("st", traduz(e), "bad"); oled("ALGO DEU ERRADO", traduz(e).toUpperCase().slice(0, 60), "err"); log(`erro ${e.code || ""} ${e.message}`); }
+  finally { window.removeEventListener("beforeunload", warn); try { if (wake) await wake.release(); } catch (e) {} busy = false; refresh(); }
 }
 function traduz(e) {
   return ({
     notfound: "Não achei o teclado. Confira o cabo e tente de novo.",
     model: "Este firmware é só para o SMK-37 Pro.",
     stopped: "O teclado parou de responder antes de gravar: nada foi mudado. Desligue, ligue e tente de novo.",
-    lost: "A conexão caiu. Reconecte o cabo; se o teclado ficou no modo de gravação, clique em Encontrar teclado e depois em Terminar instalação interrompida.",
+    lost: "A conexão caiu. Reconecte o cabo; se o teclado ficou no modo de gravação, conecte de novo e clique em Terminar instalação interrompida.",
     noloader: "O modo de gravação não apareceu. Reconecte o cabo e clique em Instalar de novo.",
     noreturn: "O teclado não voltou sozinho: desligue e ligue de novo.",
     mismatch: "Gravou, mas o teclado informa outro firmware: " + (e.detail || ""),
   })[e.code] || e.message;
 }
+function phase(k) {
+  const order = ["start", "loader", "write", "reboot", "done"], at = order.indexOf(k);
+  document.querySelectorAll("#phase span").forEach((s, i) => { s.className = i < at ? "done" : i === at ? "on" : ""; });
+}
+function progress(total) {
+  return (k, n) => {
+    if (k === "start" || k === "verify") { phase("start"); say("st", "Conferindo o pacote no teclado…"); oled("INSTALANDO", "CONFERINDO O PACOTE", "warn"); }
+    else if (k === "loader") { phase("loader"); say("st", "Reiniciando no modo de gravação…"); oled("INSTALANDO", "MODO DE GRAVAÇÃO", "warn"); }
+    else if (k === "write") { phase("write"); const pc = Math.min(99, Math.round(n * 512 * 100 / total)); $("bar").hidden = false; $("bar").value = pc; say("st", `Gravando… ${pc}% (não desconecte)`); oled("GRAVANDO " + pc + "%", "NÃO DESCONECTE O CABO", "warn"); }
+    else if (k === "reboot") { phase("reboot"); say("st", "Reiniciando com o firmware novo…"); oled("INSTALANDO", "REINICIANDO", "warn"); }
+    else if (k === "done") { phase("done"); $("bar").value = 100; say("st", `Pronto! Instalado: ${n}.`, "ok"); oled("INSTALADO", String(n), "on"); }
+    if (k !== "write" || n % 50 === 0) log(`${k} ${n ?? ""}`);
+  };
+}
 
-$("find").onclick = find;
+$("find").onclick = () => guarded(find);
+document.querySelectorAll("[name=fw], #ok1, #ok2").forEach((e) => (e.onchange = refresh));
+$("fwFile").onchange = async () => {
+  other = null;
+  const f = $("fwFile").files[0];
+  if (!f) return refresh();
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const p = new Package(bytes);                  // confere os CRCs
+    if (!sameKeyboard(p.product.split("_")[0], MODEL)) throw new Error(`este arquivo é para ${p.product}, não para o SMK-37 Pro`);
+    if (/_0\d\d$/.test(p.product)) throw new Error("é o firmware de fábrica: use o atualizador oficial da M-Vave para ele");
+    other = { product: p.product, image: logicalImage(bytes), name: f.name };
+    say("fwSt", `${f.name} · ${p.product} · conferido`, "ok");
+    log(`arquivo ${f.name} ${p.product} sha256 ${await sha256hex(bytes)}`);
+  } catch (e) { say("fwSt", "Não dá para usar: " + e.message, "bad"); }
+  refresh();
+};
 $("install").onclick = () => guarded(async () => {
-  if (!confirm("Instalar o AURA Synth no SMK-37 Pro? O som FM de fábrica sai do teclado até você voltar ao firmware original.")) return;
+  const pkg = chosen();
+  if (!confirm(`Instalar ${pkg.name} no SMK-37 Pro?`)) return;
   await find();
-  if (!device || isLoader(device) || !onSmk(device)) throw new Error("O teclado não está pronto: veja a mensagem acima.");
-  await new Updater(access, log).install(pkg.image, pkg.product, progress(pkg.image.length));
+  if (!device || isLoader(device) || !onSmk(device)) throw new Error("O teclado não está pronto: veja a mensagem do passo 1.");
+  link.close();
+  await new Updater(link.access, log).install(pkg.image, pkg.product, progress(pkg.image.length));
+  device = null;
 });
 $("resume").onclick = () => guarded(async () => {
-  const ok = await new Updater(access, log).resume(pkg.image, progress(pkg.image.length), pkg.product);
+  const pkg = chosen();
+  link.close();
+  const ok = await new Updater(link.access, log).resume(pkg.image, progress(pkg.image.length), pkg.product);
   if (!ok) throw new Error("Não deu para terminar: desligue e ligue o teclado e clique em Instalar.");
+  device = null;
 });
-loadPackage().then(refresh, (e) => say("status", e.message, "bad"));
+$("bk").onclick = () => guarded(async () => {
+  $("bkBar").hidden = false;
+  say("bkSt", "Lendo a memória do teclado…");
+  const data = await link.backup((f) => { $("bkBar").value = f; });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = `AURA-SMK37-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  say("bkSt", "Backup salvo no computador.", "ok"); $("s2").classList.add("done"); log(`backup ${data.firmware} ${data.regioes.length} regiões`);
+});
+$("rs").onchange = () => guarded(async () => {
+  const f = $("rs").files[0]; $("rs").value = "";
+  if (!f) return;
+  const data = JSON.parse(await f.text());
+  if (!confirm(`Restaurar o backup de ${String(data.data || "").slice(0, 10)}? Os ajustes e presets do usuário que estão no teclado serão trocados pelos do arquivo.`)) return;
+  $("bkBar").hidden = false;
+  say("bkSt", "Gravando o backup no teclado…");
+  await link.restore(data, (x) => { $("bkBar").value = x; });
+  say("bkSt", "Backup restaurado. O teclado reiniciou com os seus dados.", "ok"); log("restaurado " + f.name);
+  device = null;
+});
+$("saveLog").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("log").textContent], { type: "text/plain" })); a.download = "AURA-SMK37-registro.txt"; a.click(); };
+if (!navigator.requestMIDIAccess) say("dev", "Este navegador não tem MIDI: abra esta página no Google Chrome ou no Edge.", "bad");
+loadAura().then(refresh, (e) => say("st", e.message, "bad"));
+refresh();
 </script>
 </body>
 </html>

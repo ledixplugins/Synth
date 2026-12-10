@@ -4,7 +4,12 @@ O som do AURA Synth dentro do teclado: liga o SMK-37 Pro na caixa ou no fone e t
 O motor (`firmware/src/aura_dsp.h`) é o mesmo do app reescrito em inteiros para o chip do teclado (JieLi AC791N,
 sem ponto flutuante). Os presets vêm do próprio `index.html` do app (`tools/gen_aura.js`).
 
-## Instalar
+## Instalar e editar
+
+Na Release `smk37-vX.Y`: **Instalar-AURA-Synth-SMK37.html** (instalador em 4 passos, com backup) e
+**Editor-AURA-Synth-SMK37.html** (todos os parâmetros, presets do usuário, pads e bateria, atualização). As duas páginas
+abrem no Google Chrome e falam com o teclado pelo USB (SysEx: `firmware/src/aura_editor.h` e `kit_backup.h`).
+
 
 Baixe **Instalar-AURA-Synth-SMK37.html** da Release `smk37-vX.Y` do repositório, abra no **Google Chrome**, ligue o
 teclado pelo cabo USB, clique em **Encontrar teclado** e depois em **Instalar**. Para voltar ao som de fábrica: o
@@ -17,7 +22,8 @@ resgate por USB) e instale de novo.
 | --- | --- |
 | Teclas | o AURA, monofônico, com velocidade, legato e glide como no app; também saem por USB-MIDI |
 | Pads | escolhem o preset do banco (cor = família, branco = o atual) |
-| `<` `>` | banco anterior / próximo: 3 bancos de presets (36), o banco PADS e o banco DRUMS |
+| `<` `>` | banco anterior / próximo: 3 bancos de presets (36), o banco USER, o banco PADS e o banco DRUMS |
+| Banco USER | os 16 presets do usuário; **BT** segurado + pad guarda o som atual nesse lugar |
 | Banco PADS | pads escolhem o som do AURA Pad, teclas escolhem o tom (a mesma tecla de novo para); K2 volume, K3 tom |
 | Banco DRUMS | pads 1..8: Worship Kit do AURA Pad (kick, snare, hi-hat, hi-hat aberto, 3 toms, crash); K2 volume; teclas tocam o baixo |
 | K1 | volume geral |

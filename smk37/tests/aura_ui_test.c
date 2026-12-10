@@ -45,7 +45,8 @@ static void main_screen(uint32_t i, const char *flash)
 {
     const aura_patch_t *c = &AURA_FACTORY[i];
     base();
-    ui_screen(i, c->wave, flash != 0, flash, i / 16u == 0 ? "OCT +0  BANCO 1/5" : "OCT +0  BANCO 2/5");
+    char num[4] = {(char)('0' + (i + 1u) / 10u), (char)('0' + (i + 1u) % 10u), 0, 0};
+    ui_screen(num, AURA_NAMES[i], c->wave, flash != 0, flash, i / 16u == 0 ? "OCT +0  BANCO 1/6" : "OCT +0  BANCO 2/6");
     ui_filter(c, lin(c->cut, 0, 65536), lin(c->res, 0, 65536), lin(c->fenv, 0, 4 * 65536), lin(c->drv, 0, 65536));
     ui_bottom(c, lin(c->sub, 0, 65536), sq(c->glide, 0, 400000), sq(c->a, 2000, 1000000), sq(c->d, 20000, 2000000), lin(c->s, 0, 65536), sq(c->r, 20000, 2000000));
 }
@@ -55,9 +56,10 @@ int main(int argc, char **argv)
     main_screen(0, 0); save(dir, "1-principal");
     main_screen(19, 0); save(dir, "2-funk");
     main_screen(0, "CUTOFF 43 Hz"); save(dir, "3-knob");
-    base(); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "OCT +0  BANCO 1/5"); ui_global(0, 18, "1.0"); save(dir, "4-global");
-    main_screen(0, 0); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "PADS   TOM D   TOCANDO"); ui_bottom_pads(80, 2, "WORSHIP SHIMMER EFX", 1); save(dir, "5-pads");
-    main_screen(0, 0); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "DRUMS   WORSHIP KIT"); ui_bottom_drums(90, "SNARE"); save(dir, "6-drums");
-    puts("aura_ui_test: 6 telas");
+    base(); ui_screen("01", AURA_NAMES[0], AURA_FACTORY[0].wave, 0, 0, "OCT +0  BANCO 1/6"); ui_global(0, 18, "1.1"); save(dir, "4-global");
+    main_screen(0, 0); ui_screen("01", AURA_NAMES[0], AURA_FACTORY[0].wave, 0, 0, "PADS   TOM D   TOCANDO"); ui_bottom_pads(80, 2, "WORSHIP SHIMMER EFX", 1); save(dir, "5-pads");
+    main_screen(0, 0); ui_screen("01", AURA_NAMES[0], AURA_FACTORY[0].wave, 0, 0, "DRUMS   WORSHIP KIT"); ui_bottom_drums(90, "SNARE"); save(dir, "6-drums");
+    main_screen(20, 0); ui_screen("U1", "MEU FUNK", AURA_FACTORY[20].wave, 0, 0, "OCT +0  BANCO USER"); save(dir, "7-user");
+    puts("aura_ui_test: 7 telas");
     return 0;
 }

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA Synth para o SMK-37 Pro · Editor</title>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Editor do firmware AURA Synth para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
+     O atualizador por USB-MIDI (fm1ota.js, fm1pkg.js) é do Felucca, © 2026 Leo Kuroshita (Hügelton Instruments), GPL-3.0.
+     Gerado por smk37/tools/make_pages.py. -->
+<style>/*@@CSS@@*/
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs .hw{min-width:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-end}
+.ctl .sw{margin:0 4px 6px}
+.wide{grid-column:1/-1}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pi{display:flex;align-items:center;gap:10px;text-align:left;min-height:40px;padding:0 12px;border-radius:8px;cursor:pointer;
+  border:1px solid #050506;background:linear-gradient(180deg,#2d3035,#202226);color:#e6e8ea;font:600 13px var(--mono);letter-spacing:.03em}
+.pi i{width:9px;height:9px;border-radius:50%;flex:none}
+.pi.on{color:#1b1206;background:linear-gradient(180deg,#ffc35a,#ffab2e 50%,#e8890c)}
+.fam{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.slot{background:var(--well);border:1px solid #000;border-radius:8px;box-shadow:inset 0 2px 6px #000;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.slot b{font:600 14px var(--mono);color:var(--oled);text-shadow:0 0 7px rgba(127,233,255,.45);min-height:20px}
+.slot b.empty{color:var(--faint);text-shadow:none}
+.slot.cur{box-shadow:inset 0 2px 6px #000,0 0 0 2px var(--amber2)}
+.kb{position:relative;height:110px;display:flex;user-select:none;touch-action:none}
+.kb .w{flex:1;margin:0 1px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#e9e9e6,#cfcfcc);box-shadow:inset 0 -6px 0 #b9b9b5,0 2px 3px #000;cursor:pointer}
+.kb .b{position:absolute;top:0;height:62%;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#2a2c31,#0c0d0f);box-shadow:0 3px 4px #000;cursor:pointer;z-index:2}
+.kb .d{filter:brightness(.8);box-shadow:inset 0 0 0 2px var(--amber)}
+</style>
+</head>
+<body>
+<div class="cheek l"></div><div class="cheek r"></div>
+<main>
+  <div class="top">
+    <a class="brand" href="#" aria-label="AURA Synth"><svg viewBox="0 0 540 160" role="img" aria-label="AURA"><g fill="none" stroke="#eceef0" stroke-width="22"><polyline points="20,148 70,16 120,148"/><path d="M160 16 V96 a40 40 0 0 0 80 0 V16"/><path d="M290 148 V27 H337 a32 32 0 0 1 0 64 H290 M334 91 L378 148"/><polyline points="420,148 470,16 520,148"/></g><g fill="none" stroke="#E8890C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M40 104 C 52 84, 58 84, 70 104 S 88 124, 100 104"/><path d="M440 108 H456 V92 H484 V108 H500"/></g></svg><span>Synth</span></a>
+    <div class="oled" id="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">EDITOR · SMK-37 PRO</b><span id="oSub">DESCONECTADO</span></div></div>
+    <button class="hw amber" id="conn">Conectar</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="hw on" data-tab="som">Som</button>
+    <button class="hw" data-tab="presets">Presets</button>
+    <button class="hw" data-tab="pads">Pads e bateria</button>
+    <button class="hw" data-tab="upd">Atualizar e backup</button>
+  </div>
+
+  <div id="tab-som">
+    <div class="grid" id="panel"></div>
+    <section class="panel" style="margin-top:14px">
+      <div class="sec-t">Teste <em>toque aqui para ouvir no teclado (ele toca o que chega pelo USB)</em></div>
+      <div class="kb" id="kb"></div>
+    </section>
+  </div>
+
+  <div id="tab-presets" hidden>
+    <section class="panel">
+      <div class="sec-t">Seus presets <em>os 16 lugares do banco USER do teclado</em></div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="hw sm" id="exAll">Exportar todos</button>
+        <label class="hw sm">Importar arquivo<input type="file" id="imp" accept=".json,application/json"></label>
+        <span class="status" id="uSt"></span>
+      </div>
+      <div class="slots" id="slots"></div>
+    </section>
+    <section class="panel" style="margin-top:14px">
+      <div class="sec-t">Presets de fábrica <em>clique para carregar no teclado</em></div>
+      <div id="flist"></div>
+    </section>
+  </div>
+
+  <div id="tab-pads" hidden>
+    <div class="grid">
+      <section class="panel"><div class="sec-t">Volumes</div><div class="ctl" id="vols"></div></section>
+      <section class="panel"><div class="sec-t">Pad <em>o som do banco PADS ao ligar</em></div><select id="padSel" style="width:100%"></select>
+        <div class="sec-t" style="margin-top:16px">Tom</div><div class="seg" id="tomSeg"></div></section>
+      <section class="panel"><div class="sec-t">MIDI</div><label class="note">Canal (entrada e saída)</label><br><select id="chSel"></select></section>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="hw amber" id="applyS">Aplicar no teclado</button><span class="status" id="sSt"></span></div>
+  </div>
+
+  <div id="tab-upd" hidden>
+    <div class="grid">
+      <section class="panel">
+        <div class="sec-t">Firmware <em>no teclado: <span id="fwNow">—</span></em></div>
+        <p class="note" style="margin-top:0">Esta página traz o AURA Synth /*@@VER@@*/. Atualizar mantém os seus ajustes e presets do usuário.</p>
+        <div class="row"><button class="hw amber" id="upd">Atualizar para /*@@VER@@*/</button><button class="hw" id="resume">Terminar atualização interrompida</button></div>
+        <p class="status" id="uStat"></p><progress id="ubar" max="100" value="0" hidden></progress>
+        <p class="note">Não desligue o teclado nem tire o cabo durante a gravação (uns 2 minutos). Para voltar ao firmware de fábrica: o atualizador oficial da M-Vave.</p>
+      </section>
+      <section class="panel">
+        <div class="sec-t">Backup <em>ajustes e presets do usuário</em></div>
+        <div class="row"><button class="hw" id="bk">Salvar backup</button><label class="hw">Restaurar backup<input type="file" id="rs" accept=".json,application/json"></label></div>
+        <p class="status" id="bkSt"></p><progress id="bkBar" max="1" value="0" hidden></progress>
+      </section>
+      <section class="panel wide"><details><summary>Registro técnico</summary><pre class="log" id="log"></pre></details></section>
+    </div>
+  </div>
+
+  <div class="foot">
+    AURA Synth para o SMK-37 Pro © 2026 Thiago R. Galvão · Ledix Plugins · firmware livre (GPL-3.0) sobre o Dinghy, o Felucca e o SLOOP, com a camada do SMK-37 de genkigenki.
+    Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/smk37">github.com/ledixplugins/Synth (pasta smk37)</a>.
+    <details style="margin-top:8px"><summary>Licença GPL-3.0</summary><pre>/*@@GPL@@*/</pre></details>
+  </div>
+</main>
+<script type="module">
+/*@@LIBS@@*/
+
+const CAMPOS = /*@@CAMPOS@@*/, PADS = /*@@PADS@@*/;
+const PKG_B64 = "/*@@PKG@@*/", PKG_SHA = "/*@@SHA@@*/", PKG_VER = "/*@@VER@@*/";
+const $ = (id) => document.getElementById(id);
+const log = (t) => { $("log").textContent += `[${new Date().toLocaleTimeString("pt-BR")}] ${t}\n`; };
+const say = (el, t, cls = "") => { $(el).textContent = t; $(el).className = "status " + cls; };
+const FI = {}; CAMPOS.fields.forEach((f, i) => (FI[f.k] = i));
+const NF = CAMPOS.fields.length;
+const FAM_COL = ["#ff8c14", "#285aff", "#ff1e14", "#9628ff", "#14c83c", "#00c8c8", "#ffdc00", "#ff3ca0"];
+const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+// ---- os controles: rótulo, curva do knob e o valor como o app mostra
+const Q = 65536, pct = (v) => Math.round(v / Q * 100) + "%", ms = (v) => (v >= 1e6 ? (v / 1e6).toFixed(2) + " s" : Math.round(v / 1000) + " ms");
+const st = (v) => (v > 0 ? "+" : "") + (v / Q).toFixed(2) + " st", oit = (v) => (v / Q).toFixed(2) + " oit";
+const hz = (v) => { const f = 30 * Math.pow(600, v / Q); return f >= 1000 ? (f / 1000).toFixed(1) + " kHz" : Math.round(f) + " Hz"; };
+const WAVES = ["TRI", "SERRA", "QUAD", "RAMPA", "T-SERRA"];
+const SECTIONS = [
+  ["Oscilador 1", [["wave", "ONDA", "seg", WAVES], ["oct", "OITAVA", "seg", ["-3", "-2", "-1", "0", "+1"], -3], ["pw1", "LARGURA", "k", pct], ["lvl", "NÍVEL", "k", pct]]],
+  ["Oscilador 2", [["w2", "ONDA", "seg", WAVES], ["o2", "OITAVA", "seg", ["-2", "-1", "0", "+1", "+2", "+3"], -2], ["d2", "DETUNE", "k", st], ["pw2", "LARGURA", "k", pct], ["l2", "NÍVEL", "k", pct], ["sync", "SYNC", "seg", ["OFF", "ON"]]]],
+  ["Oscilador 3", [["w3", "ONDA", "seg", WAVES], ["o3", "OITAVA", "seg", ["-3", "-2", "-1", "0", "+1", "+2", "+3"], -3], ["d3", "DETUNE", "k", st], ["l3", "NÍVEL", "k", pct], ["k3", "TECLADO", "seg", ["OFF", "ON"]]]],
+  ["Sub e ruído", [["sub", "SUB", "k", pct], ["sw", "SUB", "seg", ["SENO", "QUAD -1 OIT"]], ["nz", "RUÍDO", "k", pct]]],
+  ["Filtro", [["cut", "CUTOFF", "k", hz, "big"], ["res", "RESSON.", "k", pct], ["fenv", "ENV AMT", "k", oit], ["kt", "TECLADO", "k", pct], ["drv", "DRIVE", "k", pct], ["ovl", "OVERLOAD", "k", pct],
+             ["pol", "dB/OIT", "seg", ["6", "12", "18", "24"], 1], ["fm", "TIPO", "seg", ["PASSA-BAIXAS", "FAIXA", "ALTAS"]]]],
+  ["Envelope do filtro", [["fa", "ATTACK", "k", ms, null, "sq"], ["fd", "DECAY", "k", ms, null, "sq"], ["fs", "SUSTAIN", "k", pct], ["fr", "RELEASE", "k", ms, null, "sq"]]],
+  ["Envelope de volume", [["a", "ATTACK", "k", ms, null, "sq"], ["d", "DECAY", "k", ms, null, "sq"], ["s", "SUSTAIN", "k", pct], ["r", "RELEASE", "k", ms, null, "sq"]]],
+  ["Glide e afinação", [["glide", "GLIDE", "k", ms, null, "sq"], ["leg", "LEGATO", "seg", ["OFF", "ON"]], ["pa", "QUANT.", "k", (v) => "+" + (v / Q).toFixed(1) + " st", null, "sq"], ["pd", "DECAY", "k", ms, null, "sq"]]],
+  ["LFO", [["lr", "RATE", "k", (v) => (v / Q).toFixed(2) + " Hz", null, "exp"], ["lwv", "ONDA", "seg", ["TRI", "QUAD"]], ["lp", "TOM", "k", (v) => (v / Q).toFixed(2) + " st"], ["lf", "FILTRO", "k", oit], ["lw", "LARGURA", "k", pct]]],
+  ["Efeito 1", [["xd", "TIPO", "seg", ["DESLIGADO", "DISTORÇÃO", "FUZZ"]], ["xdr", "DRIVE", "k", pct], ["xdp", "PRESENÇA", "k", pct], ["xdl", "NÍVEL", "k", pct]]],
+  ["Efeito 2", [["xm", "TIPO", "seg", ["DESLIGADO", "CHORUS"]], ["xmr", "VELOCIDADE", "k", (v) => (0.05 * Math.pow(160, v / Q)).toFixed(2) + " Hz"], ["xmd", "PROFUND.", "k", pct], ["xmb", "BALANÇO", "k", pct]]],
+  ["Saída", [["vol", "VOLUME", "k", pct, "big"]]],
+];
+
+let link = new AuraLink(log), info = null, cur = { v: CAMPOS.presets[0].v.slice(), name: CAMPOS.presets[0].name, preset: 0 }, state = null, users = [];
+let connected = false, pollT = 0, lastSet = 0;
+const ctl = {};                                       // k -> {set(v)}
+
+// ---- knob: arrastar para cima/baixo, Shift ajuste fino, roda do mouse, setas; duplo clique volta ao valor do preset
+function posOf(f, v, curve) { const { lo, hi } = CAMPOS.fields[f]; const x = (v - lo) / (hi - lo); return curve === "sq" ? Math.sqrt(Math.max(0, x)) : curve === "exp" ? Math.log(v / lo) / Math.log(hi / lo) : x; }
+function valOf(f, p, curve) { const { lo, hi } = CAMPOS.fields[f]; p = Math.min(1, Math.max(0, p)); return Math.round(curve === "sq" ? lo + (hi - lo) * p * p : curve === "exp" ? lo * Math.pow(hi / lo, p) : lo + (hi - lo) * p); }
+function knob(parent, k, label, fmt, size, curve) {
+  const f = FI[k], w = document.createElement("div"); w.className = "kw" + (size ? " " + size : "");
+  w.innerHTML = `<div class="knob" tabindex="0" role="slider" aria-label="${label}"><div class="cap"><div class="ind"></div></div></div><small>${label}</small><span class="kv"></span>`;
+  const kn = w.firstChild, kv = w.lastChild;
+  const draw = () => { const p = posOf(f, cur.v[f], curve); kn.style.setProperty("--a", (-135 + 270 * p) + "deg"); kv.textContent = fmt(cur.v[f]); kn.setAttribute("aria-valuetext", fmt(cur.v[f])); };
+  const set = (p) => { cur.v[f] = valOf(f, p, curve); draw(); changed(f, label + " " + fmt(cur.v[f])); };
+  let y0 = 0, p0 = 0;
+  kn.onpointerdown = (e) => { kn.setPointerCapture(e.pointerId); y0 = e.clientY; p0 = posOf(f, cur.v[f], curve); kn.classList.add("drag"); };
+  kn.onpointermove = (e) => { if (!kn.hasPointerCapture(e.pointerId)) return; set(p0 + (y0 - e.clientY) * (e.shiftKey ? 0.001 : 0.005)); };
+  kn.onpointerup = kn.onpointercancel = () => kn.classList.remove("drag");
+  kn.onwheel = (e) => { e.preventDefault(); set(posOf(f, cur.v[f], curve) - Math.sign(e.deltaY) * (e.shiftKey ? 0.002 : 0.02)); };
+  kn.onkeydown = (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); set(posOf(f, cur.v[f], curve) + d * (e.shiftKey ? 0.002 : 0.02)); } };
+  kn.ondblclick = () => { const src = cur.preset < 64 ? CAMPOS.presets[cur.preset] : null; if (src) { cur.v[f] = src.v[f]; draw(); changed(f, label + " " + fmt(cur.v[f])); } };
+  ctl[k] = { draw }; draw(); parent.appendChild(w);
+}
+function seg(parent, k, label, names, base = 0) {
+  const f = FI[k], w = document.createElement("div"); w.className = "sw";
+  const s = document.createElement("div"); s.className = "seg";
+  names.forEach((n, i) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => { cur.v[f] = i + base; draw(); changed(f, label + " " + n); }; s.appendChild(b); });
+  const draw = () => [...s.children].forEach((b, i) => b.classList.toggle("on", i + base === cur.v[f]));
+  w.appendChild(s); const sm = document.createElement("small"); sm.textContent = label; w.appendChild(sm);
+  ctl[k] = { draw }; draw(); parent.appendChild(w);
+}
+for (const [title, items] of SECTIONS) {
+  const p = document.createElement("section"); p.className = "panel";
+  p.innerHTML = `<div class="sec-t">${title}</div><div class="ctl"></div>`;
+  const c = p.lastChild;
+  for (const [k, label, type, a, b, curve] of items) type === "k" ? knob(c, k, label, a, b, curve) : seg(c, k, label, a, b || 0);
+  $("panel").appendChild(p);
+}
+const drawAll = () => Object.values(ctl).forEach((c) => c.draw());
+
+// ---- o visor e o envio (um campo de cada vez, só o último valor de cada um)
+let flashT = 0;
+function oled(top, sub, led, flash) {
+  if (top != null) $("oTop").textContent = top;
+  if (sub != null) $("oSub").textContent = sub;
+  if (led != null) $("led").className = "led " + led;
+  $("oled").classList.toggle("flash", !!flash);
+}
+function showPreset() {
+  const num = cur.preset >= 64 ? "U" + (cur.preset - 63) : String(cur.preset + 1).padStart(2, "0");
+  oled(num + " " + cur.name + (state && state.edited ? " *" : ""), connected ? `${info ? info.name : ""} · CPU ${state ? state.cpu : "-"}% · ${state ? "OCT " + (state.oct >= 0 ? "+" : "") + state.oct : ""}` : "DESCONECTADO · OS KNOBS SÓ MOSTRAM O SOM", connected ? "on" : "", false);
+  document.querySelectorAll(".pi").forEach((e) => e.classList.toggle("on", +e.dataset.i === cur.preset));
+  document.querySelectorAll(".slot").forEach((e) => e.classList.toggle("cur", +e.dataset.u + 64 === cur.preset));
+}
+const pend = new Map(); let sending = false;
+function changed(f, txt) {
+  oled(txt, null, null, true); clearTimeout(flashT); flashT = setTimeout(showPreset, 1200);
+  if (!connected) return;
+  if (state) state.edited = true;
+  pend.set(f, cur.v[f]); lastSet = Date.now(); pump();
+}
+async function pump() {
+  if (sending) return; sending = true;
+  try { while (pend.size) { const [f, v] = pend.entries().next().value; pend.delete(f); await link.setField(f, v); } }
+  catch (e) { lost(e); }
+  sending = false;
+}
+
+// ---- conectar, acompanhar o teclado
+function lost(e) { connected = false; clearInterval(pollT); $("conn").textContent = "Conectar"; oled("SEM CONEXÃO", (e && e.message || "").toUpperCase().slice(0, 70), "err"); log("desconectado: " + (e && e.message)); }
+async function connect() {
+  try {
+    oled("PROCURANDO O TECLADO…", "", "warn");
+    const r = await link.identify();
+    if (!r) throw new Error("não achei o SMK-37 pelo USB (feche outros programas de música)");
+    $("fwNow").textContent = r.id.text;
+    if (!/_92\d$/.test(r.id.text)) { oled("O AURA NÃO ESTÁ INSTALADO", r.id.text + " · USE A ABA ATUALIZAR E BACKUP", "warn"); tab("upd"); return; }
+    link.open(r.port);
+    info = await link.hello();
+    if (info.nFields !== NF) throw new Error(`este editor é para outra versão do firmware (${info.name}): use o editor que vem com ela`);
+    connected = true; $("conn").textContent = "Reconectar";
+    log("conectado: " + info.name + " em " + r.port);
+    await refreshAll();
+    pollT = setInterval(poll, 1500);
+  } catch (e) { lost(e); }
+}
+async function refreshAll() {
+  state = await link.state();
+  const p = await link.patch(NF);
+  cur = { v: p.v, name: p.name, preset: p.preset };
+  users = await link.userList();
+  drawAll(); drawSlots(); drawSettings(); showPreset();
+}
+async function poll() {
+  if (!connected || sending || Date.now() - lastSet < 800) return;
+  try {
+    const s = await link.state();
+    const changedPreset = !state || s.preset !== state.preset || (state.edited && !s.edited);
+    state = s;
+    if (changedPreset) { const p = await link.patch(NF); cur = { v: p.v, name: p.name, preset: p.preset }; drawAll(); }
+    showPreset();
+  } catch (e) { lost(e); }
+}
+$("conn").onclick = connect;
+
+// ---- presets de fábrica e do usuário
+{
+  let html = "";
+  CAMPOS.families.forEach((fam, fi) => {
+    const items = CAMPOS.presets.map((p, i) => ({ p, i })).filter((x) => x.p.fam === fi);
+    if (!items.length) return;
+    html += `<div class="fam">${fam}</div><div class="plist">` + items.map(({ p, i }) => `<button class="pi" data-i="${i}"><i style="background:${FAM_COL[fi % 8]}"></i>${String(i + 1).padStart(2, "0")} ${p.name}</button>`).join("") + "</div>";
+  });
+  $("flist").innerHTML = html;
+  $("flist").onclick = async (e) => {
+    const b = e.target.closest(".pi"); if (!b) return;
+    const i = +b.dataset.i, p = CAMPOS.presets[i];
+    if (!connected) { cur = { v: p.v.slice(), name: p.name, preset: i }; drawAll(); showPreset(); return; }
+    try { await link.load(i); await refreshAll(); } catch (er) { lost(er); }
+  };
+}
+function drawSlots() {
+  $("slots").innerHTML = users.map((u, i) => `<div class="slot" data-u="${i}"><span class="note">U${i + 1}</span><b class="${u.used ? "" : "empty"}">${u.used ? u.name : "vazio"}</b>
+    <div class="row"><button class="hw sm" data-a="load" ${u.used ? "" : "disabled"}>Carregar</button><button class="hw sm" data-a="save">Guardar aqui</button><button class="hw sm danger" data-a="del" ${u.used ? "" : "disabled"}>Apagar</button></div></div>`).join("");
+  showPreset();
+}
+$("slots").onclick = async (e) => {
+  const b = e.target.closest("button"); if (!b || !connected) return;
+  const u = +b.closest(".slot").dataset.u;
+  try {
+    if (b.dataset.a === "load") { await link.load(64 + u); await refreshAll(); }
+    else if (b.dataset.a === "save") {
+      const n = prompt("Nome do preset (até 18 letras):", cur.name); if (n == null) return;
+      say("uSt", "Guardando no teclado…"); await link.saveUser(u, n); await refreshAll(); say("uSt", `Guardado em U${u + 1}.`, "ok");
+    } else if (b.dataset.a === "del") {
+      if (!confirm(`Apagar U${u + 1} (${users[u].name}) do teclado?`)) return;
+      await link.deleteUser(u); users = await link.userList(); drawSlots(); say("uSt", `U${u + 1} apagado.`, "ok");
+    }
+  } catch (er) { say("uSt", er.message, "bad"); }
+};
+const toFile = (name, v) => ({ formato: "aura-smk37-preset-1", nome: name, campos: Object.fromEntries(CAMPOS.fields.map((f, i) => [f.k, v[i]])) });
+const download = (obj, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" })); a.download = name; a.click(); };
+$("exAll").onclick = async () => {
+  if (!connected) return say("uSt", "Conecte o teclado primeiro.", "bad");
+  try {
+    const back = cur.preset, out = { formato: "aura-smk37-presets-1", presets: [] };
+    for (let u = 0; u < users.length; u++) if (users[u].used) { await link.load(64 + u); const p = await link.patch(NF); out.presets.push({ lugar: u + 1, ...toFile(p.name, p.v) }); }
+    await link.load(back); await refreshAll();
+    download(out, "AURA-SMK37-meus-presets.json"); say("uSt", `${out.presets.length} preset(s) exportado(s).`, "ok");
+  } catch (er) { say("uSt", er.message, "bad"); }
+};
+$("imp").onchange = async () => {
+  const f = $("imp").files[0]; $("imp").value = ""; if (!f || !connected) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const list = j.formato === "aura-smk37-presets-1" ? j.presets : j.formato === "aura-smk37-preset-1" ? [j] : null;
+    if (!list) throw new Error("este arquivo não é de presets do AURA para o SMK-37");
+    let slot = 0;
+    for (const p of list) {
+      const v = CAMPOS.fields.map((fd, i) => (p.campos && Number.isFinite(p.campos[fd.k]) ? p.campos[fd.k] : CAMPOS.presets[0].v[i]));
+      while (slot < 16 && users[slot].used && !(list.length > 1 && p.lugar === slot + 1)) slot++;
+      const at = list.length > 1 && p.lugar >= 1 && p.lugar <= 16 ? p.lugar - 1 : slot;
+      if (at >= 16) throw new Error("não há lugar vazio para importar (apague algum)");
+      await link.writeUser(at, p.nome || "IMPORTADO", v); users = await link.userList(); slot = at + 1;
+    }
+    drawSlots(); say("uSt", `${list.length} preset(s) importado(s).`, "ok");
+  } catch (er) { say("uSt", er.message, "bad"); }
+};
+
+// ---- pads, bateria e MIDI
+const vols = { padVol: 80, drumVol: 90 };
+for (const [k, label] of [["padVol", "PAD"], ["drumVol", "BATERIA"]]) {
+  const w = document.createElement("div"); w.className = "kw big";
+  w.innerHTML = `<div class="knob" tabindex="0" role="slider" aria-label="${label}"><div class="cap"><div class="ind"></div></div></div><small>${label}</small><span class="kv"></span>`;
+  const kn = w.firstChild, kv = w.lastChild;
+  const draw = () => { kn.style.setProperty("--a", (-135 + 270 * vols[k] / 100) + "deg"); kv.textContent = vols[k] + "%"; };
+  let y0 = 0, v0 = 0;
+  kn.onpointerdown = (e) => { kn.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = vols[k]; kn.classList.add("drag"); };
+  kn.onpointermove = (e) => { if (kn.hasPointerCapture(e.pointerId)) { vols[k] = Math.round(Math.min(100, Math.max(0, v0 + (y0 - e.clientY) * 0.5))); draw(); } };
+  kn.onpointerup = () => kn.classList.remove("drag");
+  kn.onwheel = (e) => { e.preventDefault(); vols[k] = Math.min(100, Math.max(0, vols[k] - Math.sign(e.deltaY) * 2)); draw(); };
+  ctl["_" + k] = { draw }; draw(); $("vols").appendChild(w);
+}
+$("padSel").innerHTML = PADS.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+$("chSel").innerHTML = '<option value="0">OMNI (todos)</option>' + Array.from({ length: 16 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+let tom = 0;
+$("tomSeg").innerHTML = NOTES.map((n, i) => `<button data-t="${i}">${n}</button>`).join("");
+$("tomSeg").onclick = (e) => { const b = e.target.closest("button"); if (b) { tom = +b.dataset.t; drawSettings(true); } };
+function drawSettings(keep) {
+  if (!keep && state) { vols.padVol = state.padVol; vols.drumVol = state.drumVol; tom = state.tom; $("padSel").value = state.pad; $("chSel").value = state.ch; }
+  ctl._padVol.draw(); ctl._drumVol.draw();
+  [...$("tomSeg").children].forEach((b, i) => b.classList.toggle("on", i === tom));
+}
+$("applyS").onclick = async () => {
+  if (!connected) return say("sSt", "Conecte o teclado primeiro.", "bad");
+  try { await link.settings({ ch: +$("chSel").value, padVol: vols.padVol, drumVol: vols.drumVol, pad: +$("padSel").value, tom }); state = await link.state(); say("sSt", "Aplicado no teclado.", "ok"); }
+  catch (er) { say("sSt", er.message, "bad"); }
+};
+
+// ---- teclado de teste: Dó2 a Si3 (o teclado toca o que chega pelo USB)
+{
+  const kb = $("kb"), lo = 36, n = 24, whites = [];
+  for (let m = lo; m < lo + n; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites.push(m);
+  whites.forEach((m) => { const d = document.createElement("div"); d.className = "w"; d.dataset.n = m; kb.appendChild(d); });
+  const ww = 100 / whites.length;
+  for (let m = lo; m < lo + n; m++) if ([1, 3, 6, 8, 10].includes(m % 12)) {
+    const left = whites.indexOf(m - 1); const d = document.createElement("div"); d.className = "b"; d.dataset.n = m;
+    d.style.left = `calc(${(left + 1) * ww}% - ${ww * 0.3}%)`; d.style.width = ww * 0.6 + "%"; kb.appendChild(d);
+  }
+  const held = new Map();
+  kb.onpointerdown = (e) => { const k = e.target.closest("[data-n]"); if (!k || !connected) return; kb.setPointerCapture(e.pointerId); held.set(e.pointerId, k); k.classList.add("d"); link.note(1, +k.dataset.n, 100); };
+  const up = (e) => { const k = held.get(e.pointerId); if (!k) return; held.delete(e.pointerId); k.classList.remove("d"); link.note(0, +k.dataset.n); };
+  kb.onpointerup = kb.onpointercancel = up;
+}
+
+// ---- abas
+function tab(t) { document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === t)); ["som", "presets", "pads", "upd"].forEach((x) => ($("tab-" + x).hidden = x !== t)); }
+document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
+
+// ---- atualizar e backup
+let pkg = null;
+(async () => {
+  const bytes = Uint8Array.from(atob(PKG_B64), (c) => c.charCodeAt(0));
+  if (await sha256hex(bytes) !== PKG_SHA) { say("uStat", "A página está corrompida: baixe de novo.", "bad"); return; }
+  const p = new Package(bytes); pkg = { product: p.product, image: logicalImage(bytes) };
+})();
+function uprog(total) {
+  return (k, n) => {
+    const t = { start: "Conferindo o pacote…", verify: "Conferindo o pacote…", loader: "Reiniciando no modo de gravação…", reboot: "Reiniciando com o firmware novo…", done: "Pronto: " + n }[k];
+    if (k === "write") { const pc = Math.min(99, Math.round(n * 512 * 100 / total)); $("ubar").hidden = false; $("ubar").value = pc; say("uStat", `Gravando… ${pc}% (não desconecte)`); oled("GRAVANDO " + pc + "%", "NÃO DESCONECTE O CABO", "warn"); }
+    else if (t) { say("uStat", t, k === "done" ? "ok" : ""); if (k === "done") { $("ubar").value = 100; oled("ATUALIZADO", String(n), "on"); } }
+  };
+}
+async function updGuard(fn) {
+  const warn = (e) => { e.preventDefault(); e.returnValue = ""; }; window.addEventListener("beforeunload", warn);
+  try { clearInterval(pollT); connected = false; link.close(); await link.access_(); await fn(); }
+  catch (e) { say("uStat", e.message, "bad"); log("erro " + (e.code || "") + " " + e.message); }
+  finally { window.removeEventListener("beforeunload", warn); }
+}
+$("upd").onclick = () => updGuard(async () => {
+  if (!pkg) throw new Error("o firmware desta página não carregou");
+  if (!confirm(`Atualizar o SMK-37 Pro para o AURA Synth ${PKG_VER}? Seus ajustes e presets do usuário ficam.`)) return;
+  await new Updater(link.access, log).install(pkg.image, pkg.product, uprog(pkg.image.length));
+  $("fwNow").textContent = pkg.product;
+});
+$("resume").onclick = () => updGuard(async () => {
+  const ok = await new Updater(link.access, log).resume(pkg.image, uprog(pkg.image.length), pkg.product);
+  if (!ok) throw new Error("não achei uma atualização interrompida: desligue e ligue o teclado e clique em Atualizar");
+});
+$("bk").onclick = async () => {
+  if (!connected) return say("bkSt", "Conecte o teclado primeiro (com o AURA instalado).", "bad");
+  try {
+    clearInterval(pollT); $("bkBar").hidden = false; say("bkSt", "Lendo a memória do teclado…");
+    const data = await link.backup((f) => { $("bkBar").value = f; });
+    download(data, `AURA-SMK37-backup-${new Date().toISOString().slice(0, 10)}.json`); say("bkSt", "Backup salvo no computador.", "ok");
+    pollT = setInterval(poll, 1500);
+  } catch (e) { say("bkSt", e.message, "bad"); }
+};
+$("rs").onchange = async () => {
+  const f = $("rs").files[0]; $("rs").value = ""; if (!f) return;
+  if (!connected) return say("bkSt", "Conecte o teclado primeiro (com o AURA instalado).", "bad");
+  try {
+    const data = JSON.parse(await f.text());
+    if (!confirm("Restaurar este backup? Os ajustes e presets do usuário do teclado serão trocados pelos do arquivo.")) return;
+    clearInterval(pollT); $("bkBar").hidden = false; say("bkSt", "Gravando o backup…");
+    await link.restore(data, (x) => { $("bkBar").value = x; });
+    say("bkSt", "Restaurado. O teclado reiniciou: clique em Conectar de novo.", "ok"); lost({ message: "o teclado reiniciou" });
+  } catch (e) { say("bkSt", e.message, "bad"); }
+};
+
+drawSlots(); showPreset();
+if (!navigator.requestMIDIAccess) oled("ESTE NAVEGADOR NÃO TEM MIDI", "ABRA NO GOOGLE CHROME OU NO EDGE", "err");
+</script>
+</body>
+</html>

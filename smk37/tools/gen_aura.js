@@ -14,8 +14,8 @@ const html = fs.readFileSync(process.argv[2] || path.resolve(ROOT, '..', 'index.
 const a = html.indexOf('  const DEF = {'), b = html.indexOf('  const FAMILIA_DE');
 if (a < 0 || b < 0) throw new Error('gen_aura: não achei DEF/FAMILIA_DE no index.html');
 const ctx = {};
-vm.runInNewContext(html.slice(a, b) + '\nthis.FACTORY=FACTORY; this.FAMILIAS=FAMILIAS; this.DEF=DEF;', ctx);
-const FACTORY = ctx.FACTORY, FAMILIAS = ctx.FAMILIAS;
+vm.runInNewContext(html.slice(a, b) + '\nthis.FACTORY=FACTORY; this.FAMILIAS=FAMILIAS; this.DEF=DEF; this.LIM=LIM; this.LIMI=LIMI;', ctx);
+const FACTORY = ctx.FACTORY, FAMILIAS = ctx.FAMILIAS, LIM = ctx.LIM, LIMI = ctx.LIMI;
 if (!Array.isArray(FACTORY) || FACTORY.length < 30) throw new Error('gen_aura: presets de fábrica não encontrados');
 
 const WI = {triangle: 0, sawtooth: 1, square: 2, rsaw: 3, tsaw: 4};
@@ -113,8 +113,27 @@ const expMap = (p, a, b) => a * Math.pow(b / a, p);
 arr('AURA_DLP', 'int32_t', [].concat(...Array.from({length: 65}, (_, i) => biquad('lp', expMap(i / 64, 1500, 14000), 1))), 5);
 arr('AURA_HP140', 'int32_t', biquad('hp', 140, 1), 5);
 
-// ---- presets
+// ---- os limites de cada campo, nas unidades do firmware (os do app: LIM, LIMI), para o editor e para o firmware
+const US = new Set(['glide', 'pd', 'fa', 'fd', 'fr', 'a', 'd', 'r']);
+const SPECIAL = {wave: [0, 4], w2: [0, 4], w3: [0, 4], lwv: [0, 1], xd: [0, 2], xm: [0, 1], fam: [0, 7], fm: [0, 2]};
+const LIMITS = FIELDS.map(([k]) => {
+  const src = k.startsWith('x') && k.length === 3 && !SPECIAL[k] ? [0, 1] : null;
+  if (SPECIAL[k]) return SPECIAL[k];
+  if (src) return src.map(q16);
+  if (LIMI[k]) return LIMI[k].slice();
+  if (LIM[k]) return LIM[k].map(US.has(k) ? us : q16);
+  if (k === 'cut' || k === 'res' || k === 'kt' || k === 'drv' || k === 'ovl' || k === 'fs' || k === 's' || k === 'lvl' || k === 'l2' || k === 'l3' || k === 'sub' || k === 'nz' || k === 'lw') return [0, 65536];
+  throw new Error('gen_aura: sem limite para ' + k);
+});
 const P = [];
+P.push(`static const int32_t AURA_FIELD_LO[${FIELDS.length}] = {${LIMITS.map(l => l[0]).join(', ')}};`);
+P.push(`static const int32_t AURA_FIELD_HI[${FIELDS.length}] = {${LIMITS.map(l => l[1]).join(', ')}};`);
+fs.writeFileSync(path.join(ROOT, 'web', 'aura_campos.json'), JSON.stringify({
+  fields: FIELDS.map(([k], i) => ({k, lo: LIMITS[i][0], hi: LIMITS[i][1]})),
+  presets: FACTORY.map(p => ({name: p.name, fam: fam(p.name), v: FIELDS.map(([, f]) => f(p))})),
+  families: FAMILIAS.map(f => f[0]),
+}) + '\n');
+
 P.push('static const aura_patch_t AURA_FACTORY[AURA_NPRESETS] = {');
 FACTORY.forEach(p => P.push('    {' + FIELDS.map(([, f]) => { const v = f(p); if (!Number.isFinite(v)) throw new Error(p.name); return v; }).join(', ') + '},   /* ' + p.name + ' */'));
 P.push('};');

@@ -63,6 +63,10 @@ static void midi_program(uint32_t n);
 #define MIDI_CC(n, v) midi_cc((n), (v))
 #define MIDI_PROGRAM(n) midi_program(n)
 #include "kit_midi.h"
+#define BACKUP_TAG0 'A'                         /* o backup do instalador: "AS" (AURA, SMK-37) */
+#define BACKUP_TAG1 'S'
+#define BACKUP_STOP() (aura_all_off(), aura_pad_stop())
+#include "kit_backup.h"
 
 /* ---- o preset em uso (uma cópia que os knobs mudam) */
 static aura_patch_t cur;
@@ -126,12 +130,39 @@ static void pr_set(uint32_t p, int32_t pos)
 }
 static void pr_turn(uint32_t p, int32_t det) { if (det) pr_set(p, pr_get(p) + det * 10); }
 
+/* ---- os presets do usuário: 16 lugares no blob 0 (feitos no editor ou com BT + pad no banco USER) */
+#define NUSER 16u
+#define UBASE 64u                               /* pre_idx: 0..35 de fábrica, 64..79 do usuário */
+#define UNAME 18u
+static struct { uint8_t used[NUSER]; char name[NUSER][UNAME + 2u]; aura_patch_t p[NUSER]; } upr;
+static void user_load(void) { if (blob_load(0, &upr, sizeof upr)) memset(&upr, 0, sizeof upr); }
+static int user_save(void) { return blob_save(0, &upr, sizeof upr); }
+static int pre_ok(uint32_t i) { return i < AURA_NPRESETS || (i >= UBASE && i < UBASE + NUSER && upr.used[i - UBASE]); }
+static const char *pre_name(uint32_t i) { return i >= UBASE ? upr.name[i - UBASE] : AURA_NAMES[i]; }
+static uint32_t pre_fam(uint32_t i) { return i >= UBASE ? (uint32_t)upr.p[i - UBASE].fam : (uint32_t)AURA_FACTORY[i].fam; }
+static void patch_clamp(aura_patch_t *q)        /* um patch de fora (editor, arquivo) nunca passa dos limites do app */
+{
+    int32_t *v = (int32_t *)q;
+    uint32_t f;
+    for (f = 0; f < sizeof(aura_patch_t) / 4u; f++) v[f] = v[f] < AURA_FIELD_LO[f] ? AURA_FIELD_LO[f] : v[f] > AURA_FIELD_HI[f] ? AURA_FIELD_HI[f] : v[f];
+}
+
 static uint32_t preset_gen;                     /* conta as trocas de preset (os faders voltam a "pegar" o valor) */
 static void load_preset(uint32_t i)
 {
-    pre_idx = i % AURA_NPRESETS;
-    cur = AURA_FACTORY[pre_idx];
+    if (!pre_ok(i)) i = 0;
+    pre_idx = i;
+    cur = i >= UBASE ? upr.p[i - UBASE] : AURA_FACTORY[i];
     edited = 0; patch_dirty = 1; preset_gen++;
+}
+static uint32_t pre_step(uint32_t i, int32_t d)  /* o próximo / anterior: os de fábrica, depois os do usuário */
+{
+    uint32_t n = AURA_NPRESETS + NUSER, k = i >= UBASE ? AURA_NPRESETS + (i - UBASE) : i, t;
+    for (t = 0; t < n; t++) {
+        k = (k + n + (uint32_t)(d > 0 ? 1 : -1)) % n;
+        { uint32_t c = k < AURA_NPRESETS ? k : UBASE + (k - AURA_NPRESETS); if (pre_ok(c)) return c; }
+    }
+    return i;
 }
 
 /* ---- MIDI */
@@ -148,7 +179,7 @@ static void midi_cc(uint32_t n, uint32_t v)
     default: break;
     }
 }
-static void midi_program(uint32_t n) { load_preset(n); }
+static void midi_program(uint32_t n) { load_preset(n < AURA_NPRESETS ? n : n >= 100u && n < 100u + NUSER ? UBASE + n - 100u : 0u); }   /* PC 100..115: os do usuário */
 static uint32_t idle_ok;                        /* só durante os desenhos do app (a plataforma também desenha) */
 static void input_poll(void);
 static void app_idle(void) { if (idle_ok) { input_poll(); midi_poll(1); } }
@@ -173,9 +204,10 @@ static const uint8_t FAM_RGB[8][3] = {
     {255, 140, 20}, {40, 90, 255}, {255, 30, 20}, {150, 40, 255}, {20, 200, 60}, {0, 200, 200}, {255, 220, 0}, {255, 60, 160},
 };
 #define NSYN ((AURA_NPRESETS + 15u) / 16u)       /* os bancos de presets do baixo */
-#define PADBANK NSYN                            /* depois deles, o banco PADS */
-#define DRUMBANK (NSYN + 1u)                    /* e o banco DRUMS */
-#define NBANK (NSYN + 2u)
+#define USERBANK NSYN                           /* depois deles, o banco USER (os 16 do usuário) */
+#define PADBANK (NSYN + 1u)                     /* o banco PADS */
+#define DRUMBANK (NSYN + 2u)                    /* e o banco DRUMS */
+#define NBANK (NSYN + 3u)
 static uint32_t drum_t[AURA_NDRUMS], drum_last = 255;   /* quando cada peça bateu (o pad pisca), a última batida */
 
 #include "aura_ui.h"
@@ -208,9 +240,9 @@ static void pads_light(uint32_t bank)
         return;
     }
     for (k = 0; k < 16u; k++) {
-        uint32_t i = bank * 16u + k;
-        if (i >= AURA_NPRESETS) { padled_set(k, 0, 0, 0); continue; }
-        { const uint8_t *c = FAM_RGB[AURA_FACTORY[i].fam & 7];
+        uint32_t i = bank == USERBANK ? UBASE + k : bank * 16u + k;
+        if (!pre_ok(i) || (bank != USERBANK && i >= AURA_NPRESETS)) { padled_set(k, 0, 0, 0); continue; }
+        { const uint8_t *c = FAM_RGB[pre_fam(i) & 7];
           if (i == pre_idx) padled_set(k, 255, 255, 255);
           else padled_set(k, (uint8_t)(c[0] / 10u), (uint8_t)(c[1] / 10u), (uint8_t)(c[2] / 10u)); }
     }
@@ -236,8 +268,9 @@ static void pad_button(uint32_t pad)             /* um pad: toca esse som (no to
 }
 
 /* ---- as teclas e os pads: no laço e também enquanto a tela desenha (LCD_IDLE), para nada atrasar uma nota */
-static uint32_t bank, dirty, t_change, in_prev;
+static uint32_t bank, dirty, t_change, in_prev, saved_t = 0x80000000u;
 static int32_t pending_preset = -1;             /* um pad de preset batido durante um desenho: carrega no laço */
+static int32_t pending_save = -1;               /* BT + pad no banco USER: guarda o som atual nesse lugar, no laço */
 static uint8_t in_held[27];
 #if BOARD_SMK37
 static uint8_t in_ext[FM1_NKEY];
@@ -269,17 +302,20 @@ static void input_poll(void)
         else if (in_ext[key]) { key_note(0, in_ext[key], 0); in_ext[key] = 0; }
     }
     while ((e = smk_pad_take()) >= 0) {         /* pad: preset, ou o pad do AURA Pad, ou uma peça da bateria (ao bater) */
-        uint32_t pad = ((uint32_t)e >> 8) & 15u, vel = (uint32_t)e & 0x7Fu, i = bank * 16u + pad;
+        uint32_t pad = ((uint32_t)e >> 8) & 15u, vel = (uint32_t)e & 0x7Fu, i = bank == USERBANK ? UBASE + pad : bank * 16u + pad;
         if (!vel) continue;
+        if (bank == USERBANK && fm1_in.buttons >> BTN_SAVE & 1u) { pending_save = (int32_t)pad; continue; }   /* BT segurado + pad: guarda aqui */
         if (bank == DRUMBANK) { if (pad < AURA_NDRUMS) { aura_drum_hit(pad, vel); drum_t[pad] = fm1_ms; drum_last = pad; } }
         else if (bank == PADBANK) { pad_button(pad); dirty = 1; t_change = fm1_ms; }
-        else if (i < AURA_NPRESETS) pending_preset = (int32_t)i;
+        else if (bank == USERBANK ? pre_ok(i) : i < AURA_NPRESETS) pending_preset = (int32_t)i;
     }
 #endif
 }
 
 /* uma impressão digital do que está na tela: muda quando qualquer parte muda (FNV-1a) */
 static uint32_t hm(uint32_t h, uint32_t x) { return (h ^ x) * 16777619u; }
+static uint32_t upr_gen;                        /* muda quando os presets do usuário mudam (pads e tela)*/
+#include "aura_editor.h"
 
 static void app_main(void)
 {
@@ -294,10 +330,11 @@ static void app_main(void)
     smk_pad_events = 1;                         /* os pads escolhem presets, não tocam notas */
 #endif
     set_load();
+    user_load();
     midi_ch = set.ch;
     aura_init();
     load_preset(set.preset);
-    bank = pre_idx / 16u;
+    bank = pre_idx >= UBASE ? USERBANK : pre_idx / 16u;
     aura_pad_set_tom(set.tom);
     ui_init();
     lcd_fill(0, 0, 240, 240, UI_BG);
@@ -307,10 +344,25 @@ static void app_main(void)
     for (;;) {
         uint32_t b, rel;
         int32_t oct = (int8_t)set.oct, e;
+        if (backup_poll()) { platform_poll(); continue; }   /* uma restauração do instalador: nada mais roda */
+        editor_poll();                          /* o editor no navegador (aura_editor.h) */
         platform_poll();
 
         input_poll();
         if (pending_preset >= 0) { load_preset((uint32_t)pending_preset); pending_preset = -1; dirty = 1; t_change = fm1_ms; }
+        if (pending_save >= 0) {
+            upr_gen++;                /* guarda o som que está tocando (com as mudanças) num lugar do usuário */
+            uint32_t u = (uint32_t)pending_save, n;
+            const char *nm = pre_name(pre_idx);
+            pending_save = -1;
+            upr.p[u] = cur; upr.used[u] = 1;
+            for (n = 0; n < UNAME && nm[n]; n++) upr.name[u][n] = nm[n];
+            upr.name[u][n] = 0;
+            all_off();
+            user_save();
+            pre_idx = UBASE + u; edited = 0; dirty = 1; t_change = fm1_ms;
+            ui_param = 255; saved_t = fm1_ms;
+        }
 #if BOARD_SMK37
         /* rodas e pedal */
         {
@@ -371,9 +423,10 @@ static void app_main(void)
 #endif
         /* knobs */
         if ((e = fm1_enc_take(ENC_PRESETS)) != 0) {
-            int32_t i = (int32_t)pre_idx + e;
-            while (i < 0) i += AURA_NPRESETS;
-            load_preset((uint32_t)i % AURA_NPRESETS); if (bank < NSYN) bank = pre_idx / 16u; dirty = 1; t_change = fm1_ms;
+            uint32_t i = pre_idx;
+            while (e > 0) { i = pre_step(i, 1); e--; }
+            while (e < 0) { i = pre_step(i, -1); e++; }
+            load_preset(i); if (bank <= USERBANK) bank = pre_idx >= UBASE ? USERBANK : pre_idx / 16u; dirty = 1; t_change = fm1_ms;
         }
         if (bank == DRUMBANK) {                 /* DRUMS: K2 volume da bateria */
             if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.drumvol + e * 2; set.drumvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
@@ -405,8 +458,8 @@ static void app_main(void)
         fm1_led_key(BTN_OCT_DOWN, oct < 0);
         fm1_led_key(BTN_OCT_UP, oct > 0);
         fm1_led_key(BTN_GLO, page == 1u);
-        { uint32_t lp = pre_idx | (uint32_t)(pad_now + 1) << 8 | (uint32_t)set.pad << 16, j;   /* (o pad tocando e o escolhido também acendem) */
-          for (j = 0; j < AURA_NDRUMS; j++) if (fm1_ms - drum_t[j] < 90u) lp ^= 1u << (24u + j);   /* (e a peça que acabou de bater) */
+        { uint32_t lp = hm(hm(hm(hm(2166136261u, pre_idx), (uint32_t)(pad_now + 1)), set.pad), upr_gen), j;   /* (o pad tocando e o escolhido também acendem) */
+          for (j = 0; j < AURA_NDRUMS; j++) if (fm1_ms - drum_t[j] < 90u) lp = hm(lp, j + 1u);   /* (e a peça que acabou de bater) */
           if (lit_bank != bank || lit_pre != lp) { lit_bank = bank; lit_pre = lp; pads_light(bank); } }
 
         /* tela: só o que mudou, no máximo a cada 40 ms (os knobs desenhados custam alguns ms) */
@@ -425,8 +478,8 @@ static void app_main(void)
                 else ui_pct(v, x);
                 ui_put(p, v);
             }
-            h = hm(hm(hm(hm(hm(hm(hm(hm(2166136261u, pre_idx), edited), bank), (uint32_t)(oct + 2)), showp), showp != 255u ? (uint32_t)pr_get(showp) : 0u),
-                   (uint32_t)(pad_now + 1)), set.tom);
+            h = hm(hm(hm(hm(hm(hm(hm(hm(hm(hm(2166136261u, pre_idx), edited), bank), (uint32_t)(oct + 2)), showp), showp != 255u ? (uint32_t)pr_get(showp) : 0u),
+                   (uint32_t)(pad_now + 1)), set.tom), upr_gen), fm1_ms - saved_t < 2000u);
             if (h != drawn_scr) {
                 char l2[40], *p;
                 drawn_scr = h;
@@ -436,12 +489,21 @@ static void app_main(void)
                 } else if (bank == PADBANK) {
                     p = ui_put(l2, "PADS   TOM "); p = ui_put(p, UI_NOTE[set.tom % 12u]);
                     ui_put(p, pad_now >= 0 ? "   TOCANDO" : "   PARADO");
+                } else if (fm1_ms - saved_t < 2000u) {
+                    ui_put(l2, "GUARDADO NO USER");
                 } else {
                     p = ui_put(l2, "OCT "); *p++ = oct < 0 ? '-' : '+'; *p++ = (char)('0' + (oct < 0 ? -oct : oct));
-                    p = ui_put(p, "  BANCO "); p = ui_u(p, bank + 1u); p = ui_put(p, "/"); p = ui_u(p, NBANK);
+                    if (bank == USERBANK) p = ui_put(p, "  BANCO USER");
+                    else { p = ui_put(p, "  BANCO "); p = ui_u(p, bank + 1u); p = ui_put(p, "/"); p = ui_u(p, NBANK); }
                     if (pad_now >= 0) { p = ui_put(p, "  PAD "); ui_put(p, UI_NOTE[set.tom % 12u]); }
                 }
-                ui_screen(pre_idx, cur.wave, edited, showp != 255u ? fl : 0, l2);
+                {
+                    char num[4];
+                    uint32_t nn = (pre_idx >= UBASE ? pre_idx - UBASE : pre_idx) + 1u;
+                    if (pre_idx >= UBASE) { num[0] = 'U'; if (nn < 10u) { num[1] = (char)('0' + nn); num[2] = 0; } else { num[1] = '1'; num[2] = (char)('0' + nn - 10u); num[3] = 0; } }
+                    else { num[0] = (char)('0' + nn / 10u); num[1] = (char)('0' + nn % 10u); num[2] = 0; }
+                    ui_screen(num, pre_name(pre_idx), cur.wave, edited, showp != 255u ? fl : 0, l2);
+                }
             }
             if (page != drawn_page) { drawn_page = page; drawn_flt = drawn_bot = drawn_glob = ~0u; }
             if (page == 0u) {
