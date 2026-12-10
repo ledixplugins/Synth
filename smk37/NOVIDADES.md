@@ -1,5 +1,18 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 1.0
+Versão final, depois de uma revisão completa do firmware:
+- O PATCH (pânico) não funcionava: o sinal de "tudo desligado" virava uma nota comum. Agora corta o baixo na hora e
+  manda "todas as notas desligadas" pelo USB; o mesmo vale para o CC 120/123 que chega pelo USB.
+- As configurações só são gravadas com tudo em silêncio, também o pad e a bateria (gravar para o áudio por ~50 ms:
+  antes isso podia cortar um pad tocando).
+- Teclas e pads também são lidos enquanto a tela desenha: nenhuma nota ou batida espera pelo desenho.
+- A tela desenha muito mais rápido (os knobs prateados vêm prontos, a mistura das cores não divide).
+- Os knobs de GLIDE e os faders do ADSR não ficam mais presos no começo do curso, e as posições não passam de 100 %.
+- Os faders voltam a "pegar" o valor a cada troca de preset (antes, depois da primeira vez, saltavam).
+- Trocar de tom ou de pad várias vezes seguidas não corta mais o som que está saindo (3 lugares de pad em vez de 2).
+- A fila de notas tem o dobro do espaço; o K4 não tira mais do banco PADS ou DRUMS.
+
 ## 0.4
 - Banco DRUMS (o 5º banco): o Worship Kit do AURA Pad nos pads de cima (kick, snare, hi-hat, hi-hat aberto, 3 toms,
   crash), com a força da batida. O hi-hat fechado corta o aberto. Toca junto com o baixo e o pad.

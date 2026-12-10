@@ -25,11 +25,12 @@ static uint16_t ui_get(int32_t x, int32_t y)
     if ((uint32_t)x >= cv_w || (uint32_t)y >= cv_h) return 0;
     return swap16(cv_px[(uint32_t)y * cv_w + (uint32_t)x]);
 }
-static uint16_t ui_mix(uint16_t a, uint16_t b, uint32_t t)   /* a -> b, t de 0 a 15 */
+static uint16_t ui_mix(uint16_t a, uint16_t b, uint32_t t)   /* a -> b, t de 0 a 15 (sem divisão: desenhar é rápido) */
 {
-    uint32_t r = ((a >> 11) * (15u - t) + (b >> 11) * t) / 15u;
-    uint32_t g = (((a >> 5) & 63u) * (15u - t) + ((b >> 5) & 63u) * t) / 15u;
-    uint32_t bl = ((a & 31u) * (15u - t) + (b & 31u) * t) / 15u;
+    uint32_t u = t + (t >> 3), v = 16u - u;     /* 0..15 -> 0..16 */
+    uint32_t r = ((a >> 11) * v + (b >> 11) * u) >> 4;
+    uint32_t g = (((a >> 5) & 63u) * v + ((b >> 5) & 63u) * u) >> 4;
+    uint32_t bl = ((a & 31u) * v + (b & 31u) * u) >> 4;
     return (uint16_t)(r << 11 | g << 5 | bl);
 }
 /* texto misturado com o que já está no canvas (o cv_text do gfx.c só mistura com o preto) */
@@ -74,16 +75,29 @@ static void ui_polar(int32_t cx, int32_t cy, int32_t r, int32_t pos, int32_t *x,
     *x = cx + ((sine15(ph) * r + 16384) >> 15);
     *y = cy - ((sine15(ph + 0x40000000u) * r + 16384) >> 15);
 }
-static void ui_knob(int32_t cx, int32_t cy, int32_t pos, const char *label, const char *value)
+/* o knob parado (marcas, sombra, disco prateado) é desenhado uma vez só (ui_init) e copiado: assim girar um knob
+ * redesenha a fileira em bem menos tempo (o teclado e o MIDI esperam menos pela tela) */
+#define UI_KS 40
+static uint16_t ui_knob_img[UI_KS * UI_KS];
+static void ui_init(void)
 {
-    int32_t k, x0, y0, x1, y1;
+    int32_t k, x0, y0, c = UI_KS / 2;
+    cv_begin(UI_KS, UI_KS, UI_BG);
     for (k = 0; k <= 10; k++) {                 /* as marcas de 0 a 10 */
-        ui_polar(cx, cy, 17, k * 100, &x0, &y0);
+        ui_polar(c, c, 17, k * 100, &x0, &y0);
         cv_pset(x0, y0, UI_SOFT);
     }
-    ui_disc(cx, cy + 1, 14, RGB(8, 8, 9), RGB(8, 8, 9), RGB(8, 8, 9));   /* a sombra */
-    ui_disc(cx, cy, 13, RGB(246, 246, 246), RGB(128, 130, 134), RGB(20, 21, 23));
-    ui_disc(cx, cy, 8, RGB(214, 215, 218), RGB(176, 178, 182), RGB(120, 122, 126));   /* o centro */
+    ui_disc(c, c + 1, 14, RGB(8, 8, 9), RGB(8, 8, 9), RGB(8, 8, 9));   /* a sombra */
+    ui_disc(c, c, 13, RGB(246, 246, 246), RGB(128, 130, 134), RGB(20, 21, 23));
+    ui_disc(c, c, 8, RGB(214, 215, 218), RGB(176, 178, 182), RGB(120, 122, 126));   /* o centro */
+    for (y0 = 0; y0 < UI_KS; y0++)
+        for (x0 = 0; x0 < UI_KS; x0++) ui_knob_img[y0 * UI_KS + x0] = ui_get(x0, y0);
+}
+static void ui_knob(int32_t cx, int32_t cy, int32_t pos, const char *label, const char *value)
+{
+    int32_t x0, y0, x1, y1;
+    for (y0 = 0; y0 < UI_KS; y0++)
+        for (x0 = 0; x0 < UI_KS; x0++) cv_pset(cx - UI_KS / 2 + x0, cy - UI_KS / 2 + y0, ui_knob_img[y0 * UI_KS + x0]);
     ui_polar(cx, cy, 3, pos, &x0, &y0);
     ui_polar(cx, cy, 12, pos, &x1, &y1);
     cv_line(x0, y0, x1, y1, RGB(36, 37, 40));   /* o traço do knob */

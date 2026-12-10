@@ -37,6 +37,7 @@ static void drum_start(uint32_t drum, uint32_t vel)
     if (DV[pick].gain < 2000) DV[pick].gain = 2000;
     DV[pick].choke = 0;
 }
+static int aura_drums_quiet(void) { uint32_t k; if (dq_r != dq_w) return 0; for (k = 0; k < 4u; k++) if (DV[k].left) return 0; return 1; }
 static void aura_drum_render(uint32_t n)
 {
     uint32_t i, k;

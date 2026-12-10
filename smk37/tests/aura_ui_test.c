@@ -38,7 +38,7 @@ static void save(const char *dir, const char *name)
     for (i = 0; i < 240u * 240u; i++) { uint16_t c = fb[i]; uint8_t rgb[3] = {(uint8_t)((c >> 11) << 3), (uint8_t)(((c >> 5) & 63u) << 2), (uint8_t)((c & 31u) << 3)}; fwrite(rgb, 1, 3, f); }
     fclose(f);
 }
-static void base(void) { lcd_fill(0, 0, 240, 240, UI_BG); ui_wood(); ui_brand(); }
+static void base(void) { static int ini; if (!ini) { ini = 1; ui_init(); } lcd_fill(0, 0, 240, 240, UI_BG); ui_wood(); ui_brand(); }
 static int32_t lin(int32_t v, int32_t lo, int32_t hi) { return (v - lo) / ((hi - lo) / 1000); }
 static int32_t sq(int32_t v, int32_t lo, int32_t hi) { int32_t r = 0; uint32_t n = (uint32_t)(v - lo) / (uint32_t)((hi - lo) / 1000) * 1000u; while ((uint32_t)(r + 1) * (uint32_t)(r + 1) <= n) r++; return r; }
 static void main_screen(uint32_t i, const char *flash)

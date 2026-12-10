@@ -189,16 +189,17 @@ static void aura_prepare(const aura_patch_t *p)
 }
 
 /* ---------------------------------------------------------------- fila de notas (laço principal -> áudio) */
-#define AQ 32u
+#define AQ 64u
 static volatile uint32_t aq[AQ], aq_w, aq_r;
 static void aura_note(uint32_t on, uint32_t note, uint32_t vel)
 {
     uint32_t w = aq_w;
-    if (w - aq_r >= AQ) return;                 /* cheia: (não acontece com mãos humanas) */
+    if (w - aq_r >= AQ) return;                 /* cheia: (64 eventos num bloco de 5,8 ms: não acontece tocando) */
     aq[w % AQ] = (on ? 1u << 16 : 0u) | (note & 127u) << 8 | (vel & 127u);
     aq_w = w + 1u;
 }
-static void aura_all_off(void) { aura_note(0, 255, 0); }   /* nota 255 = tudo */
+static volatile uint32_t aq_panic;             /* tudo desligado: um sinal à parte, que a fila cheia não perde */
+static void aura_all_off(void) { aq_panic = 1; }
 
 /* ---------------------------------------------------------------- estado do áudio */
 static struct {
@@ -243,10 +244,10 @@ static void env_release(void)                  /* o filtro volta à base sem o b
 
 static void aura_events(const aura_d_t *d)
 {
+    if (aq_panic) { aq_panic = 0; aq_r = aq_w; AV.ns = 0; if (AV.gate) { AV.gate = 0; env_release(); } }
     while (aq_r != aq_w) {
         uint32_t e = aq[aq_r % AQ], on = e >> 16 & 1u, n = e >> 8 & 255u, v = e & 127u, i, k;
         aq_r++;
-        if (n == 255u) { AV.ns = 0; if (AV.gate) { AV.gate = 0; env_release(); } continue; }
         for (i = k = 0; i < AV.ns; i++) if (AV.stack[i] != n) AV.stack[k++] = AV.stack[i];   /* tira a nota da pilha */
         AV.ns = k;
         if (on) {

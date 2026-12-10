@@ -17,7 +17,8 @@
 
 typedef struct { uint32_t blk, pos, frac, t; int32_t pred, idx, s0, s1; } padv_t;
 typedef struct { int32_t pad, gain, target; uint32_t step; padv_t v[2]; } pslot_t;
-static pslot_t PS[2];
+#define NPS 3                                   /* 3 lugares: trocas rápidas de tom ou de pad nunca cortam um som no meio */
+static pslot_t PS[NPS];
 static volatile int32_t pad_req = -2;           /* -2 nada, -1 parar, 0.. tocar esse pad */
 static volatile int32_t pad_tom_req = -1;       /* 0..11 (Dó..Si) quando muda */
 static volatile int32_t aura_pad_vol = 52429;   /* 0,8 em Q16 (o padrão do AURA Pad) */
@@ -71,16 +72,26 @@ static uint32_t pad_step_for(int32_t tom)      /* 16 kHz -> 44,1 kHz, transposto
     int32_t semi = tom <= 6 ? tom : tom - 12;
     return (uint32_t)(((uint64_t)23777u * exp2_q16(semi * 65536 / 12)) >> 16);   /* 16000/44100 em Q16 = 23777 */
 }
-static void pad_start(int32_t pad)              /* o pad entra no slot livre; o outro sai (cruzando) */
+static void pad_start(int32_t pad)              /* o pad entra num lugar livre; os outros saem (cruzando) */
 {
-    pslot_t *s = PS[0].target || PS[0].gain ? (PS[1].target || PS[1].gain ? (PS[0].gain < PS[1].gain ? &PS[0] : &PS[1]) : &PS[1]) : &PS[0];
-    pslot_t *o = s == &PS[0] ? &PS[1] : &PS[0];
-    o->target = 0;
-    s->pad = pad; s->gain = 0; s->target = ONE24; s->step = pad_step_for(pad_tom);
-    pad_grain(s, &s->v[0], 0);
-    pad_grain(s, &s->v[1], PAD_GRAIN / 2u);
+    uint32_t k, pick = 0;
+    int32_t low = 0x7FFFFFFF;
+    for (k = 0; k < NPS; k++) {                 /* um livre; se não houver (3 trocas em 4 s), o mais baixo */
+        int32_t g = PS[k].gain + PS[k].target;
+        if (g < low) { low = g; pick = k; }
+    }
+    for (k = 0; k < NPS; k++) PS[k].target = 0;
+    {
+        pslot_t *s = &PS[pick];
+        s->pad = pad; s->gain = s->gain < 0 ? 0 : s->gain; s->target = ONE24; s->step = pad_step_for(pad_tom);
+        if (low > 0) s->gain = 0;               /* (lugar ocupado: recomeça; raro, e já estava quase sem volume) */
+        pad_grain(s, &s->v[0], 0);
+        pad_grain(s, &s->v[1], PAD_GRAIN / 2u);
+    }
     pad_now = pad;
 }
+/* nada soando: o firmware só grava na memória (o que para o áudio por ~50 ms) quando todos os pads estão em silêncio */
+static int aura_pads_quiet(void) { uint32_t k; for (k = 0; k < NPS; k++) if (PS[k].gain || PS[k].target) return 0; return 1; }
 
 static void aura_pad_render(uint32_t n)
 {
@@ -92,11 +103,11 @@ static void aura_pad_render(uint32_t n)
     }
     if (req != -2) {
         pad_req = -2;
-        if (req < 0) { PS[0].target = PS[1].target = 0; pad_now = -1; }
+        if (req < 0) { uint32_t q; for (q = 0; q < NPS; q++) PS[q].target = 0; pad_now = -1; }
         else if (req < AURA_NPADS) pad_start(req);
     }
     for (i = 0; i < n; i++) aura_pad_buf[i] = 0;
-    for (k = 0; k < 2u; k++) {
+    for (k = 0; k < NPS; k++) {
         pslot_t *s = &PS[k];
         const uint8_t *d;
         int32_t vol = aura_pad_vol;
