@@ -11,5 +11,8 @@
     "image": "docs/card.png",
     "guide": "https://github.com/ledixplugins/aura-smk37#readme"
   },
-  "verify": "hub-78a87174"
+  "verify": "hub-78a87174",
+  "devices": [
+    "m-vave-smk-37-pro"
+  ]
 }
