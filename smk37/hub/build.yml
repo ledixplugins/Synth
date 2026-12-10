@@ -1,5 +1,5 @@
 # AURA Synth para o SMK-37 Pro (versão livre, sem gravações): testa, compila, publica a Release com o .fwsc e as duas
-# páginas, e põe o instalador e o editor no GitHub Pages. Gerado de ledixplugins/Synth (smk37/tools/export_livre.py).
+# páginas (o instalador e o editor são arquivos da Release, abertos direto no Chrome). Gerado de ledixplugins/Synth (smk37/tools/export_livre.py).
 name: build
 on:
   push:
@@ -7,8 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 jobs:
   firmware:
     runs-on: ubuntu-latest
@@ -37,9 +35,6 @@ jobs:
           BOARD=smk37 sh build.sh --release "$V"
           cp "build/aura-$V-smk37.fwsc" build/AURA-Synth-SMK37-Pro.fwsc
           python3 tools/make_pages.py build/AURA-Synth-SMK37-Pro.fwsc "$V" build
-          mkdir -p site
-          cp build/Instalar-AURA-Synth-SMK37.html site/index.html
-          cp build/Editor-AURA-Synth-SMK37.html site/editor.html
           (cd build && sha256sum AURA-Synth-SMK37-Pro.fwsc Instalar-AURA-Synth-SMK37.html Editor-AURA-Synth-SMK37.html > SHA256SUMS)
       - name: Release (uma por versão em VERSION)
         env:
@@ -49,13 +44,3 @@ jobs:
           gh release create "v$V" build/AURA-Synth-SMK37-Pro.fwsc build/Instalar-AURA-Synth-SMK37.html \
             build/Editor-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
             --title "AURA Synth $V para o SMK-37 Pro" --notes-file NOVIDADES.md
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-  pages:
-    needs: firmware
-    runs-on: ubuntu-latest
-    continue-on-error: true      # o Pages precisa estar ligado em Settings → Pages → Source: GitHub Actions
-    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
