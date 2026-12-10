@@ -19,6 +19,8 @@
 #include <stdint.h>
 #define APP_NAME "AURA SYNTH"
 #define STORE_MAGIC 0x41525541u                 /* "AURA" */
+static void app_idle(void);
+#define LCD_IDLE app_idle                       /* enquanto a tela recebe o desenho: lê o MIDI (platform.c) */
 #include "platform.c"
 #if BOARD_SMK37
 #include "smk_wheel.h"
@@ -60,8 +62,8 @@ static uint32_t pre_idx, edited, patch_dirty;
 static uint32_t ui_param = 255, ui_param_t;     /* o último controle mexido (mostrado por 1,5 s) */
 
 enum { PR_CUT, PR_RES, PR_ENV, PR_DRV, PR_SUB, PR_GLIDE, PR_A, PR_D, PR_S, PR_R, PR_N };
-static const char *const PR_NAME[PR_N] = {"CORTE", "RESSONANCIA", "ENVELOPE", "DRIVE", "SUB", "GLIDE",
-                                          "ATAQUE", "DECAIMENTO", "SUSTENTACAO", "SOLTURA"};
+static const char *const PR_NAME[PR_N] = {"CUTOFF", "RESSON.", "ENV AMT", "DRIVE", "SUB", "GLIDE",   /* (os nomes do app) */
+                                          "ATTACK", "DECAY", "SUSTAIN", "RELEASE"};
 static int32_t *pr_ptr(uint32_t p)
 {
     switch (p) {
@@ -133,6 +135,8 @@ static void midi_cc(uint32_t n, uint32_t v)
     }
 }
 static void midi_program(uint32_t n) { load_preset(n); }
+static uint32_t idle_ok;                        /* só durante os desenhos do app (a plataforma também desenha) */
+static void app_idle(void) { if (idle_ok) midi_poll(1); }
 
 /* ---- o que fica guardado */
 #define SET_VER 1u
@@ -145,91 +149,13 @@ static void set_load(void)
     if (set.preset >= AURA_NPRESETS) set.preset = 0;
 }
 
-/* ---- cores (âmbar do AURA, uma cor por família) */
-#define C_AMBER RGB(255, 171, 46)
-#define C_MUTED RGB(120, 120, 120)
-#define C_TXT RGB(210, 210, 210)
+/* ---- a cor de cada família nos pads */
 static const uint8_t FAM_RGB[8][3] = {
     {255, 140, 20}, {40, 90, 255}, {255, 30, 20}, {150, 40, 255}, {20, 200, 60}, {0, 200, 200}, {255, 220, 0}, {255, 60, 160},
 };
 #define NBANK ((AURA_NPRESETS + 15u) / 16u)
 
-static char *put(char *p, const char *a) { while (*a) *p++ = *a++; *p = 0; return p; }
-static char *put_u(char *p, uint32_t v)
-{
-    char b[10];
-    uint32_t n = 0;
-    do { b[n++] = (char)('0' + v % 10u); v /= 10u; } while (v);
-    while (n) *p++ = b[--n];
-    *p = 0;
-    return p;
-}
-
-static void draw_head(void)
-{
-    lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 8, 240, &FONT_L, "AURA", C_AMBER, 1);
-    draw_text_box(0, 42, 240, &FONT_S, "SYNTH   LEDIX PLUGINS", C_MUTED, 1);
-}
-static void draw_preset(void)
-{
-    char s[40], *p;
-    const char *nm = AURA_NAMES[pre_idx];
-    lcd_fill(0, 70, 240, 66, C_BLACK);
-    if (text_w(&FONT_L, nm) <= 236) draw_text_box(0, 72, 240, &FONT_L, nm, C_WHITE, 1);
-    else draw_text_box(0, 80, 240, &FONT_S, nm, C_WHITE, 1);
-    p = put_u(s, pre_idx + 1u); p = put(p, "/"); p = put_u(p, AURA_NPRESETS); p = put(p, "  ");
-    p = put(p, AURA_FAMILIES[AURA_FACTORY[pre_idx].fam % AURA_NFAMILIES]);
-    if (edited) put(p, "  *");
-    draw_text_box(0, 112, 240, &FONT_S, s, C_AMBER, 1);
-}
-static void draw_bank(uint32_t bank)            /* os 16 pads do banco: 2 fileiras de 8, o preset atual aceso */
-{
-    uint32_t k;
-    char s[24], *p;
-    cv_begin(240, 64, C_BLACK);
-    for (k = 0; k < 16u; k++) {
-        uint32_t i = bank * 16u + k, x = 8u + (k & 7u) * 28u, y = (k >> 3) * 26u;
-        if (i >= AURA_NPRESETS) { cv_rect((int32_t)x, (int32_t)y, 24, 22, RGB(20, 20, 20)); continue; }
-        { const uint8_t *c = FAM_RGB[AURA_FACTORY[i].fam & 7]; uint32_t on = i == pre_idx;
-          cv_rect((int32_t)x, (int32_t)y, 24, 22, on ? C_WHITE : RGB(c[0] / 3u, c[1] / 3u, c[2] / 3u)); }
-    }
-    p = put(s, "BANCO "); p = put_u(p, bank + 1u); p = put(p, "/"); put_u(p, NBANK);
-    cv_text(8, 52 - 16 + 14, &FONT_S, s, C_MUTED);
-    cv_blit(0, 142);
-}
-static void draw_param(uint32_t p)              /* o controle mexido: nome e uma barra */
-{
-    int32_t pos = pr_get(p);
-    cv_begin(240, 64, C_BLACK);
-    cv_text(8, 4, &FONT_S, PR_NAME[p], C_AMBER);
-    cv_rect(8, 30, 224, 18, RGB(40, 40, 40));
-    cv_rect(8, 30, pos * 224 / 1000, 18, C_AMBER);
-    cv_blit(0, 142);
-}
-static void draw_status(int32_t oct, uint32_t ch, uint32_t load)
-{
-    char s[40], *p = put(s, "OCT ");
-    *p++ = oct < 0 ? '-' : '+';
-    *p++ = (char)('0' + (oct < 0 ? -oct : oct));
-    p = put(p, "  MIDI ");
-    if (ch) { p = put(p, "CH "); p = put_u(p, ch); } else p = put(p, "OMNI");
-    p = put(p, "  CPU "); p = put_u(p, load); put(p, "%");
-    draw_text_box(0, 214, 240, &FONT_S, s, C_MUTED, 1);
-}
-static void draw_global(void)
-{
-    char s[40], *p;
-    lcd_fill(0, 70, 240, 140, C_BLACK);
-    draw_text_box(0, 72, 240, &FONT_S, "GLOBAL", C_AMBER, 1);
-    p = put(s, "K5  CANAL MIDI  ");
-    if (set.ch) put_u(p, set.ch); else put(p, "OMNI");
-    draw_text_box(0, 100, 240, &FONT_S, s, C_TXT, 1);
-    p = put(s, "PROCESSADOR  "); p = put_u(p, load_pct); put(p, "%");
-    draw_text_box(0, 124, 240, &FONT_S, s, C_TXT, 1);
-    draw_text_box(0, 148, 240, &FONT_S, "VERSAO " APP_VER, C_TXT, 1);
-    draw_text_box(0, 180, 240, &FONT_S, "GLOBE = VOLTAR", C_MUTED, 1);
-}
+#include "aura_ui.h"
 
 static void pads_light(uint32_t bank)
 {
@@ -250,8 +176,8 @@ static void pads_light(uint32_t bank)
 
 static void app_main(void)
 {
-    uint32_t prev = 0, k, t_change = 0, dirty = 0, page = 0, bank, drawn_preset = ~0u, drawn_edit = ~0u, drawn_bank = ~0u;
-    uint32_t drawn_status = ~0u, drawn_page = ~0u, drawn_param = ~0u, drawn_param_pos = ~0u, lit_bank = ~0u, lit_pre = ~0u;
+    uint32_t prev = 0, k, t_change = 0, dirty = 0, page = 0, bank, lit_bank = ~0u, lit_pre = ~0u;
+    uint32_t drawn_page = ~0u, drawn_scr = ~0u, drawn_flt = ~0u, drawn_bot = ~0u, drawn_glob = ~0u, t_draw = 0;
     uint8_t held[27] = {0};
 #if BOARD_SMK37
     uint8_t ext_note[FM1_NKEY] = {0};
@@ -267,10 +193,12 @@ static void app_main(void)
     aura_init();
     load_preset(set.preset);
     bank = pre_idx / 16u;
-    draw_head();
+    lcd_fill(0, 0, 240, 240, UI_BG);
+    ui_wood();
+    ui_brand();
 
     for (;;) {
-        uint32_t keys, down, up, b, rel, st;
+        uint32_t keys, down, up, b, rel;
         int32_t oct = (int8_t)set.oct, e;
         uint32_t base = (uint32_t)(48 + 5 + 12 * oct);   /* tecla 0 do meio = Fá3 (as 27 do FM-1); o Dó mais grave = Dó3 */
         platform_poll();
@@ -375,23 +303,38 @@ static void app_main(void)
         fm1_led_key(BTN_GLO, page == 1u);
         if (lit_bank != bank || lit_pre != pre_idx) { lit_bank = bank; lit_pre = pre_idx; pads_light(bank); }
 
-        /* tela: só o que mudou */
-        if (page != drawn_page) {
-            drawn_page = page;
-            if (page == 1u) draw_global();
-            else { lcd_fill(0, 70, 240, 140, C_BLACK); drawn_preset = drawn_edit = drawn_bank = drawn_param = ~0u; }
-        }
-        if (page == 0u) {
-            uint32_t showp = (ui_param < PR_N && fm1_ms - ui_param_t < 1500u) ? ui_param : 255u;
-            if (pre_idx != drawn_preset || edited != drawn_edit) { drawn_preset = pre_idx; drawn_edit = edited; draw_preset(); drawn_bank = ~0u; }
-            if (showp != 255u) {
-                uint32_t pos = (uint32_t)pr_get(showp);
-                if (showp != drawn_param || pos / 4u != drawn_param_pos) { drawn_param = showp; drawn_param_pos = pos / 4u; draw_param(showp); drawn_bank = ~0u; }
-            } else if (bank != drawn_bank || drawn_param != 255u) { drawn_bank = bank; drawn_param = 255u; draw_bank(bank); }
-        }
-        if ((st = (uint32_t)(oct + 2) | (uint32_t)set.ch << 4 | (load_pct / 5u) << 9) != drawn_status) {
-            drawn_status = st; draw_status(oct, set.ch, load_pct);
-            if (page == 1u) drawn_page = ~0u;
+        /* tela: só o que mudou, no máximo a cada 40 ms (os knobs desenhados custam alguns ms) */
+        if (fm1_ms - t_draw >= 40u) {
+            uint32_t showp = (ui_param < PR_N && fm1_ms - ui_param_t < 1200u) ? ui_param : 255u, h;
+            char fl[32];
+            t_draw = fm1_ms;
+            idle_ok = 1;                        /* (MIDI que chega enquanto desenha é lido no meio: LCD_IDLE) */
+            if (showp != 255u) {                /* o visor mostra o controle mexido, em âmbar, como o app */
+                char *p = ui_put(fl, PR_NAME[showp]), v[16];
+                int32_t x = *pr_ptr(showp);
+                *p++ = ' ';
+                if (showp == PR_CUT) ui_hz(v, x);
+                else if (showp == PR_ENV) ui_oit(v, x);
+                else if (showp == PR_GLIDE || showp == PR_A || showp == PR_D || showp == PR_R) ui_ms(v, x);
+                else ui_pct(v, x);
+                ui_put(p, v);
+            }
+            h = pre_idx | edited << 7 | bank << 8 | (uint32_t)(oct + 2) << 12 | (showp != 255u ? (showp + 1u) << 16 | (uint32_t)pr_get(showp) << 20 : 0u);
+            if (h != drawn_scr) { drawn_scr = h; ui_screen(pre_idx, cur.wave, edited, showp != 255u ? fl : 0, bank, NBANK, oct); }
+            if (page != drawn_page) { drawn_page = page; drawn_flt = drawn_bot = drawn_glob = ~0u; }
+            if (page == 0u) {
+                uint32_t pc = (uint32_t)pr_get(PR_CUT), prs = (uint32_t)pr_get(PR_RES), pe = (uint32_t)pr_get(PR_ENV), pdv = (uint32_t)pr_get(PR_DRV);
+                uint32_t ps = (uint32_t)pr_get(PR_SUB), pg = (uint32_t)pr_get(PR_GLIDE), pa = (uint32_t)pr_get(PR_A), pd = (uint32_t)pr_get(PR_D);
+                uint32_t pss = (uint32_t)pr_get(PR_S), pr = (uint32_t)pr_get(PR_R);
+                h = pc ^ prs << 10 ^ pe << 20 ^ pdv << 22 ^ (uint32_t)cur.cut * 7u ^ (uint32_t)cur.fenv * 13u;
+                if (h != drawn_flt) { drawn_flt = h; ui_filter(&cur, (int32_t)pc, (int32_t)prs, (int32_t)pe, (int32_t)pdv); }
+                h = ps ^ pg << 10 ^ pa << 20 ^ pd << 5 ^ pss << 15 ^ pr << 25 ^ (uint32_t)cur.glide * 3u;
+                if (h != drawn_bot) { drawn_bot = h; ui_bottom(&cur, (int32_t)ps, (int32_t)pg, (int32_t)pa, (int32_t)pd, (int32_t)pss, (int32_t)pr); }
+            } else {
+                h = set.ch | load_pct << 8;
+                if (h != drawn_glob) { drawn_glob = h; ui_global(set.ch, load_pct, APP_VER); lcd_fill(6, 220, 228, 20, UI_BG); }
+            }
+            idle_ok = 0;
         }
 
         if (dirty && !AV.gate && AV.amp == 0 && fm1_ms - t_change > 2000u) {   /* guarda 2 s depois, em silêncio */

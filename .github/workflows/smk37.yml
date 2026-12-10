@@ -41,6 +41,10 @@ jobs:
             build/aura_dsp_test build/aura_c
             node tests/aura_ref.js build/aura_js
             node tests/aura_compare.js build/aura_c build/aura_js
+            # a tela: as funções de desenho rodam no computador sem erro
+            mkdir -p build/telas
+            gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src -Ifirmware/gen tests/aura_ui_test.c -o build/aura_ui_test
+            build/aura_ui_test build/telas
             # toolchain e SDK
             sh tools/get_toolchain.sh
             for i in 1 2 3; do
