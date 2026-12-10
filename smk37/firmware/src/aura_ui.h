@@ -232,6 +232,22 @@ static void ui_bottom_pads(int32_t volpct, uint32_t tom, const char *name, uint3
     ui_text_c(x0 + w / 2, 54, &FONT_S, playing ? "TOCANDO" : "PARADO", playing ? UI_AMBER : UI_LABEL);
     cv_blit(6, 168);
 }
+/* banco DRUMS: VOL DRUM no K2 e a última peça batida num visor pequeno */
+static void ui_bottom_drums(int32_t volpct, const char *last)
+{
+    char v[16];
+    int32_t x0 = 120, y0 = 8, w = 100, h = 40;
+    cv_begin(228, 72, UI_BG);
+    cv_rect(6, 0, 216, 1, UI_LINE);
+    ui_put(ui_u(v, (uint32_t)volpct), "%"); ui_knob(28, 22, volpct * 10, "VOLUME", v);
+    ui_text_c(85, 18, &FONT_S, "PADS", UI_SOFT);
+    ui_text_c(85, 34, &FONT_S, "1 A 8", UI_SOFT);
+    cv_rect(x0 - 2, y0 - 2, w + 4, h + 4, UI_LINE);
+    cv_rect(x0, y0, w, h, UI_SCREEN);
+    ui_text_c(x0 + w / 2, y0 + 12, &FONT_S, last, UI_OLED);
+    ui_text_c(x0 + w / 2, 54, &FONT_S, "WORSHIP KIT", UI_LABEL);
+    cv_blit(6, 168);
+}
 static void ui_global(uint32_t ch, uint32_t load, const char *ver)
 {
     char s[40], *p;

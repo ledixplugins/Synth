@@ -48,6 +48,9 @@ jobs:
             # o banco PADS: sem estouro, sem estalo, silêncio depois de parar
             gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_pads_test.c -o build/aura_pads_test -lm
             build/aura_pads_test build
+            # o banco DRUMS: cada peça soa (forte > fraca), o hi-hat fechado corta o aberto, sem estouro
+            gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_drums_test.c -o build/aura_drums_test
+            build/aura_drums_test build
             # toolchain e SDK
             sh tools/get_toolchain.sh
             for i in 1 2 3; do

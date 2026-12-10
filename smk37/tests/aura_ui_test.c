@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "aura_dsp.h"
+#include "aura_drums.h"
 #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
 typedef struct { uint8_t h, pad, first, last; const uint8_t *adv, *bw; const uint16_t *off; const uint8_t *data; } felucca_font_t;
 #include "felucca_font.h"
@@ -56,6 +57,7 @@ int main(int argc, char **argv)
     main_screen(0, "CUTOFF 43 Hz"); save(dir, "3-knob");
     base(); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "OCT +0  BANCO 1/4"); ui_global(0, 18, "0.3"); save(dir, "4-global");
     main_screen(0, 0); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "PADS   TOM D   TOCANDO"); ui_bottom_pads(80, 2, "WORSHIP SHIMMER EFX", 1); save(dir, "5-pads");
-    puts("aura_ui_test: 5 telas");
+    main_screen(0, 0); ui_screen(0, AURA_FACTORY[0].wave, 0, 0, "DRUMS   WORSHIP KIT"); ui_bottom_drums(90, "SNARE"); save(dir, "6-drums");
+    puts("aura_ui_test: 6 telas");
     return 0;
 }

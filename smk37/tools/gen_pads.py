@@ -108,4 +108,5 @@ def main():
     print(f"gen_pads: {len(ORDER)} pads, {len(data)} B -> firmware/src/aura_pads.h")
 
 
-main()
+if __name__ == "__main__":
+    main()

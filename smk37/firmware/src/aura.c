@@ -26,10 +26,12 @@ static void app_idle(void);
 #include "smk_wheel.h"
 #endif
 static void aura_pad_render(uint32_t n);
+static void aura_drum_render(uint32_t n);
 static int32_t aura_pad_buf[512];
-#define AURA_PAD_RENDER(n) aura_pad_render(n)   /* o banco PADS soma na saída do motor (aura_dsp.h) */
+#define AURA_PAD_RENDER(n) (aura_pad_render(n), aura_drum_render(n))   /* PADS e DRUMS somam na saída do motor (aura_dsp.h) */
 #include "aura_dsp.h"
 #include "aura_pads_dsp.h"
+#include "aura_drums_dsp.h"
 
 /* ---- a ponte com o motor */
 static volatile uint32_t load_pct;              /* uso do processador pelo áudio, % (o maior dos últimos blocos) */
@@ -143,14 +145,15 @@ static uint32_t idle_ok;                        /* só durante os desenhos do ap
 static void app_idle(void) { if (idle_ok) midi_poll(1); }
 
 /* ---- o que fica guardado */
-#define SET_VER 2u
-static struct { uint8_t ver, oct, ch, preset, pad, tom, padvol, r; } set = {SET_VER, 0, 0, 0, 0, 0, 80, 0};
+#define SET_VER 3u
+static struct { uint8_t ver, oct, ch, preset, pad, tom, padvol, drumvol; } set = {SET_VER, 0, 0, 0, 0, 0, 80, 90};
 static void set_load(void)
 {
-    if (settings_load(&set, sizeof set) || set.ver != SET_VER) { set.ver = SET_VER; set.oct = 0; set.ch = 0; set.preset = 0; set.pad = 0; set.tom = 0; set.padvol = 80; }
+    if (settings_load(&set, sizeof set) || set.ver != SET_VER) { set.ver = SET_VER; set.oct = 0; set.ch = 0; set.preset = 0; set.pad = 0; set.tom = 0; set.padvol = 80; set.drumvol = 90; }
     if (set.pad >= AURA_NPADS) set.pad = 0;
     if (set.tom > 11u) set.tom = 0;
     if (set.padvol > 100u) set.padvol = 80;
+    if (set.drumvol > 100u) set.drumvol = 90;
     if ((int8_t)set.oct < -2 || (int8_t)set.oct > 2) set.oct = 0;
     if (set.ch > 16u) set.ch = 0;
     if (set.preset >= AURA_NPRESETS) set.preset = 0;
@@ -161,16 +164,29 @@ static const uint8_t FAM_RGB[8][3] = {
     {255, 140, 20}, {40, 90, 255}, {255, 30, 20}, {150, 40, 255}, {20, 200, 60}, {0, 200, 200}, {255, 220, 0}, {255, 60, 160},
 };
 #define NSYN ((AURA_NPRESETS + 15u) / 16u)       /* os bancos de presets do baixo */
-#define PADBANK NSYN                            /* e o banco PADS, depois deles */
-#define NBANK (NSYN + 1u)
+#define PADBANK NSYN                            /* depois deles, o banco PADS */
+#define DRUMBANK (NSYN + 1u)                    /* e o banco DRUMS */
+#define NBANK (NSYN + 2u)
+static uint32_t drum_t[AURA_NDRUMS], drum_last = 255;   /* quando cada peça bateu (o pad pisca), a última batida */
 
 #include "aura_ui.h"
 
 static const uint8_t PADFAM_RGB[4][3] = {{255, 140, 20}, {40, 90, 255}, {120, 220, 255}, {150, 40, 255}};   /* worship analog shimmer dark */
+static const uint8_t DRUM_RGB[AURA_NDRUMS][3] = {   /* kick, snare, hi-hat, hi-hat aberto, toms, prato */
+    {255, 30, 20}, {255, 140, 20}, {255, 220, 0}, {200, 220, 40}, {40, 90, 255}, {40, 120, 255}, {60, 150, 255}, {0, 200, 200}};
 static void pads_light(uint32_t bank)
 {
 #if BOARD_SMK37
     uint32_t k;
+    if (bank == DRUMBANK) {                     /* DRUMS: as 8 peças em cima, na cor de cada uma; piscam brancas ao bater */
+        for (k = 0; k < 16u; k++) {
+            if (k >= AURA_NDRUMS) { padled_set(k, 0, 0, 0); continue; }
+            if (fm1_ms - drum_t[k] < 90u) padled_set(k, 255, 255, 255);
+            else padled_set(k, (uint8_t)(DRUM_RGB[k][0] / 3u), (uint8_t)(DRUM_RGB[k][1] / 3u), (uint8_t)(DRUM_RGB[k][2] / 3u));
+        }
+        padled_flush();
+        return;
+    }
     if (bank == PADBANK) {                      /* PADS: a cor da família; o que toca, branco; o escolhido parado, a cor forte */
         for (k = 0; k < 16u; k++) {
             const uint8_t *c = PADFAM_RGB[AURA_PAD_FAM[k % AURA_NPADS] & 3];
@@ -265,7 +281,8 @@ static void app_main(void)
         }
         while ((e = smk_pad_take()) >= 0) {     /* pad: escolhe o preset, ou no banco PADS toca o pad (só ao bater) */
             uint32_t pad = ((uint32_t)e >> 8) & 15u, vel = (uint32_t)e & 0x7Fu, i = bank * 16u + pad;
-            if (vel && bank == PADBANK) { pad_button(pad); dirty = 1; t_change = fm1_ms; }
+            if (vel && bank == DRUMBANK) { if (pad < AURA_NDRUMS) { aura_drum_hit(pad, vel); drum_t[pad] = fm1_ms; drum_last = pad; } }
+            else if (vel && bank == PADBANK) { pad_button(pad); dirty = 1; t_change = fm1_ms; }
             else if (vel && i < AURA_NPRESETS) { load_preset(i); dirty = 1; t_change = fm1_ms; }
         }
         /* rodas e pedal */
@@ -323,7 +340,10 @@ static void app_main(void)
             while (i < 0) i += AURA_NPRESETS;
             load_preset((uint32_t)i % AURA_NPRESETS); if (bank != PADBANK) bank = pre_idx / 16u; dirty = 1; t_change = fm1_ms;
         }
-        if (bank == PADBANK) {                  /* PADS: K2 volume do pad, K3 tom */
+        if (bank == DRUMBANK) {                 /* DRUMS: K2 volume da bateria */
+            if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.drumvol + e * 2; set.drumvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
+            (void)fm1_enc_take(ENC_ALGORITHM);
+        } else if (bank == PADBANK) {           /* PADS: K2 volume do pad, K3 tom */
             if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.padvol + e * 2; set.padvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
             if ((e = fm1_enc_take(ENC_ALGORITHM)) != 0) { set.tom = (uint8_t)((((int32_t)set.tom + e) % 12 + 12) % 12); aura_pad_set_tom(set.tom); dirty = 1; t_change = fm1_ms; }
         } else {
@@ -331,6 +351,7 @@ static void app_main(void)
             pr_turn(PR_GLIDE, fm1_enc_take(ENC_ALGORITHM));
         }
         aura_pad_vol = (int32_t)set.padvol * 65536 / 100;
+        aura_drum_vol = (int32_t)set.drumvol * 65536 / 100;
         if (page == 1u) {
             if ((e = fm1_enc_take(ENC_KNOB1)) != 0) { int32_t c = (int32_t)set.ch + e; set.ch = (uint8_t)(c < 0 ? 0 : c > 16 ? 16 : c);
                 midi_ch = set.ch; dirty = 1; t_change = fm1_ms; drawn_page = ~0u; }
@@ -349,7 +370,8 @@ static void app_main(void)
         fm1_led_key(BTN_OCT_DOWN, oct < 0);
         fm1_led_key(BTN_OCT_UP, oct > 0);
         fm1_led_key(BTN_GLO, page == 1u);
-        { uint32_t lp = pre_idx | (uint32_t)(pad_now + 1) << 8 | (uint32_t)set.pad << 16;   /* (o pad tocando e o escolhido também acendem) */
+        { uint32_t lp = pre_idx | (uint32_t)(pad_now + 1) << 8 | (uint32_t)set.pad << 16, j;   /* (o pad tocando e o escolhido também acendem) */
+          for (j = 0; j < AURA_NDRUMS; j++) if (fm1_ms - drum_t[j] < 90u) lp ^= 1u << (24u + j);   /* (e a peça que acabou de bater) */
           if (lit_bank != bank || lit_pre != lp) { lit_bank = bank; lit_pre = lp; pads_light(bank); } }
 
         /* tela: só o que mudou, no máximo a cada 40 ms (os knobs desenhados custam alguns ms) */
@@ -373,7 +395,10 @@ static void app_main(void)
             if (h != drawn_scr) {
                 char l2[40], *p;
                 drawn_scr = h;
-                if (bank == PADBANK) {
+                if (bank == DRUMBANK) {
+                    p = ui_put(l2, "DRUMS   WORSHIP KIT");
+                    if (pad_now >= 0) { p = ui_put(p, "  PAD "); ui_put(p, UI_NOTE[set.tom % 12u]); }
+                } else if (bank == PADBANK) {
                     p = ui_put(l2, "PADS   TOM "); p = ui_put(p, UI_NOTE[set.tom % 12u]);
                     ui_put(p, pad_now >= 0 ? "   TOCANDO" : "   PARADO");
                 } else {
@@ -390,7 +415,10 @@ static void app_main(void)
                 uint32_t pss = (uint32_t)pr_get(PR_S), pr = (uint32_t)pr_get(PR_R);
                 h = pc ^ prs << 10 ^ pe << 20 ^ pdv << 22 ^ (uint32_t)cur.cut * 7u ^ (uint32_t)cur.fenv * 13u;
                 if (h != drawn_flt) { drawn_flt = h; ui_filter(&cur, (int32_t)pc, (int32_t)prs, (int32_t)pe, (int32_t)pdv); }
-                if (bank == PADBANK) {
+                if (bank == DRUMBANK) {
+                    h = 0xC0000000u | set.drumvol | drum_last << 8;
+                    if (h != drawn_bot) { drawn_bot = h; ui_bottom_drums(set.drumvol, drum_last < AURA_NDRUMS ? AURA_DRUM_NAMES[drum_last] : "WORSHIP KIT"); }
+                } else if (bank == PADBANK) {
                     h = 0x80000000u | set.padvol | (uint32_t)set.tom << 8 | (uint32_t)set.pad << 12 | (uint32_t)(pad_now + 1) << 18;
                     if (h != drawn_bot) { drawn_bot = h; ui_bottom_pads(set.padvol, set.tom, AURA_PAD_NAMES[pad_now >= 0 ? (uint32_t)pad_now : set.pad], pad_now >= 0); }
                 } else {

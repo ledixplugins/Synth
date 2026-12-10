@@ -1,5 +1,12 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 0.4
+- Banco DRUMS (o 5º banco): o Worship Kit do AURA Pad nos pads de cima (kick, snare, hi-hat, hi-hat aberto, 3 toms,
+  crash), com a força da batida. O hi-hat fechado corta o aberto. Toca junto com o baixo e o pad.
+- Para caber no teclado, cada peça foi cortada (0,2 a 1,4 s) e gravada em 11 kHz: hi-hat e prato soam mais abafados
+  que no AURA Pad.
+- No banco DRUMS: K2 volume da bateria; as teclas continuam tocando o baixo.
+
 ## 0.3
 - Banco PADS (o 4º banco, depois dos 3 de presets): 16 pads do AURA Pad tocando sem fim por baixo do baixo.
 - Cada pad toca por um botão de pad (o som) ou pela tecla do teclado da nota (o tom): como no AURA Pad, a mesma tecla
