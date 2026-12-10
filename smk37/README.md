@@ -1,0 +1,53 @@
+# AURA Synth para o M-Vave SMK-37 Pro
+
+O som do AURA Synth dentro do teclado: liga o SMK-37 Pro na caixa ou no fone e toca, sem computador.
+O motor (`firmware/src/aura_dsp.h`) é o mesmo do app reescrito em inteiros para o chip do teclado (JieLi AC791N,
+sem ponto flutuante). Os presets vêm do próprio `index.html` do app (`tools/gen_aura.js`).
+
+## Instalar
+
+Baixe **Instalar-AURA-Synth-SMK37.html** da Release `smk37-vX.Y` do repositório, abra no **Google Chrome**, ligue o
+teclado pelo cabo USB, clique em **Encontrar teclado** e depois em **Instalar**. Para voltar ao som de fábrica: o
+atualizador oficial da M-Vave com o arquivo do SMK-37 Pro. Se algo der errado, segure **OCTAVE −** ao ligar (modo de
+resgate por USB) e instale de novo.
+
+## Como tocar
+
+| | |
+| --- | --- |
+| Teclas | o AURA, monofônico, com velocidade, legato e glide como no app; também saem por USB-MIDI |
+| Pads | escolhem o preset do banco (cor = família, branco = o atual) |
+| `<` `>` | banco anterior / próximo (36 presets em 3 bancos) |
+| K1 | volume geral |
+| K2, K3, K4 | SUB, GLIDE, preset anterior/próximo |
+| K5..K8 | CORTE, RESSONÂNCIA, ENVELOPE, DRIVE |
+| Faders 1..4 | ATAQUE, DECAIMENTO, SUSTENTAÇÃO, SOLTURA (assumem quando passam pelo valor do preset) |
+| Rodas | pitch bend (+2 / −12 semitons) e modulação (vibrato) |
+| Pedal | sustentação |
+| OCT− OCT+ | oitava |
+| PATCH | pânico (corta nota presa) |
+| GLOBE | página GLOBAL: canal MIDI (K5), uso do processador, versão |
+| USB-MIDI | notas, bend, modulação, sustain, CC 7, program change, CC 74 corte, 71 ressonância, 5 glide, 73/75/72 ataque/decaimento/soltura |
+
+As mudanças nos knobs valem até trocar de preset (ainda não se salvam).
+
+## Desenvolver
+
+- `node tools/gen_aura.js`: lê o `index.html` do app e gera `firmware/src/aura_gen.h` (presets e tabelas).
+- Teste do motor no computador, comparado com o motor do app:
+  ```sh
+  mkdir -p build/aura_c build/aura_js
+  cc -O2 -Ifirmware/src tests/aura_dsp_test.c -o build/aura_dsp_test && build/aura_dsp_test build/aura_c
+  node tests/aura_ref.js build/aura_js && node tests/aura_compare.js
+  ```
+- O firmware compila no GitHub (`.github/workflows/smk37.yml`, a cada push em `comercial` que mexa em `smk37/`):
+  toolchain da JieLi, `BOARD=smk37 sh build.sh --release $(cat VERSION)`, a página de instalação e a Release
+  `smk37-vX.Y` (que não vira a "latest" dos instaladores do app). Para publicar outra versão, suba `VERSION` e
+  escreva em `NOVIDADES.md`. O log vai para o branch `buildlog-smk37`.
+- A plataforma (USB, MIDI, atualização, tela, teclado, pads, armazenamento) é a do Dinghy: `docs/API.md`,
+  `docs/RULES.md` (as regras do chip: sem float, sem divisão de 64 bits), `docs/SMK37.md`.
+
+## Licença
+
+GPL-3.0 (veja `LICENSING.md`): o firmware é feito sobre o Dinghy (zvenson), o Felucca (Leo Kuroshita, Hügelton
+Instruments) e o SLOOP (isod89), com a camada do SMK-37 de genkigenki. Quem recebe o firmware tem direito ao código.
