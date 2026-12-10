@@ -3,7 +3,7 @@
 # AURA Synth para o SMK-37: monta as duas páginas de um arquivo só, com o firmware dentro, para abrir no Chrome com o
 # teclado ligado por USB: o instalador (web/instalar.html) e o editor (web/editor.html). Junta o visual (web/aura.css),
 # o atualizador do Felucca (web/fm1pkg.js, web/fm1ota.js), a conversa com o firmware (web/aura_link.js), os campos dos
-# presets (web/aura_campos.json, de tools/gen_aura.js), os nomes dos pads e o texto da GPL.
+# presets (web/aura_campos.json, de tools/gen_aura.js, no repositório do app), os nomes dos pads e o texto da GPL.
 # © 2026 Thiago R. Galvão (Ledix Plugins).
 #   tools/make_pages.py build/aura-X.Y-smk37.fwsc X.Y DIR
 import base64
@@ -28,7 +28,8 @@ def main():
     if len(sys.argv) != 4:
         raise SystemExit("uso: tools/make_pages.py PACOTE.fwsc VERSAO PASTA")
     pkg, ver, out = Path(sys.argv[1]).read_bytes(), sys.argv[2], Path(sys.argv[3])
-    pads = re.search(r"AURA_PAD_NAMES\[AURA_NPADS\] = \{([^}]*)\}", (SRC / "firmware/src/aura_pads.h").read_text()).group(1)
+    ph = SRC / "firmware/src/aura_pads.h"           # (a versão livre não tem as gravações: sem pads)
+    pads = re.search(r"AURA_PAD_NAMES\[AURA_NPADS\] = \{([^}]*)\}", ph.read_text()).group(1) if ph.exists() else ""
     common = {
         "/*@@CSS@@*/": (SRC / "web/aura.css").read_text(encoding="utf-8"),
         "/*@@LIBS@@*/": "\n".join(lib(n) for n in ("fm1pkg.js", "fm1ota.js", "aura_link.js")),
@@ -41,6 +42,8 @@ def main():
     }
     for src, dst in (("instalar.html", "Instalar-AURA-Synth-SMK37.html"), ("editor.html", "Editor-AURA-Synth-SMK37.html")):
         page = (SRC / "web" / src).read_text(encoding="utf-8")
+        if not ph.exists():
+            page = page.replace(" As gravações dos bancos PADS e DRUMS são do AURA Pad, todos os direitos reservados.", "")
         for k, v in common.items():
             if k in page:
                 page = page.replace(k, v)

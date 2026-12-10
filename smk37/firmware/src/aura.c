@@ -27,13 +27,22 @@ static void app_idle(void);
 #if BOARD_SMK37
 #include "smk_wheel.h"
 #endif
+#if !defined(AURA_SEM_SONS) && !(__has_include("aura_pads.h") && __has_include("aura_drums.h"))
+#define AURA_SEM_SONS 1                         /* sem os dados das gravações: a versão sem PADS e DRUMS */
+#endif
+#ifndef AURA_SEM_SONS
 static void aura_pad_render(uint32_t n);
 static void aura_drum_render(uint32_t n);
 static int32_t aura_pad_buf[512];
 #define AURA_PAD_RENDER(n) (aura_pad_render(n), aura_drum_render(n))   /* PADS e DRUMS somam na saída do motor (aura_dsp.h) */
 #include "aura_dsp.h"
+#define AURA_SONS 1
 #include "aura_pads_dsp.h"
 #include "aura_drums_dsp.h"
+#else
+#include "aura_dsp.h"
+#include "aura_sem_sons.h"
+#endif
 
 /* ---- a ponte com o motor */
 static volatile uint32_t load_pct;              /* uso do processador pelo áudio, % (o maior dos últimos blocos) */
@@ -205,15 +214,21 @@ static const uint8_t FAM_RGB[8][3] = {
 };
 #define NSYN ((AURA_NPRESETS + 15u) / 16u)       /* os bancos de presets do baixo */
 #define USERBANK NSYN                           /* depois deles, o banco USER (os 16 do usuário) */
+#if AURA_SONS
 #define PADBANK (NSYN + 1u)                     /* o banco PADS */
 #define DRUMBANK (NSYN + 2u)                    /* e o banco DRUMS */
 #define NBANK (NSYN + 3u)
+#else
+#define PADBANK 0xFFu                           /* (sem as gravações: não há PADS nem DRUMS) */
+#define DRUMBANK 0xFEu
+#define NBANK (NSYN + 1u)
+#endif
 static uint32_t drum_t[AURA_NDRUMS], drum_last = 255;   /* quando cada peça bateu (o pad pisca), a última batida */
 
 #include "aura_ui.h"
 
 static const uint8_t PADFAM_RGB[4][3] = {{255, 140, 20}, {40, 90, 255}, {120, 220, 255}, {150, 40, 255}};   /* worship analog shimmer dark */
-static const uint8_t DRUM_RGB[AURA_NDRUMS][3] = {   /* kick, snare, hi-hat, hi-hat aberto, toms, prato */
+static const uint8_t DRUM_RGB[8][3] = {   /* kick, snare, hi-hat, hi-hat aberto, toms, prato */
     {255, 30, 20}, {255, 140, 20}, {255, 220, 0}, {200, 220, 40}, {40, 90, 255}, {40, 120, 255}, {60, 150, 255}, {0, 200, 200}};
 static void pads_light(uint32_t bank)
 {

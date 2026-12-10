@@ -69,7 +69,7 @@ static uint32_t ed_handle(const uint8_t *p, uint32_t n)
     case 0x00: {
         const char *v = APP_NAME " " APP_VER;
         ed_out[w++] = 1; ed_out[w++] = AURA_NPRESETS; ed_out[w++] = NUSER; ed_out[w++] = (uint8_t)ED_NF;
-        ed_out[w++] = AURA_NPADS; ed_out[w++] = AURA_NDRUMS;
+        ed_out[w++] = AURA_SONS ? AURA_NPADS : 0; ed_out[w++] = AURA_SONS ? AURA_NDRUMS : 0;
         for (i = 0; v[i] && i < 24u; i++) ed_out[w++] = (uint8_t)v[i] & 0x7Fu;
         ed_out[w++] = 0;
         break;

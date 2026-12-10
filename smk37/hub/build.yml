@@ -1,0 +1,61 @@
+# AURA Synth para o SMK-37 Pro (versão livre, sem gravações): testa, compila, publica a Release com o .fwsc e as duas
+# páginas, e põe o instalador e o editor no GitHub Pages. Gerado de ledixplugins/Synth (smk37/tools/export_livre.py).
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Testes e firmware
+        run: |
+          set -ex
+          V=$(cat VERSION); echo "V=$V" >> "$GITHUB_ENV"
+          python3 -m pip install -q Pillow
+          mkdir -p build/aura_c build/telas
+          gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_dsp_test.c -o build/aura_dsp_test
+          build/aura_dsp_test build/aura_c
+          gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src -Ifirmware/gen tests/aura_ui_test.c -o build/aura_ui_test
+          build/aura_ui_test build/telas
+          sh tools/get_toolchain.sh
+          for i in 1 2 3; do
+            git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+          done
+          test -d ~/fw-AC79_AIoT_SDK
+          BOARD=smk37 sh build.sh --release "$V"
+          cp "build/aura-$V-smk37.fwsc" build/AURA-Synth-SMK37-Pro.fwsc
+          python3 tools/make_pages.py build/AURA-Synth-SMK37-Pro.fwsc "$V" build
+          mkdir -p site
+          cp build/Instalar-AURA-Synth-SMK37.html site/index.html
+          cp build/Editor-AURA-Synth-SMK37.html site/editor.html
+          (cd build && sha256sum AURA-Synth-SMK37-Pro.fwsc Instalar-AURA-Synth-SMK37.html Editor-AURA-Synth-SMK37.html > SHA256SUMS)
+      - name: Release (uma por versão em VERSION)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V já existe: suba VERSION para publicar outra"; exit 0; fi
+          gh release create "v$V" build/AURA-Synth-SMK37-Pro.fwsc build/Instalar-AURA-Synth-SMK37.html \
+            build/Editor-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
+            --title "AURA Synth $V para o SMK-37 Pro" --notes-file NOVIDADES.md
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  pages:
+    needs: firmware
+    runs-on: ubuntu-latest
+    continue-on-error: true      # o Pages precisa estar ligado em Settings → Pages → Source: GitHub Actions
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

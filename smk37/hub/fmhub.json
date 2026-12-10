@@ -1,0 +1,15 @@
+{
+  "displayname": "AURA Synth",
+  "what": "The AURA Synth bass synthesizer inside the SMK-37 Pro: 36 factory presets, 16 user presets, three oscillators, sub, ladder filter, envelopes, glide, LFO, drive and chorus. Plays from the keys with no computer. A web editor sets every parameter over USB.",
+  "author": "Thiago R. Galvão (Ledix Plugins)",
+  "kinds": ["synth"],
+  "editor": "https://ledixplugins.github.io/aura-smk37/editor.html",
+  "image": "docs/card.png",
+  "color": "#FFAB2E",
+  "smk37": {
+    "what": "The AURA Synth bass synthesizer inside the SMK-37 Pro: 36 factory presets, 16 user presets, three oscillators, sub, ladder filter, envelopes, glide, LFO, drive and chorus. Plays from the keys with no computer. A web editor sets every parameter over USB.",
+    "image": "docs/card.png",
+    "install": "https://ledixplugins.github.io/aura-smk37/",
+    "guide": "https://github.com/ledixplugins/aura-smk37#readme"
+  }
+}

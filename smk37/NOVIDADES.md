@@ -1,5 +1,11 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 1.2
+- **Versão livre** para o The Firmware Hub: o mesmo AURA sem os bancos PADS e DRUMS (as gravações do AURA Pad não são
+  GPL e não vão para lá). Vai na Release como `aura-X.Y-livre-smk37.fwsc` e `Instalar-AURA-Synth-SMK37-livre.html`; o
+  repositório dela é montado por `tools/export_livre.py` com o cartão do hub (`hub/`).
+- O editor esconde pads e bateria quando o teclado está com a versão livre.
+
 ## 1.1
 - **Editor no navegador** (Editor-AURA-Synth-SMK37.html, no Chrome com o teclado no USB): todos os parâmetros do som com
   os knobs do AURA (osciladores, sub e ruído, filtro, os dois envelopes, glide, LFO, efeitos), mudando o som na hora;

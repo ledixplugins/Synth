@@ -7,7 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include "aura_dsp.h"
-#include "aura_drums.h"
 #define RGB(r, g, b) ((uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3)))
 typedef struct { uint8_t h, pad, first, last; const uint8_t *adv, *bw; const uint16_t *off; const uint8_t *data; } felucca_font_t;
 #include "felucca_font.h"

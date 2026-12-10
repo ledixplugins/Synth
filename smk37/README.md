@@ -16,6 +16,12 @@ teclado pelo cabo USB, clique em **Encontrar teclado** e depois em **Instalar**.
 atualizador oficial da M-Vave com o arquivo do SMK-37 Pro. Se algo der errado, segure **OCTAVE −** ao ligar (modo de
 resgate por USB) e instale de novo.
 
+## Versão livre (The Firmware Hub)
+
+`tools/export_livre.py PASTA` monta o repositório público da versão sem gravações (sem PADS e DRUMS): o código GPL,
+o `fmhub.json`, a imagem do cartão, o README e o workflow que ficam em `hub/`. Sem `aura_pads.h`/`aura_drums.h` o
+firmware compila sozinho sem esses bancos (`aura_sem_sons.h`; ou `-DAURA_SEM_SONS`).
+
 ## Como tocar
 
 | | |
