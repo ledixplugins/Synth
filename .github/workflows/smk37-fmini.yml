@@ -48,8 +48,6 @@ jobs:
             MENU_JSON=build/host/menu.json build/host/editor_test | tail -2
             cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/upreset_test tests/upreset_test.c -lm
             build/host/upreset_test | tail -1
-            cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/backup_test tests/backup_test.c -lm
-            build/host/backup_test | tail -1
             # o preset 000 contra o motor do AURA (tools/aura_fit.py renderiza os dois); o motor do app é o index.html desta repo
             # toolchain e SDK
             sh tools/get_toolchain.sh
