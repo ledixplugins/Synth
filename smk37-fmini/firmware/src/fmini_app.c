@@ -2840,15 +2840,14 @@ static void fa_input(void)
 #endif
 #if BOARD_SMK37
     if ((s = panel_enc(EN_PRESET)) != 0 && !fa_gl) {
-        /* AURA (the owner's): K8 is fixed to the FILTER's CUTOFF (page FILT, control 0), shown for 1 s like the banks'
-         * knobs. In the SAVE dialog it still moves the slot (< / > do as well) */
+        /* AURA (the owner's): K8 is fixed to the FILTER's CUTOFF (page FILT, control 0), straight: the screen and the
+         * cursor stay where they are (the cutoff moves on FILT when that page is up). In the SAVE dialog it still
+         * moves the slot (< / > do as well) */
         if (fa_sv)
             fa_preset(s);
         else {
-            fa_tmp_show(FA_HOME_PAGE);
             fmg_force_page = (int8_t)FA_HOME_PAGE;
             fmg_turn(FA_HOME_PAGE, 0u, s, EN_PRESET);
-            fmg_cur[FA_HOME_PAGE] = 0u;
             fmg_force_page = (int8_t)fa_page;
         }
     }

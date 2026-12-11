@@ -81,7 +81,7 @@ jobs:
           AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
           Preset 000 = WORSHIP BASS (o preset 1 do AURA Synth); mais 200 presets de fábrica, do 001 ao 200.
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta smk37-fmini/ do branch comercial.
-          Não foi testado em um teclado de verdade.
+          Primeira versão. O feedback do uso ao vivo vira as próximas.
           N
             gh release create "$T" build/aura-synth-"$V"-smk37.fwsc build/Instalar-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Synth $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false
