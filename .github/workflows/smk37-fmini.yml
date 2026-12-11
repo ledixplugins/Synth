@@ -1,5 +1,5 @@
-# AURA Synth (base FMini-1) para o M-Vave SMK-37 Pro: compila o firmware da pasta smk37-fmini/ com o compilador da JieLi,
-# monta o instalador de uma página e publica o .fwsc numa Release própria, fmini-vX.Y.Z (não vira a "latest").
+# AURA Synth para o M-Vave SMK-37 Pro: compila o firmware da pasta smk37-fmini/ com o compilador da JieLi,
+# monta o instalador de uma página e publica o .fwsc numa Release própria, aura-vX.Y.Z (não vira a "latest").
 # O compilador vem de pkgman.jieliapp.com e o SDK AC79 do gitee.com, como no FMini-1 (smk37-fmini/BUILDING.md).
 # O log de cada execução vai para o branch buildlog-smk37-fmini (esta sessão não lê os logs do Actions).
 name: smk37-fmini
@@ -59,32 +59,32 @@ jobs:
             test -d ~/fw-AC79_AIoT_SDK
             BOARD=smk37 FIRMWARE_ID="SMK-37 Pro_910" sh build.sh
             ls -l build/*.fwsc
-            cp "build/fmini-1-smk37-$V.fwsc" "build/aura-fmini-$V-smk37.fwsc"
-            python3 tools/make_aura_installer.py "build/aura-fmini-$V-smk37.fwsc" "$V" build/Instalar-AURA-Synth-FMini-SMK37.html
-            (cd build && sha256sum aura-fmini-*.fwsc Instalar-AURA-Synth-FMini-SMK37.html > SHA256SUMS && cat SHA256SUMS)
+            cp "build/fmini-1-smk37-$V.fwsc" "build/aura-synth-$V-smk37.fwsc"
+            python3 tools/make_aura_installer.py "build/aura-synth-$V-smk37.fwsc" "$V" build/Instalar-AURA-Synth-SMK37.html
+            (cd build && sha256sum aura-synth-*.fwsc Instalar-AURA-Synth-SMK37.html > SHA256SUMS && cat SHA256SUMS)
           ) 2>&1 | while IFS= read -r l; do echo "$(date +%T) $l"; done | tee /tmp/smk37-fmini.log
       - uses: actions/upload-artifact@v4
         with:
           name: aura-smk37-fmini
           path: |
-            smk37-fmini/build/aura-fmini-*.fwsc
-            smk37-fmini/build/Instalar-AURA-Synth-FMini-SMK37.html
+            smk37-fmini/build/aura-synth-*.fwsc
+            smk37-fmini/build/Instalar-AURA-Synth-SMK37.html
       - name: Release (só quando a versão ainda não tem a sua)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          T="fmini-v$V"
+          T="aura-v$V"
           if gh release view "$T" >/dev/null 2>&1; then
             echo "a Release $T já existe: suba FMINI_VERSION em firmware/src/core.h para publicar outra"
           else
             cat > build/NOTAS.md <<'N'
-          AURA Synth para o SMK-37 Pro, base FMini-1 (Guilherme Ruppert, GPL-3.0).
-          Preset 000 = WORSHIP BASS (o preset 1 do AURA Synth); os 200 presets do FMini-1 seguem, do 001 ao 200.
+          AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
+          Preset 000 = WORSHIP BASS (o preset 1 do AURA Synth); mais 200 presets de fábrica, do 001 ao 200.
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta smk37-fmini/ do branch comercial.
           Não foi testado em um teclado de verdade.
           N
-            gh release create "$T" build/aura-fmini-"$V"-smk37.fwsc build/Instalar-AURA-Synth-FMini-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
-              --title "AURA Synth (base FMini-1) para SMK-37 Pro $V" --notes-file build/NOTAS.md --latest=false
+            gh release create "$T" build/aura-synth-"$V"-smk37.fwsc build/Instalar-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
+              --title "AURA Synth $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false
           fi
       - name: Enviar log
         if: always()

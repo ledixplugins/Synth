@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AURA Synth (base FMini-1) para o SMK-37 Pro · Instalador</title>
+<title>AURA Synth para o SMK-37 Pro · Instalador</title>
 <!-- SPDX-License-Identifier: GPL-3.0-only
-     Instalador do firmware AURA Synth (base FMini-1) para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
+     Instalador do firmware AURA Synth para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
      O protocolo de atualização por USB-MIDI (fm1ota.js) e a leitura do pacote (fm1pkg.js) são do Felucca,
      © 2026 Leo Kuroshita (Hügelton Instruments), GPL-3.0. Gerado por smk37/tools/make_aura_installer.py. -->
 <style>/*@@CSS@@*/
@@ -25,7 +25,7 @@
 <main>
   <div class="top">
     <a class="brand" href="#" aria-label="AURA Synth"><svg viewBox="0 0 540 160" role="img" aria-label="AURA"><g fill="none" stroke="#eceef0" stroke-width="22"><polyline points="20,148 70,16 120,148"/><path d="M160 16 V96 a40 40 0 0 0 80 0 V16"/><path d="M290 148 V27 H337 a32 32 0 0 1 0 64 H290 M334 91 L378 148"/><polyline points="420,148 470,16 520,148"/></g><g fill="none" stroke="#E8890C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M40 104 C 52 84, 58 84, 70 104 S 88 124, 100 104"/><path d="M440 108 H456 V92 H484 V108 H500"/></g></svg><span>Synth</span></a>
-    <div class="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">INSTALADOR · SMK-37 PRO · BASE FMINI-1</b><span id="oSub">FIRMWARE /*@@VER@@*/ · NENHUM TECLADO CONECTADO</span></div></div>
+    <div class="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">INSTALADOR · SMK-37 PRO</b><span id="oSub">FIRMWARE /*@@VER@@*/ · NENHUM TECLADO CONECTADO</span></div></div>
   </div>
 
   <div class="steps">
@@ -38,7 +38,7 @@
     <section class="panel">
       <div class="sec-t"><span class="step" id="s3">2</span>Firmware</div>
       <div class="fw">
-        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Synth (base FMini-1) /*@@VER@@*/</b> <span class="muted">(incluso nesta página · <span id="sha"></span>)</span></label>
+        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Synth /*@@VER@@*/</b> <span class="muted">(incluso nesta página · <span id="sha"></span>)</span></label>
         <label><input type="radio" name="fw" value="file"> Outro arquivo .fwsc <span class="muted">(um firmware da família Felucca para o SMK-37 Pro)</span></label>
         <div class="row" id="fileRow" hidden><label class="hw sm">Escolher arquivo<input type="file" id="fwFile" accept=".fwsc"></label><span class="status" id="fwSt">Nenhum arquivo escolhido.</span></div>
       </div>
@@ -68,8 +68,7 @@
   </div>
 
   <div class="foot">
-    AURA Synth para o SMK-37 Pro, base FMini-1 © 2026 Thiago R. Galvão · Ledix Plugins. Firmware livre (GPL-3.0), feito sobre o FMini-1 de Guilherme Ruppert
-    (emulação de Minimoog), que é feito sobre o Felucca (Leo Kuroshita, Hügelton Instruments), com a camada do SMK-37 de genkigenki. O preset 000 (WORSHIP BASS) é do AURA Synth.<br>
+    AURA Synth para o SMK-37 Pro © 2026 Thiago R. Galvão · Ledix Plugins. Firmware livre (GPL-3.0); os créditos e a licença completa estão no código-fonte.<br>
     Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/smk37-fmini">github.com/ledixplugins/Synth (pasta smk37-fmini)</a>. O código JavaScript desta página está nela, sem compactação.
     <details style="margin-top:8px"><summary>Licença GPL-3.0</summary><pre>/*@@GPL@@*/</pre></details>
   </div>
@@ -98,7 +97,7 @@ async function loadAura() {
   if (await sha256hex(bytes) !== PKG_SHA) throw new Error("a página está corrompida (a impressão digital do firmware não confere): baixe de novo");
   const p = new Package(bytes);
   if (!/^SMK-37 Pro_9\d\d$/.test(p.product)) throw new Error("pacote inesperado: " + p.product);
-  aura = { product: p.product, image: logicalImage(bytes), name: "AURA Synth (base FMini-1) " + PKG_VER };
+  aura = { product: p.product, image: logicalImage(bytes), name: "AURA Synth " + PKG_VER };
   $("sha").textContent = "SHA-256 " + PKG_SHA.slice(0, 12) + "…";
   log(`pacote incluso ${p.product} ${PKG_VER} sha256 ${PKG_SHA}`);
 }
