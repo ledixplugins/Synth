@@ -1424,7 +1424,7 @@ static int names_complete(void)
         if (n > worst) worst = n;
     }
     bad += check("NAMES: every engine's reply has all its preset names and both titles, whole", all);
-    bad += check("  .. FMINI lists its 201 slots", ENGINES[ENGI_FMINI]->npresets == 201u);
+    bad += check("  .. FMINI lists its 201 slots", ENGINES[ENGI_FMINI]->npresets == 206u);
     bad += check("  .. and the largest reply fits the reply buffer with room to spare", worst + 16u < sizeof ed_out);
     return bad;
 }
@@ -1470,7 +1470,7 @@ static int restore_protocol(void)
     fb_names_init();
     len = rec_get(k, rec);
     bad += check("BACKUP: a slot's record reads back whole (the factory's when never saved)", len > 0u && fr_valid(rec, len));
-    n2 = rec_get(201u, back);
+    n2 = rec_get(206u, back);
     bad += check("  .. and a slot past the 200 is refused", n2 == 0u);
     bad += check("RESTORE: idle at first", restore_op(1) == 0u);
     bad += check("  .. nothing is written before the question (rc 2)", rec_put(k, rec, len) == 2u);
@@ -1507,7 +1507,7 @@ static int restore_protocol(void)
                      l == strlen(FMINI_PRESETS[150].name) && !memcmp(d, FMINI_PRESETS[150].name, l));
     }
     {   /* 1.14.1: the reset is asked on the device: RESTORE 0 with a slot, RESTORE 3 with every factory preset, then 2 ends */
-        uint8_t q1[3] = {0, 150 & 127, 150 >> 7}, q3[1] = {3}, bad1[3] = {0, 201 & 127, 201 >> 7};
+        uint8_t q1[3] = {0, 150 & 127, 150 >> 7}, q3[1] = {3}, bad1[3] = {0, 206 & 127, 206 >> 7};
         request(ED_FMINI_RESTORE, q1, 3);
         bad += check("RESTORE 0 + a slot: asked (rc 0, state 1)", host_wire[6] == 0u && host_wire[7] == 1u);
         request(ED_FMINI_RESTORE, (const uint8_t[]){2}, 1);
@@ -1522,7 +1522,7 @@ static int restore_protocol(void)
         uint8_t kk[2] = {7, 0};
         request(ED_FMINI_RESET, kk, 2);
         bad += check("FACTORY RESET: slot 7 is its factory preset again", host_wire[7] == 0u && strcmp(ENGINES[ENGI_FMINI]->presets[7].name, "Z") != 0 && fb_read(7, back) > 0u && back[2] != 'Z');
-        kk[0] = 201 & 127; kk[1] = 201 >> 7;             /* 200 as two 7-bit bytes */
+        kk[0] = 206 & 127; kk[1] = 206 >> 7;             /* 200 as two 7-bit bytes */
         request(ED_FMINI_RESET, kk, 2);
         bad += check("  .. a slot past 199 is refused (rc 1)", host_wire[7] == 1u);
     }

@@ -24,3 +24,6 @@ O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como 
 ## Controles (v2.6.10)
 - K1 volume geral (MASTER). K2–K5 os 4 knobs da página (conforme o KNOB BANK). K6 SELECT (cursor). K7 ALGORITHM (valor do controle sob o cursor). K8 fixo no CUTOFF.
 - Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
+
+## Presets (v1.0.1)
+000 WORSHIP BASS, 001 DEEP SUB, 002 SUB BASS AU, 003 SUB SOFT, 004 SUB HARD, 005 SUB 808 (os presets 1 a 6 do AURA Synth); 006–205 os presets de fábrica.

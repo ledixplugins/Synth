@@ -86,7 +86,7 @@ def hard_leads(b):                       # 10-19: intense, aggressive, big
           vib=16, mosc=True, lfo=(4.8, "SIN", 700, "OFF"), glide=80,
           send=(85, 0, 35, 55), rv=("HALL", 100, 50), dl=("TAPE", 375, 40), dr=("TUBE", 50, 70), pat=4)
     b.add("FUZZ LEAD", "lead", (o("8", "SQR", 120), o("8", "SAW", 118, 6), o("4", "SQR", 70, -6)),
-          cutoff=2000, emph=2.8, cntr=co(0.9), kbd=100, fenv=(0, 250, 70), env=(1, 200, 120, 140),
+          cutoff=2000, emph=2.8, cntr=0, kbd=100, fenv=(0, 250, 70), env=(1, 200, 120, 140),
           vib=20, mosc=True, lfo=(5.5, "SIN", 500, "OFF"), glide=30,
           send=(127, 0, 50, 25), rv=("ROOM", 40, 80), dl=("DIGITAL", 188, 35), dr=("SOFT", 110, 50), pat=4)
     b.add("GROWL", "lead", (o("8", "SHK", 100), o("8", "SAW", 100, -19), o("8", "PN", 70)),
@@ -97,7 +97,7 @@ def hard_leads(b):                       # 10-19: intense, aggressive, big
 
 def soft_leads(b):                       # 20-29: gentler, singing, mellow
     b.add("MOOG FLUTE", "lead", (o("8", "TRI", 105), o("4", "SQR", 35, 3), osc_off()), noise=14, pink=True,
-          cutoff=932, emph=2.5, cntr=co(0.8), kbd=100, fenv=(0, 200, 55), env=(55, 400, 118, 260),
+          cutoff=932, emph=2.5, cntr=0, kbd=100, fenv=(0, 200, 55), env=(55, 400, 118, 260),
           vib=26, mosc=True, lfo=(5.0, "SIN", 700, "OFF"),
           send=(0, 40, 25, 55), rv=("ROOM", 55, 85), ch=("STEREO", 40, 0.4), pat=4)
     b.add("G-FUNK", "lead", (o("8", "TRI", 100), o("4", "SAW", 50), osc_off()),
@@ -113,11 +113,11 @@ def soft_leads(b):                       # 20-29: gentler, singing, mellow
           vib=22, mosc=True, lfo=(5.0, "SIN", 800, "OFF"),
           send=(0, 70, 40, 60), rv=("HALL", 90, 70), dl=("ANALOG", 375, 30), ch=("STEREO", 70, 0.35), pat=4)
     b.add("OBOE", "lead", (o("8", "PW", 100), o("8", "SQR", 60, 8), o("4", "PN", 30)),
-          cutoff=994, emph=3.6, cntr=co(0.8), kbd=100, fenv=(30, 300, 70), env=(35, 300, 118, 150),
+          cutoff=994, emph=3.6, cntr=0, kbd=100, fenv=(30, 300, 70), env=(35, 300, 118, 150),
           vib=22, mosc=True, lfo=(5.5, "SIN", 600, "OFF"),
           send=(0, 25, 20, 35), rv=("ROOM", 50, 75), pat=4)
     b.add("SOLO VIOLIN", "lead", (o("8", "SAW", 100), o("8", "SAW", 90, 10), o("4", "TRI", 30)),
-          cutoff=1210, emph=2.7, cntr=co(0.8), kbd=100, fenv=(60, 300, 80), env=(110, 300, 120, 220),
+          cutoff=1210, emph=2.7, cntr=0, kbd=100, fenv=(60, 300, 80), env=(110, 300, 120, 220),
           vib=40, mosc=True, lfo=(5.8, "SIN", 900, "OFF"),
           send=(0, 35, 20, 55), rv=("HALL", 85, 75), ch=("STEREO", 40, 0.5), pat=4)
     b.add("DREAMER", "lead", (o("8", "TRI", 100), o("8", "SQR", 55, 5), o("4", "TRI", 60, -6)),
@@ -147,10 +147,10 @@ def basses(b):                           # 30-39
           cutoff=210, emph=5.5, cntr=co(3.9), kbd=55, fenv=(0, 95, 0), env=(1, 170, 45, 50),
           send=(35, 0, 25, 10), rv=("ROOM", 20, 60), dl=("SLAP", 100, 25), dr=("TUBE", 70, 64), oct=-1, pat=2)
     b.add("SUB BASS", "bass", (o("32", "TRI", 110), o("16", "TRI", 100), osc_off()),
-          cutoff=130, emph=0.6, cntr=co(0.5), kbd=0, fenv=(0, 200, 60), env=(8, 300, 118, 120),
+          cutoff=130, emph=0.6, cntr=0, kbd=0, fenv=(0, 200, 60), env=(8, 300, 118, 120),
           send=(40, 0, 0, 0), dr=("SOFT", 40, 64), oct=-1, pat=8)
     b.add("WOBBLE BASS", "bass", (o("16", "SAW", 105), o("16", "SAW", 105, -23), o("32", "TRI", 70)),
-          cutoff=238, emph=5.1, cntr=co(0.5), kbd=40, fenv=(0, 200, 60), env=(4, 300, 118, 150),
+          cutoff=238, emph=5.1, cntr=0, kbd=40, fenv=(0, 200, 60), env=(4, 300, 118, 150),
           vib=110, mflt=True, lfo=(2.0, "TRI", 0, "1/8"),
           send=(80, 0, 0, 15), dr=("TUBE", 60, 64), oct=-1, pat=2)
     b.add("OCTAVE PUMP", "bass", (o("16", "SQR", 110), o("8", "SAW", 75, 7), osc_off()),
@@ -161,7 +161,7 @@ def basses(b):                           # 30-39
           send=(50, 0, 40, 15), dl=("DIGITAL", 188, 35), dr=("TUBE", 70, 64),
           arp=A("ORD", "1/16", 1, 0.35, 25, 127), arp_on=True, oct=-1, pat=13)
     b.add("REESE", "bass", (o("16", "SAW", 105, -25), o("16", "SAW", 105, 25), o("8", "SAW", 60)),
-          cutoff=254, emph=2.5, cntr=co(0.8), kbd=40, fenv=(0, 500, 60), env=(8, 400, 120, 300),
+          cutoff=254, emph=2.5, cntr=0, kbd=40, fenv=(0, 500, 60), env=(8, 400, 120, 300),
           vib=30, mflt=True, lfo=(0.25, "TRI", 0, "OFF"),
           send=(60, 100, 0, 35), ch=("MULTI", 100, 0.25), dr=("TUBE", 50, 64), oct=-1, pat=8)
     b.add("RUBBER", "bass", (o("16", "TRI", 127), o("16", "SQR", 115), o("8", "TRI", 60)),
@@ -184,12 +184,12 @@ def pads(b):                             # 40-49: pads and strings
           cutoff=520, emph=2.4, cntr=co(1.0), kbd=70, fenv=(900, 2000, 60), env=(700, 1200, 115, 1500), poly=True,
           send=(0, 70, 0, 80), rv=("HALL", 110, 60), ch=("STEREO", 60, 0.25), pat=5)
     b.add("JUNO PWM", "pad", (o("8", "PW", 90), o("8", "PN", 75, 13), o("8", "SQR", 60, -13)),
-          cutoff=1320, emph=2.1, cntr=co(0.5), kbd=80, fenv=(0, 600, 90), env=(120, 400, 118, 500), poly=True,
+          cutoff=1320, emph=2.1, cntr=0, kbd=80, fenv=(0, 600, 90), env=(120, 400, 118, 500), poly=True,
           vib=6, mosc=True, lfo=(5.0, "SIN", 0, "OFF"),
           send=(0, 127, 0, 35), rv=("PLATE", 50, 80), ch=("JUNO", 127, 0.3),
           arp=A("UP", "1/8", 2, 0.85, 0, 127), arp_on=True, pat=13)
     b.add("CHOIR", "pad", (o("8", "TRI", 95), o("8", "SQR", 60, 6), o("4", "TRI", 60, -6)), noise=6, pink=True,
-          cutoff=854, emph=3.5, cntr=co(0.6), kbd=60, fenv=(200, 800, 80), env=(500, 600, 118, 900), poly=True,
+          cutoff=854, emph=3.5, cntr=0, kbd=60, fenv=(200, 800, 80), env=(500, 600, 118, 900), poly=True,
           vib=30, mosc=True, lfo=(5.0, "SIN", 1000, "OFF"),
           send=(0, 50, 0, 85), rv=("HALL", 100, 55), ch=("STEREO", 50, 0.3), pat=5)
     b.add("SWEEP PAD", "pad", (o("8", "SAW", 90), o("8", "SAW", 90, -14), o("16", "SAW", 65, 7)),
@@ -326,18 +326,18 @@ def keys(b):                             # 70-79
           send=(0, 20, 45, 60), rv=("ROOM", 60, 85), dl=("DIGITAL", 375, 35),
           arp=A("DN", "1/8", 2, 0.7, 0, 127), arp_on=True, pat=7)
     b.add("ACCORDION", "keys", (o("8", "PN", 90), o("8", "PN", 90, 25), o("4", "PW", 60, -12)),
-          cutoff=1430, emph=2.5, cntr=co(0.5), kbd=90, fenv=(0, 100, 127), env=(35, 200, 118, 90), poly=True,
+          cutoff=1430, emph=2.5, cntr=0, kbd=90, fenv=(0, 100, 127), env=(35, 200, 118, 90), poly=True,
           vib=14, mosc=True, lfo=(5.8, "SIN", 0, "OFF"), trem=15,
           send=(0, 30, 0, 30), rv=("ROOM", 50, 80), pat=6)
     b.add("FARFISA", "keys", (o("8", "SQR", 100), o("4", "SQR", 70), o("16", "PW", 40)),
-          cutoff=1670, emph=2.9, cntr=co(0.5), kbd=100, fenv=(0, 100, 100), env=(4, 100, 120, 70), poly=True,
+          cutoff=1670, emph=2.9, cntr=0, kbd=100, fenv=(0, 100, 100), env=(4, 100, 120, 70), poly=True,
           vib=16, mosc=True, lfo=(6.0, "SIN", 300, "OFF"),
           send=(0, 70, 0, 30), rv=("ROOM", 40, 80), ch=("STEREO", 80, 5.5), pat=6)
 
 
 def atmospheres(b):                      # 80-89: textures and drones
     b.add("DARK DRONE", "atmo", (o("32", "SAW", 100), o("16", "SAW", 100, -9), o("16", "SAW", 80, 15)), noise=15, pink=True,
-          cutoff=158, emph=3.5, cntr=co(0.5), kbd=0, fenv=(3000, 4000, 70), env=(2500, 3000, 118, 3200),
+          cutoff=158, emph=3.5, cntr=0, kbd=0, fenv=(3000, 4000, 70), env=(2500, 3000, 118, 3200),
           vib=70, mflt=True, lfo=(0.05, "SIN", 0, "OFF"),
           send=(40, 0, 0, 80), rv=("HALL", 127, 30), dr=("TUBE", 40, 64), pat=8)
     b.add("STAR DUST", "atmo", (o("2", "TRI", 90), o("4", "TRI", 70, 5), o("2", "SQR", 30, -7)),
@@ -349,7 +349,7 @@ def atmospheres(b):                      # 80-89: textures and drones
           vib=60, mflt=True, lfo=(0.8, "S&H", 0, "OFF"),
           send=(0, 90, 60, 100), rv=("CLOUD", 120, 60), dl=("REVERSE", 560, 50), pat=5)
     b.add("GLASS HARP", "atmo", (o("4", "TRI", 90), o("4", "TRI", 60, 693), o("2", "TRI", 40, 516)),
-          cutoff=3080, emph=2.4, cntr=co(0.5), kbd=100, fenv=(0, 100, 127), env=(1800, 2000, 118, 3500), poly=True,
+          cutoff=3080, emph=2.4, cntr=0, kbd=100, fenv=(0, 100, 127), env=(1800, 2000, 118, 3500), poly=True,
           vib=20, mosc=True, lfo=(0.4, "SIN", 2000, "OFF"),
           send=(0, 60, 50, 110), rv=("CLOUD", 127, 100), dl=("TAPE", 750, 55), ch=("MULTI", 60, 0.15), pat=5)
     b.add("OCEAN TIDE", "atmo", (osc_off(), osc_off(), osc_off()), noise=100, pink=True,
@@ -387,7 +387,7 @@ def sfx(b):                              # 90-99: effects
           lfo=(1.8, "S&H", 0, "OFF"), trem=70,
           send=(60, 0, 0, 127), rv=("HALL", 127, 25), dr=("SOFT", 40, 64), pat=7)
     b.add("WIND", "fx", (osc_off(), osc_off(), osc_off()), noise=100, pink=True,
-          cutoff=477, emph=3.5, cntr=co(0.5), kbd=0, fenv=(0, 100, 127), env=(1500, 1000, 118, 2500),
+          cutoff=477, emph=3.5, cntr=0, kbd=0, fenv=(0, 100, 127), env=(1500, 1000, 118, 2500),
           vib=90, mflt=True, lfo=(0.6, "S&H", 0, "OFF"), trem=35,
           send=(0, 50, 0, 70), rv=("HALL", 90, 50), pat=7)
     b.add("SIREN", "fx", (o("8", "SQR", 110), osc_off(), osc_off()),
@@ -589,7 +589,7 @@ def pad2(b):                             # 140-149: pads and strings
           cutoff=1080, emph=2.5, cntr=0, kbd=64, fenv=(400, 700, 100), env=(500, 600, 116, 800), poly=True,
           vib=20, lfo=(5.0, "SIN", 600, "OFF"), send=(0, 70, 0, 60), rv=("HALL", 70, 80), ch=("STEREO", 70, 0.5), pat=5)
     b.add("SWELL PAD", "pad", (o("8", "SAW", 90), o("16", "SAW", 60, 5), o("8", "TRI", 40)),
-          cutoff=760, emph=2.0, cntr=co(0.8), kbd=60, fenv=(1200, 1500, 110), env=(1500, 900, 118, 1000), poly=True,
+          cutoff=760, emph=2.0, cntr=0, kbd=60, fenv=(1200, 1500, 110), env=(1500, 900, 118, 1000), poly=True,
           lfo=(0.15, "TRI", 0, "OFF"), mflt=True, send=(0, 40, 40, 90), rv=("CLOUD", 90, 70), pat=5)
     b.add("OBOE PAD", "pad", (o("8", "PW", 80), o("8", "PW", 60, 7), o("4", "SAW", 35)),
           cutoff=1200, emph=2.6, cntr=co(1.0), kbd=70, fenv=(300, 900, 80), env=(400, 800, 112, 700), poly=True,
@@ -598,16 +598,16 @@ def pad2(b):                             # 140-149: pads and strings
           cutoff=1000, emph=2.2, cntr=0, kbd=64, fenv=(600, 1000, 95), env=(800, 900, 118, 1100), poly=True,
           vib=25, lfo=(4.4, "SIN", 500, "OFF"), send=(0, 60, 0, 80), rv=("CLOUD", 80, 80), pat=5)
     b.add("HEAVEN", "pad", (o("8", "SAW", 85), o("8", "SAW", 85, 20), o("16", "SAW", 60, -20)),
-          cutoff=1250, emph=2.4, cntr=co(0.6), kbd=64, fenv=(1000, 1400, 100), env=(1100, 1000, 118, 1300), poly=True,
+          cutoff=1250, emph=2.4, cntr=0, kbd=64, fenv=(1000, 1400, 100), env=(1100, 1000, 118, 1300), poly=True,
           vib=34, mosc=True, lfo=(0.2, "SIN", 0, "OFF"), send=(0, 80, 60, 100), rv=("HALL", 95, 70), pat=5)
     b.add("GLOW PAD", "pad", (o("8", "TRI", 90), o("8", "TRI", 90, 8), o("4", "TRI", 50, -8)),
           cutoff=1700, emph=1.5, cntr=0, kbd=70, fenv=(500, 1000, 110), env=(600, 900, 118, 900), poly=True,
           vib=18, lfo=(3.0, "SIN", 500, "OFF"), send=(0, 60, 40, 80), rv=("PLATE", 80, 85), dl=("DIGITAL", 500, 40), pat=5)
     b.add("MIDNIGHT ST", "pad", (o("8", "SAW", 70), o("8", "PW", 60, 12), o("16", "SAW", 45, -5)),
-          cutoff=640, emph=2.8, cntr=co(0.8), kbd=60, fenv=(700, 900, 90), env=(800, 800, 116, 900), poly=True,
+          cutoff=640, emph=2.8, cntr=0, kbd=60, fenv=(700, 900, 90), env=(800, 800, 116, 900), poly=True,
           vib=16, lfo=(4.7, "SIN", 400, "OFF"), send=(10, 60, 0, 70), rv=("HALL", 70, 70), ch=("MULTI", 60, 0.4), pat=5)
     b.add("BREATHE", "pad", (o("8", "PN", 40), o("8", "SAW", 80), o("16", "TRI", 50, 6)),
-          cutoff=920, emph=2.0, cntr=co(0.5), kbd=64, fenv=(900, 1400, 100), env=(1000, 1000, 112, 1100), poly=True,
+          cutoff=920, emph=2.0, cntr=0, kbd=64, fenv=(900, 1400, 100), env=(1000, 1000, 112, 1100), poly=True,
           lfo=(0.12, "TRI", 0, "OFF"), mflt=True, noise=10, send=(0, 40, 0, 90), rv=("CLOUD", 90, 70), pat=5)
 
 
@@ -732,7 +732,7 @@ def atmo2(b):                            # 180-189: textures and drones
           cutoff=350, emph=1.6, cntr=0, kbd=40, fenv=(1500, 2000, 100), env=(2500, 2500, 118, 3000), poly=True,
           vib=40, lfo=(0.12, "SIN", 0, "OFF"), send=(0, 60, 0, 90), rv=("HALL", 95, 60), pat=5)
     b.add("FOG BELLS", "atmo", (o("4", "TRI", 90), o("2", "TRI", 60, 510), osc_off()), noise=40, pink=True,
-          cutoff=1800, emph=2.4, cntr=co(0.8), kbd=60, fenv=(800, 2500, 60), env=(1000, 3000, 80, 3500), poly=True,
+          cutoff=1800, emph=2.4, cntr=0, kbd=60, fenv=(800, 2500, 60), env=(1000, 3000, 80, 3500), poly=True,
           lfo=(0.4, "SIN", 0, "OFF"), mflt=True, send=(0, 40, 50, 110), rv=("CLOUD", 100, 70), pat=5)
     b.add("MACHINE HUM", "atmo", (o("16", "SAW", 80), o("16", "SAW", 80, 3), o("32", "SQR", 40)), noise=30,
           cutoff=280, emph=5.0, cntr=co(1.4), kbd=30, fenv=(500, 800, 100), env=(500, 1500, 118, 1200),
@@ -974,6 +974,30 @@ def aura_first(b):
     b.add("WORSHIP BASS", "bass", (o("32", "SQR", 80), osc_off(), osc_off()),
           cutoff=20, emph=0.0, cntr=0, kbd=60, fenv=(0, 250, 76), env=(2, 250, 76, 250), send=(0, 0, 0, 0))
     b.p.insert(0, b.p.pop())
+
+    # AURA Synth presets 2..6 (smk37/index.html FACTORY, after WORSHIP SYNTH BASS): each fitted to the AURA engine's own render (tools/aura_fit.py
+    # pattern; harmonics within 2 dB for DEEP SUB / SUB BASS / SUB HARD, within 6-7 dB for SOFT and 808). AURA's SUB knob is a sine at the same pitch
+    # (SUB BASS: a square an octave down, played here at the same pitch). Names are cut to 12 characters.
+    b.add("DEEP SUB", "bass", (o("16", "SQR", 100), o("16", "SIN", 21), osc_off()),
+          cutoff=200.6, emph=0.0, cntr=0, kbd=0, fenv=(8, 295, 75), env=(8, 295, 75, 190), glide=30,
+          send=(0, 0, 0, 0), penv=0)
+    b.p.insert(1, b.p.pop())
+    b.add("SUB BASS AU", "bass", (o("32", "SAW", 100), o("32", "SQR", 52), osc_off()),
+          cutoff=186.6, emph=3.2, cntr=0, kbd=18, fenv=(8, 350, 76), env=(8, 400, 117, 180), glide=0,
+          send=(0, 0, 0, 0), penv=0)
+    b.p.insert(2, b.p.pop())
+    b.add("SUB SOFT", "bass", (o("32", "TRI", 100), o("32", "SIN", 8), osc_off()),
+          cutoff=39.9, emph=0.0, cntr=0, kbd=18, fenv=(10, 300, 64), env=(10, 400, 114, 200), glide=0,
+          send=(0, 0, 0, 0), penv=0)
+    b.p.insert(3, b.p.pop())
+    b.add("SUB HARD", "bass", (o("32", "SQR", 100), o("32", "SIN", 12), osc_off()),
+          cutoff=1875.0, emph=1.2, cntr=0, kbd=18, fenv=(3, 300, 70), env=(3, 300, 114, 150), glide=0,
+          send=(0, 0, 0, 0), penv=0)
+    b.p.insert(4, b.p.pop())
+    b.add("SUB 808", "bass", (o("32", "TRI", 100), o("32", "SIN", 65), osc_off()),
+          cutoff=88.6, emph=0.0, cntr=0, kbd=0, fenv=(2, 500, 25), env=(2, 1400, 0, 400), glide=0,
+          send=(0, 0, 0, 0), penv=12)
+    b.p.insert(5, b.p.pop())
 
 
 def build(b):

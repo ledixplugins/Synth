@@ -175,7 +175,7 @@ int main(int argc, char **argv)
         TSEL->p[P_VOICE] = V_MONO;
         {   /* the bank: 200 patches, a voice mode each (leads, basses and SFX mono; pads, keys, brass chords and plucks poly), names that fit */
             uint32_t k, npoly = 0;
-            if (FMINI_NFACTORY != 201u || strlen(FMINI_CATS) != 201u || NELEM(FMINI_PRESETS) != 201u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
+            if (FMINI_NFACTORY != 206u || strlen(FMINI_CATS) != 206u || NELEM(FMINI_PRESETS) != 206u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
             for (k = 0; k < FMINI_NFACTORY; k++) {
                 apply_preset_to(TSEL, k);
                 fa_mono();
@@ -296,27 +296,27 @@ int main(int argc, char **argv)
                 if (song.g[FA_XG[fxk]] != clamp(x->fx[fxk], GP[FA_XG[fxk]].min, GP[FA_XG[fxk]].max) || x->fx[fxk] > GP[FA_XG[fxk]].max) {
                     printf("patch %u: FX %u = %d (%d)\n", k, fxk, song.g[FA_XG[fxk]], x->fx[fxk]); bad++;
                 }
-            if (song.octave != x->oct || ((k >= 131u && k < 141u) && x->oct != -1)) { printf("patch %u: octave %d\n", k, song.octave); bad++; }
-            if (k >= 31u && k < 41u && song.octave != -1) { printf("patch %u: a bass comes in with OCT-1 (%d)\n", k, song.octave); bad++; }
-            if ((k == 1u || k == 3u || k == 11u) && (fmini_patch[0][FG_SW1] & FS_MOSC)) { printf("patch %u: MOD OSC is off\n", k); bad++; }
-            if (k == 1u && (song.octave != 1 || TSEL->p[P_E0] != 61 || fmini_patch[0][FG_GLID] != 50)) {      /* CUTOFF -0.2 (the ladder's dial, 1.7.0), GLIDE 3.9 (-10 %), OCT+ */
+            if (song.octave != x->oct || ((k >= 136u && k < 146u) && x->oct != -1)) { printf("patch %u: octave %d\n", k, song.octave); bad++; }
+            if (k >= 36u && k < 46u && song.octave != -1) { printf("patch %u: a bass comes in with OCT-1 (%d)\n", k, song.octave); bad++; }
+            if ((k == 6u || k == 8u || k == 16u) && (fmini_patch[0][FG_SW1] & FS_MOSC)) { printf("patch %u: MOD OSC is off\n", k); bad++; }
+            if (k == 6u && (song.octave != 1 || TSEL->p[P_E0] != 61 || fmini_patch[0][FG_GLID] != 50)) {      /* CUTOFF -0.2 (the ladder's dial, 1.7.0), GLIDE 3.9 (-10 %), OCT+ */
                 printf("patch 0: octave %d cutoff %d glide %d\n", song.octave, TSEL->p[P_E0], fmini_patch[0][FG_GLID]); bad++;
             }
-            if (k == 4u && (TSEL->p[P_E0] != 37 || TSEL->p[P_REV] != 90 || song.g[G_RTYPE] != 4)) {          /* 1.14.5: PAD SWELL (the 1.14.4 DEEP WELL copy): CUTOFF -2.1 (byte 37), REVERB 9.0, CLOUD */
+            if (k == 9u && (TSEL->p[P_E0] != 37 || TSEL->p[P_REV] != 90 || song.g[G_RTYPE] != 4)) {          /* 1.14.5: PAD SWELL (the 1.14.4 DEEP WELL copy): CUTOFF -2.1 (byte 37), REVERB 9.0, CLOUD */
                 printf("patch 3: cutoff %d reverb %d type %d\n", TSEL->p[P_E0], TSEL->p[P_REV], song.g[G_RTYPE]); bad++;
             }
         }
-        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 201 patches\n", on); bad++; }
+        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 206 patches\n", on); bad++; }
         if (bad) return 1;
         song.g[G_BPM] = bpm0;                            /* (a Program Change brings the same: ui.c midi_pc_load) */
-        ui.mpc[0] = (uint8_t)(0x80u | 15u);              /* 14 RAVE ARP */
+        ui.mpc[0] = (uint8_t)(0x80u | 20u);              /* 14 RAVE ARP */
         midi_pc_poll();
-        if (TSEL->p[P_E7] != 15 || TSEL->p[P_AMODE] != FMINI_X[15].arp[1] || song.g[G_RSIZE] != FMINI_X[15].fx[1] || song.octave != 0) {
-            printf("Program Change 15: slot %d arp %d\n", TSEL->p[P_E7], TSEL->p[P_AMODE]); return 1;
+        if (TSEL->p[P_E7] != 20 || TSEL->p[P_AMODE] != FMINI_X[20].arp[1] || song.g[G_RSIZE] != FMINI_X[20].fx[1] || song.octave != 0) {
+            printf("Program Change 20: slot %d arp %d\n", TSEL->p[P_E7], TSEL->p[P_AMODE]); return 1;
         }
-        ui.mpc[0] = (uint8_t)(0x80u | 36u);              /* 35 a bass: OCT-1 (the brass 50-59 are OCT 0 since 1.14.1) */
+        ui.mpc[0] = (uint8_t)(0x80u | 41u);              /* 35 a bass: OCT-1 (the brass 50-59 are OCT 0 since 1.14.1) */
         midi_pc_poll();
-        if (TSEL->p[P_E7] != 36 || song.octave != -1 || TSEL->p[P_AMODE] != FMINI_X[36].arp[1] * FMINI_X[36].arp[0]) { printf("Program Change 36: octave %d\n", song.octave); return 1; }
+        if (TSEL->p[P_E7] != 41 || song.octave != -1 || TSEL->p[P_AMODE] != FMINI_X[41].arp[1] * FMINI_X[41].arp[0]) { printf("Program Change 41: octave %d\n", song.octave); return 1; }
         song.octave = 0;
         TSEL->p[P_AMODE] = 0;
         TSEL->user = 0;
@@ -353,15 +353,15 @@ int main(int argc, char **argv)
     {   /* power-on with the autosaved patch 00 (the track keeps its sound, the octave is not autosaved): OCT+ is on, as the preset says */
         panel_init();
         TSEL->user = 0;
-        apply_preset_to(TSEL, 1);
-        TSEL->p[P_E7] = 1;
+        apply_preset_to(TSEL, 6);
+        TSEL->p[P_E7] = 6;
         TSEL->eng_req = ENGI_FMINI;
         song.octave = 0;
         fa_init();
-        if (song.octave != FMINI_X[1].oct || song.octave != 1) { printf("power-on: patch 00 octave %d\n", song.octave); return 1; }
-        TSEL->p[P_E7] = 36;
+        if (song.octave != FMINI_X[6].oct || song.octave != 1) { printf("power-on: patch 00 octave %d\n", song.octave); return 1; }
+        TSEL->p[P_E7] = 41;
         fa_init();
-        if (song.octave != FMINI_X[36].oct) { printf("power-on: patch 36 octave %d\n", song.octave); return 1; }
+        if (song.octave != FMINI_X[41].oct) { printf("power-on: patch 41 octave %d\n", song.octave); return 1; }
         song.octave = 0;
     }
     {   /* a CTRL / OSC / MIX knob edits the patch (SLOT becomes OWN): PRESETS still goes on from the patch it came from (13 -> 14, then 14 -> 13) */
