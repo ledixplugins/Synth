@@ -74,6 +74,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           T="aura-v$V"
+          # contador reiniciado a pedido do dono: a primeira versão pra valer é a 1.0.0, e as Releases de teste 1.0.0..1.0.5
+          # saem (só uma vez: depois que a 1.0.5 some, esta condição não vale mais)
+          if [ "$V" = "1.0.0" ] && gh release view aura-v1.0.5 >/dev/null 2>&1; then
+            for o in 1.0.0 1.0.1 1.0.2 1.0.3 1.0.4 1.0.5; do gh release delete "aura-v$o" --cleanup-tag --yes || true; done
+          fi
           if gh release view "$T" >/dev/null 2>&1; then
             echo "a Release $T já existe: suba FMINI_VERSION em firmware/src/core.h para publicar outra"
           else
