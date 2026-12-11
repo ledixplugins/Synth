@@ -7,6 +7,7 @@ que por sua vez é feito sobre o Felucca (Leo Kuroshita) e a camada do SMK-37 de
 
 - **Preset 000 = WORSHIP BASS**: o preset 1 do AURA Synth (WORSHIP SYNTH BASS: onda quadrada duas oitavas abaixo, filtro bem escuro,
   envelope de 2 ms / 250 ms). É o que o teclado carrega ao ligar. Os 200 presets do FMini-1 continuam todos, agora do 001 ao 200.
+  v1.0.5: o contorno de volume foi refeito a partir de uma gravação do som original (MainStage): ataque de 10 ms, um "toque" inicial de ~6 dB que assenta em ~50 ms.
 - O som do 000 foi ajustado para ficar igual ao motor do AURA nos harmônicos (erro de cerca de 3 dB) usando `tools/aura_fit.py`.
   Ele usa o motor do FMini-1 (osciladores e filtro de escada), não o motor próprio do AURA.
 - O pacote tem identidade própria (`SMK-37 Pro_910`), diferente da do FMini-1 (`_900`).

@@ -213,7 +213,7 @@ static const uint8_t FMINI_FACTORY[FMINI_NFACTORY][FG_SIZE] = {
 /* {CUT, EMPH, CNTR, F.ATK, F.DEC, F.SUS, MOD, SLOT}, {ATK DEC SUS REL}, MONO (legato) or POLY, the sends DIST CHORUS DELAY REVERB */
 #define FMINI_CATS "BBBBBBLBUPLPLPPFLLLLLLLLLLLLLLLLLLLLBBBBBBBBBBPPPPPPPPPPLLLLLLLLLLUUUUUUUUUUKKKKKKKKKKPPPPPPPPPPFFFFFFFFFFLPUBKLLULKLLLLLLLLLLLLLLLLLLLLBBBBBBBBBBPPPPPPPPPPLLLLLLLLLLUUUUUUUUUUKKKKKKKKKKPPPPPPPPPPFFFFFFFFFF"   /* category.c: B bass, L lead, P pad, U pluck, K keys, D drum, F fx */
 static const preset_t FMINI_PRESETS[] = {
-    {"WORSHIP BASS", {0, 0, 0, 0, 75, 76, 0, 0}, {31, 75, 76, 75}, 0, 1, FX(0, 0, 0, 0), PAT(0)},
+    {"WORSHIP BASS", {0, 0, 0, 0, 75, 76, 0, 0}, {31, 51, 50, 71}, 0, 1, FX(0, 0, 0, 0), PAT(0)},
     {"DEEP SUB", {45, 0, 0, 28, 77, 75, 0, 1}, {28, 77, 75, 71}, 0, 1, FX(0, 0, 0, 0), PAT(0)},
     {"SUB BASS AU", {41, 41, 0, 28, 79, 76, 0, 2}, {28, 81, 117, 70}, 0, 1, FX(0, 0, 0, 0), PAT(0)},
     {"SUB SOFT", {9, 0, 0, 31, 77, 64, 0, 3}, {31, 81, 114, 72}, 0, 1, FX(0, 0, 0, 0), PAT(0)},
@@ -424,7 +424,7 @@ static const preset_t FMINI_PRESETS[] = {
 /* per patch: the arpeggiator {ON MODE RATE OCT GATE SWG PROB}, the LFO {RATE WAVE FADE SYNC}, the FX {reverb TYPE DECAY TONE, delay TYPE TIME FEEDBK,
  * chorus TYPE DEPTH RATE, drive TYPE TONE OUTPUT}, the LEVEL, the modulation {LFO>PITCH LFO>AMP CONTOUR>PITCH} and the octave (fmini_x_t) */
 static const fmini_x_t FMINI_X[FMINI_NFACTORY] = {
-    {{0, 1, 2, 1, 64, 0, 127}, {87, 0, 0, 0}, {1, 70, 67, 0, 65, 50, 0, 60, 47, 0, 64, 64}, 120, {0, 0, 0}, 0},   /* 00 */
+    {{0, 1, 2, 1, 64, 0, 127}, {87, 0, 0, 0}, {1, 70, 67, 0, 65, 50, 0, 60, 47, 0, 64, 64}, 122, {0, 0, 0}, 0},   /* 00 */
     {{0, 1, 2, 1, 64, 0, 127}, {87, 0, 0, 0}, {1, 70, 67, 0, 65, 50, 0, 60, 47, 0, 64, 64}, 110, {0, 0, 0}, 0},   /* 01 */
     {{0, 1, 2, 1, 64, 0, 127}, {87, 0, 0, 0}, {1, 70, 67, 0, 65, 50, 0, 60, 47, 0, 64, 64}, 100, {0, 0, 0}, 0},   /* 02 */
     {{0, 1, 2, 1, 64, 0, 127}, {87, 0, 0, 0}, {1, 70, 67, 0, 65, 50, 0, 60, 47, 0, 64, 64}, 102, {0, 0, 0}, 0},   /* 03 */

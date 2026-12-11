@@ -970,9 +970,12 @@ def aura_first(b):
     """AURA Synth's first preset, WORSHIP SYNTH BASS (smk37/tools/aura_fit.py fitted this patch to it), as slot 000.
     The AURA preset is a square wave two octaves down through a very dark low-pass: the fundamental with weak odd harmonics.
     Fitted against the AURA engine (the app's, run by smk37/tests/aura_ref.js) at C3: the harmonics within 3 dB over the note;
-    the loudness is the FMini-1 basses' (about 77 dB RMS, the AURA's own is higher). The name is cut to 12 characters."""
+    the loudness is the FMini-1 basses' (about 77 dB RMS, the AURA's own is higher). The name is cut to 12 characters.
+    1.0.5: the amplitude contour follows a recording of the original (a MainStage Alchemy bass through a compressor, ~10 dB of
+    gain reduction): a 10 ms attack, a first 'knock' about 6 dB over the sustain that settles in ~50 ms, then a steady note.
+    The harmonics above the 3rd already matched that recording (cutoff / tracking unchanged)."""
     b.add("WORSHIP BASS", "bass", (o("32", "SQR", 80), osc_off(), osc_off()),
-          cutoff=20, emph=0.0, cntr=0, kbd=60, fenv=(0, 250, 76), env=(10, 250, 76, 250), send=(0, 0, 0, 0))
+          cutoff=20, emph=0.0, cntr=0, kbd=60, fenv=(0, 250, 76), env=(10, 45, 50, 190), send=(0, 0, 0, 0))
     b.p.insert(0, b.p.pop())
 
     # AURA Synth presets 2..6 (smk37/index.html FACTORY, after WORSHIP SYNTH BASS): each fitted to the AURA engine's own render (tools/aura_fit.py
