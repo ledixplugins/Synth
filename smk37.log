@@ -1,0 +1,120 @@
+13:23:49 + python3 -m pip install -q Pillow
+13:23:51 
+13:23:51 [notice] A new release of pip is available: 26.3 -> 26.3.1
+13:23:51 [notice] To update, run: pip install --upgrade pip
+13:23:51 + node tools/gen_aura.js
+13:23:51 gen_aura: 22 presets, 8 famílias -> firmware/src/aura_gen.h
+13:23:51 ainda não tocados no firmware:
+13:23:51   SUB ARP: arpejador
+13:23:51   SUB AGRO ARP: arpejador
+13:23:51 + git diff --exit-code -- firmware/src/aura_gen.h web/aura_campos.json
+13:23:51 + mkdir -p build/aura_c build/aura_js
+13:23:51 + gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_dsp_test.c -o build/aura_dsp_test
+13:23:52 + build/aura_dsp_test build/aura_c
+13:23:52 aura_dsp_test: 22 presets, ok; pior bloco de 256 no PC: 12.1 us
+13:23:52 + node tests/aura_ref.js build/aura_js
+13:23:57 aura_ref: 22 presets -> build/aura_js
+13:23:57 + node tests/aura_compare.js build/aura_c build/aura_js
+13:23:57 preset                 dif. volume (média / pior)   dif. espectro (média, dB)
+13:23:57 WORSHIP SYNTH BASS       0.22 dB /   0.7 dB        1.0 dB  
+13:23:57 DEEP SUB BASS            0.16 dB /   0.7 dB        0.3 dB  
+13:23:57 SUB BASS                 0.72 dB /   2.9 dB        0.7 dB  
+13:23:57 SUB BASS (SOFT)          0.27 dB /   1.0 dB        0.5 dB  
+13:23:57 SUB BASS (HARD)          0.16 dB /   0.9 dB        0.5 dB  
+13:23:57 SUB BASS (808)           0.15 dB /   0.4 dB        0.6 dB  
+13:23:58 SUB                      0.21 dB /   0.9 dB        0.6 dB  
+13:23:58 SUB AGRO                 0.16 dB /   1.2 dB        0.4 dB  
+13:23:58 SUB ARP                  0.26 dB /   2.7 dB        0.5 dB  
+13:23:58 SUB AGRO ARP             0.19 dB /   2.0 dB        0.6 dB  
+13:23:58 OCTAVE (CLEAN)           0.18 dB /   1.4 dB        0.5 dB  
+13:23:58 OCTAVE (WILD)            0.19 dB /   0.8 dB        0.7 dB  
+13:23:58 OCTAVE (SOFT)            0.27 dB /   1.4 dB        0.6 dB  
+13:23:58 OCTAVE (HARD)            0.19 dB /   1.4 dB        0.8 dB  
+13:23:58 FUNK (SLAP)              0.55 dB /   2.7 dB        1.7 dB  
+13:23:58 ROCK (GRIT)              0.20 dB /   1.2 dB        0.5 dB  
+13:23:58 $24$                     0.17 dB /   1.0 dB        0.7 dB  
+13:23:58 LEAD (MONO)              0.20 dB /   0.9 dB        0.8 dB  
+13:23:58 LEAD (SOFT)              0.35 dB /   1.1 dB        0.5 dB  
+13:23:59 DUO-GLIDE                0.22 dB /   0.8 dB        0.7 dB  
+13:23:59 CHORUS                   0.18 dB /   0.9 dB        0.3 dB  
+13:23:59 CHORUS (WIDE)            0.22 dB /   0.7 dB        1.5 dB  
+13:23:59 todos dentro do limite
+13:23:59 + mkdir -p build/telas
+13:23:59 + gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src -Ifirmware/gen tests/aura_ui_test.c -o build/aura_ui_test
+13:23:59 + build/aura_ui_test build/telas
+13:23:59 aura_ui_test: 7 telas
+13:23:59 + gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_pads_test.c -o build/aura_pads_test -lm
+13:24:00 + build/aura_pads_test build
+13:24:00 aura_pads_test: 16 pads, maior salto entre amostras 3173, média 2872: ok
+13:24:00 + gcc -O2 -Wall -Werror -Wno-unused-function -Ifirmware/src tests/aura_drums_test.c -o build/aura_drums_test
+13:24:00 + build/aura_drums_test build
+13:24:00 aura_drums_test: 8 peças, 42.0 s: ok
+13:24:00 + sh tools/get_toolchain.sh
+13:24:00   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+13:24:00                                  Dload  Upload  Total   Spent   Left   Speed
+13:24:02   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0           00:01              0  0      0   0      0   0      0      0      0           00:01              0  0      0   0      0   0      0      0      0           00:01              0
+13:24:05   0      0   0      0   0      0      0      0           00:01              0  0 24.82M   0   3621   0      0   1649      0 4:23:03   00:02 4:23:01   3303  3 24.82M   3 867.5k   0      0 271.5k      0   01:33   00:03   01:30 413.9k 50 24.82M  50 12.44M   0      0  2.96M      0   00:08   00:04   00:04  4.01M100 24.82M 100 24.82M   0      0  5.15M      0   00:04   00:04          4.01M100 24.82M 100 24.82M   0      0  5.15M      0   00:04   00:04          4.01M100 24.82M 100 24.82M   0      0  5.15M      0   00:04   00:04          4.01M
+13:24:05 JIELI_TOOLCHAIN=/home/runner/.jieli/toolchain (jieli-linux-toolchains-20260730.1)
+13:24:05 + for i in 1 2 3
+13:24:05 + git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git /home/runner/fw-AC79_AIoT_SDK
+13:24:56 warning: refs/tags/AC79NN_SDK_V1.2.1_2023-12-13 b02c8c9354c077238ccbf764e36eff53782e1c16 is not a commit!
+13:24:56 Note: switching to 'd179b4484759423312073f5fbb232501aa491047'.
+13:24:56 
+13:24:56 You are in 'detached HEAD' state. You can look around, make experimental
+13:24:56 changes and commit them, and you can discard any commits you make in this
+13:24:56 state without impacting any branches by switching back to a branch.
+13:24:56 
+13:24:56 If you want to create a new branch to retain commits you create, you may
+13:24:56 do so (now or later) by using -c with the switch command. Example:
+13:24:56 
+13:24:56   git switch -c <new-branch-name>
+13:24:56 
+13:24:56 Or undo this operation with:
+13:24:56 
+13:24:56   git switch -
+13:24:56 
+13:24:56 Turn off this advice by setting config variable advice.detachedHead to false
+13:24:56 
+13:25:00 + break
+13:25:00 + test -d /home/runner/fw-AC79_AIoT_SDK
+13:25:00 + BOARD=smk37
+13:25:00 + sh build.sh --release 1.3
+13:25:03 loader: image 8476 B at 0x1c0a800, bss end 0x1c0f530
+13:25:03 loader: ota.bin 7211 B
+13:25:03   ok    .ram_text: 969 insns, no calls
+13:25:03   ok    image 614048 B of 619520; RAM .data+.bss 34680 B of 98304; pool 30720 B of 344064
+13:25:03   ok    register access: hal/ only (src/, loader/ clean)
+13:25:03 app      /home/runner/work/Synth/Synth/smk37/build/aura.bin  614048 B
+13:25:03 loader   /home/runner/work/Synth/Synth/smk37/build/loader/ota.bin  7211 B
+13:25:03 package  /home/runner/work/Synth/Synth/smk37/build/aura-1.3-smk37.fwsc  651327 B, identity SMK-37 Pro_923, board smk37
+13:25:03 + ls -l build/aura-1.3-smk37.fwsc
+13:25:03 -rw-r--r-- 1 runner runner 651327 Dec 11 13:25 build/aura-1.3-smk37.fwsc
+13:25:03 + python3 tools/make_pages.py build/aura-1.3-smk37.fwsc 1.3 build
+13:25:03 make_pages: build/Instalar-AURA-Synth-SMK37.html (958615 B)
+13:25:03 make_pages: build/Editor-AURA-Synth-SMK37.html (978932 B)
+13:25:03 + python3 tools/export_livre.py /tmp/livre
+13:25:03 export_livre: /tmp/livre
+13:25:03 + cd /tmp/livre
+13:25:03 + BOARD=smk37
+13:25:03 + sh build.sh --release 1.3
+13:25:05 loader: image 8476 B at 0x1c0a800, bss end 0x1c0f530
+13:25:05 loader: ota.bin 7211 B
+13:25:05   ok    .ram_text: 969 insns, no calls
+13:25:05   ok    image 105776 B of 619520; RAM .data+.bss 32040 B of 98304; pool 30720 B of 344064
+13:25:05   ok    register access: hal/ only (src/, loader/ clean)
+13:25:05 app      /tmp/livre/build/aura.bin  105776 B
+13:25:05 loader   /tmp/livre/build/loader/ota.bin  7211 B
+13:25:05 package  /tmp/livre/build/aura-1.3-smk37.fwsc  651327 B, identity SMK-37 Pro_923, board smk37
+13:25:05 + python3 tools/make_pages.py build/aura-1.3-smk37.fwsc 1.3 build
+13:25:05 make_pages: build/Instalar-AURA-Synth-SMK37.html (958531 B)
+13:25:05 make_pages: build/Editor-AURA-Synth-SMK37.html (978716 B)
+13:25:05 + cp /tmp/livre/build/aura-1.3-smk37.fwsc build/aura-1.3-livre-smk37.fwsc
+13:25:05 + cp /tmp/livre/build/Instalar-AURA-Synth-SMK37.html build/Instalar-AURA-Synth-SMK37-livre.html
+13:25:05 + cd build
+13:25:05 + sha256sum aura-1.3-livre-smk37.fwsc aura-1.3-smk37.fwsc Instalar-AURA-Synth-SMK37-livre.html Instalar-AURA-Synth-SMK37.html Editor-AURA-Synth-SMK37.html
+13:25:05 + cat SHA256SUMS
+13:25:05 ec38d3b0f6c71b9d4c2e9d67a33d53f3c459557ed46927dbe2864601a5147d7a  aura-1.3-livre-smk37.fwsc
+13:25:05 f4be62670500011e9f9e60eb6eaa6ef8192f4d87833c64eb229d67ea548edc0e  aura-1.3-smk37.fwsc
+13:25:05 7797989cf9763826f73ca362509b0821011f0cecffde5335b9f5efdc6b2f6d8b  Instalar-AURA-Synth-SMK37-livre.html
+13:25:05 4044fe70d822be06171d5f62e5c8c70be15d67cf8ce86181f7bb33c5eeea0fd2  Instalar-AURA-Synth-SMK37.html
+13:25:05 ac53cebe051315b05df9cd70043148e4589d5a2895b1bb2fb44748b1661076df  Editor-AURA-Synth-SMK37.html
