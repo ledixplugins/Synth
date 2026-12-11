@@ -8,7 +8,7 @@
  * object starts with a stamp, and a new firmware with another factory bank clears them at boot (install = factory).
  * The name and number of every slot are the only copy in RAM (fb_name); the record is read when a slot is chosen. */
 
-#define FB_NSLOT 206u
+#define FB_NSLOT 207u
 #define FB_NOBJ ((FB_NSLOT + FB_PER_OBJ - 1u) / FB_PER_OBJ)   /* 13 objects: the last one holds 8 slots */
 #define FB_PER_OBJ 16u
 #define FB_SLOT 128u                          /* one record: name 14 + patch 34 + extra 30 + preset 20 bytes, room to grow */

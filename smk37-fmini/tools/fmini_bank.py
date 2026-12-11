@@ -1002,6 +1002,14 @@ def aura_first(b):
           send=(0, 0, 0, 0), penv=12)
     b.p.insert(5, b.p.pop())
 
+    # MOOG LIVE (1.0.1, slot 001): fitted to the held notes of a live recording of a Moog-type bass (the first 30 s of the owner's video,
+    # F1 and A1): a sawtooth with a steady sustain through a low-pass, the harmonics 3..10 within about 2 dB of the recording (the live mix
+    # could not give the attack or the notes above C2, so those are the sawtooth's own). The name is cut to 12 characters.
+    b.add("MOOG LIVE", "bass", (o("32", "SAW", 80), osc_off(), osc_off()),
+          cutoff=250.0, emph=3.0, cntr=0, kbd=60, fenv=(0, 100, 0), env=(10, 300, 127, 190), glide=0,
+          send=(0, 0, 0, 0), penv=0)
+    b.p.insert(1, b.p.pop())
+
 
 def build(b):
     showcase(b)

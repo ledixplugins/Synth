@@ -6,7 +6,7 @@ que por sua vez é feito sobre o Felucca (Leo Kuroshita) e a camada do SMK-37 de
 ## O que esta versão muda no FMini-1
 
 - **Preset 000 = WORSHIP BASS**: o preset 1 do AURA Synth (WORSHIP SYNTH BASS: onda quadrada duas oitavas abaixo, filtro bem escuro,
-  envelope de 2 ms / 250 ms). É o que o teclado carrega ao ligar. Os 200 presets do FMini-1 continuam todos, agora do 001 ao 200.
+  envelope de 2 ms / 250 ms). É o que o teclado carrega ao ligar. O 001 é o MOOG LIVE (som de Moog medido num vídeo ao vivo: onda serra com sustain firme). Os 200 presets do FMini-1 continuam todos, do 007 ao 206.
   O contorno de volume foi refeito a partir de uma gravação do som original (MainStage): ataque de 10 ms, um "toque" inicial de ~6 dB que assenta em ~50 ms.
 - O som do 000 foi ajustado para ficar igual ao motor do AURA nos harmônicos (erro de cerca de 3 dB) usando `tools/aura_fit.py`.
   Ele usa o motor do FMini-1 (osciladores e filtro de escada), não o motor próprio do AURA.
@@ -27,4 +27,4 @@ O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como 
 - Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
 
 ## Presets
-000 WORSHIP BASS, 001 DEEP SUB, 002 SUB BASS AU, 003 SUB SOFT, 004 SUB HARD, 005 SUB 808 (os presets 1 a 6 do AURA Synth); 006–205 os presets de fábrica.
+000 WORSHIP BASS, 001 MOOG LIVE, 002 DEEP SUB, 003 SUB BASS AU, 004 SUB SOFT, 005 SUB HARD, 006 SUB 808 (os presets 2 a 6 do AURA Synth, depois do MOOG LIVE); 007–206 os presets de fábrica.

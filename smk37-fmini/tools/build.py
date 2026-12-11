@@ -340,7 +340,7 @@ def check(img, syms, dis, rt):
     if region["RAM"][0] + ram_len != region["POOL"][0]:
         errors.append("app.ld: POOL does not start where RAM ends")
     if ram_len - bss < 3840:                      # keep >= 3.75 KiB of .bss spare (state the audio side touches); was 4 KiB until
-        errors.append(f"RAM headroom {ram_len - bss} B < 3840 B")   # AURA 1.0.1 (206 slots: 5 more slots cost 176 B)
+        errors.append(f"RAM headroom {ram_len - bss} B < 3840 B")   # AURA 1.0.1 (207 slots)
     if pool_len - pool < 8192:                    # keep >= 8 KiB of the pool spare
         errors.append(f"pool headroom {pool_len - pool} B < 8192 B")
     return errors, notes
