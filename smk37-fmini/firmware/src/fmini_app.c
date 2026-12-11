@@ -32,12 +32,12 @@
 static uint8_t fa_page;                                  /* 0..6 */
 #if BOARD_SMK37                                          /* the knobs by their SMK-37 names: K2 PRESETS, K3 SELECT, K4 ALGORITHM, the
                                                           * page's four K5..K8; its SCL button SCALE */
-#define FA_K14 "K5-K8"
-#define FA_K13 "K5-K7"
+#define FA_K14 "K2-K5"
+#define FA_K13 "K2-K4"
 #define FA_SCL "SCALE"
-#define FA_SEL "K3"
-#define FA_ALG "K4"
-#define FA_PRS "K2"
+#define FA_SEL "K6"
+#define FA_ALG "K7"
+#define FA_PRS "K8"
 #define FA_GLO "GLOBE"                                    /* the buttons by their SMK-37 names in the hints */
 #define FA_EDT "PARA"
 #define FA_SAV "BT"
@@ -1808,13 +1808,11 @@ static void fa_scene(void)
         cv_rect(232, (int32_t)i + 3, 8, 1, FA_RGB(0x42, 0x20, 0x0D));
     }
     cv_rect(8, 0, 224, 22, FA_RGB(0x0E, 0x0D, 0x0C));        /* the header: the name and the seven tabs */
-    {                                                    /* the logo as on the splash: FM and 1 orange, ini- cream */
+    {                                                    /* the logo as on the splash: AURA (the splash's amber and cream) */
         int32_t lx = 12;
-        cv_text_on(lx, 3, &AF_S, "FM", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
-        lx += text_w(&AF_S, "FM");
-        cv_text_on(lx, 3, &AF_S, "ini-", FA_CR, FA_RGB(0x0E, 0x0D, 0x0C));
-        lx += text_w(&AF_S, "ini-");
-        cv_text_on(lx, 3, &AF_S, "1", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
+        cv_text_on(lx, 3, &AF_S, "AUR", FA_CR, FA_RGB(0x0E, 0x0D, 0x0C));
+        lx += text_w(&AF_S, "AUR");
+        cv_text_on(lx, 3, &AF_S, "A", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
     }
     {
         static const uint8_t TW[FA_NPAGE] = {24, 22, 20, 22, 30, 30, 18};
@@ -2690,7 +2688,7 @@ static void fa_smk_input(uint32_t pressed)
     }
     if ((pressed >> SMK_BTN_KNOB_BANK) & 1u) {             /* KNOB BANK: FILT -> CTRL (LFO) -> FX -> the screen, its pop-up */
         fa_kbank = (uint8_t)((fa_kbank + 1u) % 4u);
-        fa_bp_show("Knobs K5-K8:", FA_KB_NAME[fa_kbank], fa_kbank == 0u);
+        fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == 0u);
     }
     /* < / >: the previous / next preset; held 0.66 s, they run on, ten a second (the owner's). They only choose: the
      * pop-up shows the slot they have reached and it is loaded when the button is let go (in the SAVE dialog they move
@@ -2858,19 +2856,24 @@ static void fa_input(void)
 #if BOARD_SMK37
     fa_smk_input(pressed);
 #endif
-    if ((s = panel_enc(EN_PRESET)) != 0 && !fa_gl) {
 #if BOARD_SMK37
-        {   /* SMK-37 (the owner's): the PRESETS knob accelerates, so 000..199 is quick: detents less than 120 ms apart
-             * step 2 each, less than 60 ms apart 5 each */
-            static uint32_t pt;
-            uint32_t dt = fm1_ms - pt;
-            pt = fm1_ms;
-            if (!fa_sv)
-                s *= dt < 60u ? 5 : dt < 120u ? 2 : 1;
+    if ((s = panel_enc(EN_PRESET)) != 0 && !fa_gl) {
+        /* AURA (the owner's): K8 is fixed to the FILTER's CUTOFF (page FILT, control 0), shown for 1 s like the banks'
+         * knobs. In the SAVE dialog it still moves the slot (< / > do as well) */
+        if (fa_sv)
+            fa_preset(s);
+        else {
+            fa_tmp_show(FA_HOME_PAGE);
+            fmg_force_page = (int8_t)FA_HOME_PAGE;
+            fmg_turn(FA_HOME_PAGE, 0u, s, EN_PRESET);
+            fmg_cur[FA_HOME_PAGE] = 0u;
+            fmg_force_page = (int8_t)fa_page;
         }
-#endif
-        fa_preset(s);
     }
+#else
+    if ((s = panel_enc(EN_PRESET)) != 0 && !fa_gl)
+        fa_preset(s);
+#endif
     fa_track_preset();                                      /* a new preset (the knob, a Program Change, a saved one): the screen stays */
     fa_cc_poll();                                         /* the CCs the MIDI inputs brought */
     if (fa_gl || fa_sq || fa_ar || fa_sv || fa_page != 6u)

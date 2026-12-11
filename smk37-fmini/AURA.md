@@ -20,3 +20,7 @@ Igual ao FMini-1 (`BUILDING.md`): `BOARD=smk37 FIRMWARE_ID="SMK-37 Pro_910" ./bu
 `python3 tools/make_aura_installer.py build/fmini-1-smk37-2.6.9.fwsc 2.6.9 build/Instalar-AURA-Synth-FMini-SMK37.html`.
 
 O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como arquivos comuns, não como submódulo.
+
+## Controles (v2.6.10)
+- K1 volume geral (MASTER). K2–K5 os 4 knobs da página (conforme o KNOB BANK). K6 SELECT (cursor). K7 ALGORITHM (valor do controle sob o cursor). K8 fixo no CUTOFF.
+- Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
