@@ -9,7 +9,8 @@ const fs = require('fs'), path = require('path');
 const [dc, dj] = [process.argv[2] || 'build/aura_c', process.argv[3] || 'build/aura_js'];
 const LIM_DB = +(process.argv[4] || 1.5), LIM_BR = +(process.argv[5] || 3);
 const html = fs.readFileSync(path.resolve(__dirname, '..', '..', 'index.html'), 'utf8');
-const names = [...html.slice(html.indexOf('const FACTORY = ['), html.indexOf('const FAMILIAS')).matchAll(/F\(\{name:'([^']+)'/g)].map(m => m[1]);
+const names = [...html.slice(html.indexOf('const FACTORY = ['), html.indexOf('const FAMILIAS')).matchAll(/F\(\{name:'([^']+)'/g)].map(m => m[1])
+  .filter(n => !JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'aura_removidos.json'), 'utf8')).includes(n));
 const read = f => { const b = fs.readFileSync(f); const n = (b.length - 44) >> 1, x = new Float64Array(n); for (let i = 0; i < n; i++) x[i] = b.readInt16LE(44 + i * 2) / 32768; return x; };
 function fftMag(x) {                                   // radix 2, x.length potência de 2
   const n = x.length, re = Float64Array.from(x), im = new Float64Array(n);

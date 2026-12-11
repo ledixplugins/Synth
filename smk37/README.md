@@ -28,13 +28,16 @@ firmware compila sozinho sem esses bancos (`aura_sem_sons.h`; ou `-DAURA_SEM_SON
 | --- | --- |
 | Teclas | o AURA, monofônico, com velocidade, legato e glide como no app; também saem por USB-MIDI |
 | Pads | escolhem o preset do banco (cor = família, branco = o atual) |
-| `<` `>` | banco anterior / próximo: 3 bancos de presets (36), o banco USER, o banco PADS e o banco DRUMS |
+| `<` `>` | banco anterior / próximo: 2 bancos de presets (22), o banco USER, o banco PADS e o banco DRUMS |
 | Banco USER | os 16 presets do usuário; **BT** segurado + pad guarda o som atual nesse lugar |
 | Banco PADS | pads escolhem o som do AURA Pad, teclas escolhem o tom (a mesma tecla de novo para); K2 volume, K3 tom |
 | Banco DRUMS | pads 1..8: Worship Kit do AURA Pad (kick, snare, hi-hat, hi-hat aberto, 3 toms, crash); K2 volume; teclas tocam o baixo |
-| K1 | volume geral |
-| K2, K3, K4 | SUB, GLIDE, preset anterior/próximo |
-| K5..K8 | CORTE, RESSONÂNCIA, ENVELOPE, DRIVE |
+| K1 | volume geral (o visor mostra VOLUME xx% enquanto gira) |
+| K2..K5 | CUTOFF, RESSONÂNCIA, ENVELOPE, DRIVE (na ordem da tela) |
+| K6, K7 | SUB e GLIDE (nos bancos PADS e DRUMS: K6 volume; no PADS, K7 tom) |
+| K8 | preset anterior / próximo |
+| ARP | arpejador do AURA: as teclas seguradas tocam uma de cada vez, de baixo para cima (semicolcheias a 120 BPM) |
+| CHORD | cada tecla manda a tríade pelo USB (campo harmônico de Dó maior); com o ARP, a tríade entra no arpejo |
 | Faders 1..4 | ATAQUE, DECAIMENTO, SUSTENTAÇÃO, SOLTURA (assumem quando passam pelo valor do preset) |
 | Rodas | pitch bend (+2 / −12 semitons) e modulação (vibrato) |
 | Pedal | sustentação |

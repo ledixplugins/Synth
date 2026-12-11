@@ -1,5 +1,17 @@
 # Novidades do AURA Synth para o SMK-37 Pro
 
+## 1.3
+- **Knobs na ordem da tela:** K2 CUTOFF, K3 RESSONÂNCIA, K4 ENVELOPE, K5 DRIVE, K6 SUB, K7 GLIDE, K8 preset anterior
+  e próximo. K1 segue sendo o volume geral e agora o visor mostra "VOLUME xx%" enquanto você gira. Nos bancos PADS e
+  DRUMS, K6 é o volume e, no PADS, K7 é o tom.
+- **22 presets de fábrica** (saíram DRIVE, DRIVE (STAGE 2), DRIVE (SOFT), DRIVE (HEAVY), BAD!BASS, FUNK (PLUCK), POP (ROUND),
+  PLUCK (SHORT), PLUCK (WARM), HRD PLUCK, ANGRY DROP, SINE PING, ZAP DROP e ZAP + PING): 2 bancos mais o USER.
+  Program change de fábrica agora é 0..21. Os ajustes salvos (volumes, pad, tom) voltam ao padrão uma vez.
+- **Troca de banco mais rápida e pads mais visíveis:** `<` e `>` valem na hora, mesmo com a tela desenhando, e os pads
+  dos presets que não estão tocando acendem com mais brilho.
+- **ARP e CHORD:** os botões ARP e CHORD funcionam com a versão do AURA (arpejador de baixo para cima; tríade pelo USB).
+  As funções de fábrica não rodam neste firmware, que substitui o da M-Vave. Bluetooth também não existe aqui.
+
 ## 1.2
 - **Versão livre** para o The Firmware Hub: o mesmo AURA sem os bancos PADS e DRUMS (as gravações do AURA Pad não são
   GPL e não vão para lá). Vai na Release como `aura-X.Y-livre-smk37.fwsc` e `Instalar-AURA-Synth-SMK37-livre.html`; o

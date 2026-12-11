@@ -26,11 +26,17 @@ backup.
 
 | Controle | Função |
 |---|---|
-| `<` `>` | banco anterior / próximo: 3 bancos de presets de fábrica (36) e o banco USER (16 seus) |
+| `<` `>` | banco anterior / próximo: 2 bancos de presets de fábrica (22) e o banco USER (16 seus) |
 | Pads | escolhem o preset do banco |
 | **BT** segurado + pad no banco USER | guarda ali o som que está tocando |
-| K1..K4, faders | parâmetros do som (o visor mostra o valor) |
-| Program change 0..35 / 100..115 | presets de fábrica / do usuário |
+| K1 | volume geral (o visor mostra o nível) |
+| K2..K5 | CUTOFF, RESSONÂNCIA, ENVELOPE, DRIVE |
+| K6, K7 | SUB, GLIDE |
+| K8 | preset anterior / próximo |
+| Faders 1..4 | ATAQUE, DECAIMENTO, SUSTENTAÇÃO, SOLTURA |
+| ARP | arpejador: as teclas seguradas tocam uma de cada vez, de baixo para cima |
+| CHORD | cada tecla manda a tríade pelo USB (com o ARP, a tríade entra no arpejo) |
+| Program change 0..21 / 100..115 | presets de fábrica / do usuário |
 
 ## Compilar
 

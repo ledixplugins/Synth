@@ -15,8 +15,10 @@ const a = html.indexOf('  const DEF = {'), b = html.indexOf('  const FAMILIA_DE'
 if (a < 0 || b < 0) throw new Error('gen_aura: não achei DEF/FAMILIA_DE no index.html');
 const ctx = {};
 vm.runInNewContext(html.slice(a, b) + '\nthis.FACTORY=FACTORY; this.FAMILIAS=FAMILIAS; this.DEF=DEF; this.LIM=LIM; this.LIMI=LIMI;', ctx);
-const FACTORY = ctx.FACTORY, FAMILIAS = ctx.FAMILIAS, LIM = ctx.LIM, LIMI = ctx.LIMI;
-if (!Array.isArray(FACTORY) || FACTORY.length < 30) throw new Error('gen_aura: presets de fábrica não encontrados');
+const REMOVIDOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'aura_removidos.json'), 'utf8'));   // presets do app que o teclado não leva
+REMOVIDOS.forEach(n => { if (!ctx.FACTORY.some(p => p.name === n)) throw new Error('gen_aura: preset removido não existe no app: ' + n); });
+const FACTORY = ctx.FACTORY.filter(p => !REMOVIDOS.includes(p.name)), FAMILIAS = ctx.FAMILIAS, LIM = ctx.LIM, LIMI = ctx.LIMI;
+if (!Array.isArray(FACTORY) || FACTORY.length < 20) throw new Error('gen_aura: presets de fábrica não encontrados');
 
 const WI = {triangle: 0, sawtooth: 1, square: 2, rsaw: 3, tsaw: 4};
 const FXD = {d: 0, dr: 0.4, dp: 0.6, dl: 0.7, m: 0, mr: 0.3, md: 0.5, mb: 0.5};

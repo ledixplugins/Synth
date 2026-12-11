@@ -128,5 +128,7 @@ function wav(file, x) {
   fs.writeFileSync(file, b);
 }
 fs.mkdirSync(DIR, {recursive: true});
+const REM = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'aura_removidos.json'), 'utf8'));
+ctx.FACTORY = ctx.FACTORY.filter(p => !REM.includes(p.name));   // os mesmos presets do firmware
 ctx.FACTORY.forEach((p, i) => wav(path.join(DIR, String(i).padStart(2, '0') + '.wav'), render(p, p.efx)));
 console.log(`aura_ref: ${ctx.FACTORY.length} presets -> ${DIR}`);

@@ -194,7 +194,7 @@ static void input_poll(void);
 static void app_idle(void) { if (idle_ok) { input_poll(); midi_poll(1); } }
 
 /* ---- o que fica guardado */
-#define SET_VER 3u
+#define SET_VER 4u                              /* (4: a lista de presets de fábrica ficou menor) */
 static struct { uint8_t ver, oct, ch, preset, pad, tom, padvol, drumvol; } set = {SET_VER, 0, 0, 0, 0, 0, 80, 90};
 static void set_load(void)
 {
@@ -249,7 +249,7 @@ static void pads_light(uint32_t bank)
             if (k >= AURA_NPADS) padled_set(k, 0, 0, 0);
             else if ((int32_t)k == pad_now) padled_set(k, 255, 255, 255);
             else if (k == set.pad) padled_set(k, c[0], c[1], c[2]);
-            else padled_set(k, (uint8_t)(c[0] / 10u), (uint8_t)(c[1] / 10u), (uint8_t)(c[2] / 10u));
+            else padled_set(k, (uint8_t)(c[0] / 4u), (uint8_t)(c[1] / 4u), (uint8_t)(c[2] / 4u));
         }
         padled_flush();
         return;
@@ -259,7 +259,7 @@ static void pads_light(uint32_t bank)
         if (!pre_ok(i) || (bank != USERBANK && i >= AURA_NPRESETS)) { padled_set(k, 0, 0, 0); continue; }
         { const uint8_t *c = FAM_RGB[pre_fam(i) & 7];
           if (i == pre_idx) padled_set(k, 255, 255, 255);
-          else padled_set(k, (uint8_t)(c[0] / 10u), (uint8_t)(c[1] / 10u), (uint8_t)(c[2] / 10u)); }
+          else padled_set(k, (uint8_t)(c[0] / 4u), (uint8_t)(c[1] / 4u), (uint8_t)(c[2] / 4u)); }
     }
     padled_flush();
 #else
@@ -290,6 +290,81 @@ static uint8_t in_held[27];
 #if BOARD_SMK37
 static uint8_t in_ext[FM1_NKEY];
 #endif
+/* ---- ARP e CHORD: os do firmware de fábrica não rodam aqui (este firmware substitui o app inteiro), então são os do AURA.
+ * ARP: as teclas seguradas tocam uma de cada vez, de baixo para cima, em semicolcheias a 120 BPM.
+ * CHORD: cada tecla manda a tríade (a do campo harmônico de Dó maior) pelo USB; o baixo toca a fundamental;
+ * com o ARP junto, a tríade entra no arpejo. Trocar um dos dois corta as notas que soam. */
+static uint32_t arp_on, chord_on, arp_t, arp_toff, arp_vel = 100, arp_pos;
+static uint8_t arp_list[12], arp_n, arp_cur = 255;
+#define ARP_STEP 125u
+#define ARP_GATE 95u
+static const uint8_t TRIAD[12][2] = {{4, 7}, {4, 7}, {3, 7}, {4, 7}, {3, 7}, {4, 7}, {4, 7}, {4, 7}, {4, 7}, {3, 7}, {4, 7}, {3, 6}};
+static void arp_add(uint32_t n)
+{
+    uint32_t i, j;
+    if (n > 127u) return;
+    for (i = 0; i < arp_n; i++) if (arp_list[i] == n) return;
+    if (arp_n >= sizeof arp_list) return;
+    for (i = 0; i < arp_n && arp_list[i] < n; i++) {}
+    for (j = arp_n; j > i; j--) arp_list[j] = arp_list[j - 1u];
+    arp_list[i] = (uint8_t)n; arp_n++;
+}
+static void arp_del(uint32_t n)
+{
+    uint32_t i;
+    for (i = 0; i < arp_n; i++) if (arp_list[i] == n) { for (; i + 1u < arp_n; i++) arp_list[i] = arp_list[i + 1u]; arp_n--; return; }
+}
+static void kn_on(uint32_t note, uint32_t vel)
+{
+    const uint8_t *t = TRIAD[note % 12u];
+    if (arp_on) {
+        if (!arp_n) arp_t = fm1_ms;
+        arp_vel = vel; arp_add(note);
+        if (chord_on) { arp_add(note + t[0]); arp_add(note + t[1]); }
+        return;
+    }
+    key_note(1, note, vel);
+    if (chord_on) { midi_send(0x90u | midi_out_ch(), (note + t[0]) & 127u, vel); midi_send(0x90u | midi_out_ch(), (note + t[1]) & 127u, vel); }
+}
+static void kn_off(uint32_t note)
+{
+    const uint8_t *t = TRIAD[note % 12u];
+    if (arp_on) {
+        arp_del(note);
+        if (chord_on) { arp_del(note + t[0]); arp_del(note + t[1]); }
+        return;
+    }
+    key_note(0, note, 0);
+    if (chord_on) { midi_send(0x80u | midi_out_ch(), (note + t[0]) & 127u, 0); midi_send(0x80u | midi_out_ch(), (note + t[1]) & 127u, 0); }
+}
+static void arp_tick(void)
+{
+    if (!arp_on) return;
+    if (arp_cur != 255u && (!arp_n || (int32_t)(fm1_ms - arp_toff) >= 0)) { key_note(0, arp_cur, 0); arp_cur = 255; }
+    if (arp_n && (int32_t)(fm1_ms - arp_t) >= 0) {
+        if (arp_cur != 255u) { key_note(0, arp_cur, 0); arp_cur = 255; }
+        if (arp_pos >= arp_n) arp_pos = 0;
+        arp_cur = arp_list[arp_pos++];
+        key_note(1, arp_cur, arp_vel);
+        arp_toff = fm1_ms + ARP_GATE;
+        arp_t += ARP_STEP;
+        if ((int32_t)(fm1_ms - arp_t) >= 0) arp_t = fm1_ms + ARP_STEP;   /* (atrasou muito: não faz rajada) */
+    }
+}
+static void mode_cut(void)                      /* ARP/CHORD ligado ou desligado: corta o que soa */
+{
+    uint32_t k;
+    mk_panic(); all_off();
+    arp_n = 0; arp_cur = 255; arp_pos = 0;
+    for (k = 0; k < 27u; k++) in_held[k] = 0;
+#if BOARD_SMK37
+    for (k = 0; k < FM1_NKEY; k++) in_ext[k] = 0;
+#endif
+    midi_send(0xB0u | midi_out_ch(), 123, 0);
+}
+
+static uint32_t btn_acc;                        /* botões apertados, ainda não tratados no laço */
+static void pads_refresh(void);
 static void input_poll(void)
 {
     uint32_t keys = fm1_in.notes, down = keys & ~in_prev, up = in_prev & ~keys, k;
@@ -304,18 +379,26 @@ static void input_poll(void)
 #endif
         if (down >> k & 1u) {
             if (bank == PADBANK) { in_held[k] = 0; pad_key(base + k); dirty = 1; t_change = fm1_ms; }
-            else { in_held[k] = (uint8_t)(base + k); key_note(1, in_held[k], vel ? vel : 100u); }
+            else { in_held[k] = (uint8_t)(base + k); kn_on(in_held[k], vel ? vel : 100u); }
         }
-        if (up >> k & 1u && in_held[k]) { key_note(0, in_held[k], 0); in_held[k] = 0; }
+        if (up >> k & 1u && in_held[k]) { kn_off(in_held[k]); in_held[k] = 0; }
     }
 #if BOARD_SMK37
     while ((e = smk_extkey_take()) >= 0) {      /* as teclas de fora das 27: tecla << 8 | velocidade */
         uint32_t key = (uint32_t)e >> 8, vel = (uint32_t)e & 0x7Fu;
         if (key >= FM1_NKEY) continue;
         if (vel && bank == PADBANK) { pad_key(base + key - SMK_KEY_F3); dirty = 1; t_change = fm1_ms; }
-        else if (vel) { if (in_ext[key]) key_note(0, in_ext[key], 0); in_ext[key] = (uint8_t)(base + key - SMK_KEY_F3); key_note(1, in_ext[key], vel); }
-        else if (in_ext[key]) { key_note(0, in_ext[key], 0); in_ext[key] = 0; }
+        else if (vel) { if (in_ext[key]) kn_off(in_ext[key]); in_ext[key] = (uint8_t)(base + key - SMK_KEY_F3); kn_on(in_ext[key], vel); }
+        else if (in_ext[key]) { kn_off(in_ext[key]); in_ext[key] = 0; }
     }
+    {                                           /* < e >: o banco troca na hora, também durante um desenho, e os pads já mostram */
+        uint32_t rl, pr = fm1_input_edges(&rl);
+        btn_acc |= pr;
+        if (btn_acc & (1u << BTN_LEFT)) { bank = (bank + NBANK - 1u) % NBANK; if (!idle_ok) pads_refresh(); }   /* (durante um desenho os pads esperam: */
+        if (btn_acc & (1u << BTN_RIGHT)) { bank = (bank + 1u) % NBANK; if (!idle_ok) pads_refresh(); }  /* o LED divide o SPI com a tela) */
+        btn_acc &= ~(1u << BTN_LEFT | 1u << BTN_RIGHT);
+    }
+    arp_tick();
     while ((e = smk_pad_take()) >= 0) {         /* pad: preset, ou o pad do AURA Pad, ou uma peça da bateria (ao bater) */
         uint32_t pad = ((uint32_t)e >> 8) & 15u, vel = (uint32_t)e & 0x7Fu, i = bank == USERBANK ? UBASE + pad : bank * 16u + pad;
         if (!vel) continue;
@@ -330,11 +413,32 @@ static void input_poll(void)
 /* uma impressão digital do que está na tela: muda quando qualquer parte muda (FNV-1a) */
 static uint32_t hm(uint32_t h, uint32_t x) { return (h ^ x) * 16777619u; }
 static uint32_t upr_gen;                        /* muda quando os presets do usuário mudam (pads e tela)*/
+static uint32_t lit_bank = ~0u, lit_pre = ~0u;
+static uint32_t vol_pct = 255, vol_t;           /* K1: a posição do knob em %, e quando mexeu (o visor mostra por 1,2 s) */
+static void vol_watch(void)
+{
+#ifdef DINGHY_HOST
+    uint32_t n = 2048u << 8, res = 0, bit = 1u << 20, pct;
+#else
+    uint32_t n = (uint32_t)master_q12 << 8, res = 0, bit = 1u << 20, pct;
+#endif   /* k10 = raiz de master_q12 * 256 */
+    while (bit > n) bit >>= 2;
+    while (bit) { if (n >= res + bit) { n -= res + bit; res = (res >> 1) + bit; } else res >>= 1; bit >>= 2; }
+    pct = res * 100u / 1023u; if (pct > 100u) pct = 100u;
+    if (vol_pct == 255u) { vol_pct = pct; return; }
+    if (fm1_ms > 1500u && (pct > vol_pct + 1u || pct + 1u < vol_pct)) { vol_pct = pct; vol_t = fm1_ms; }
+}
+static void pads_refresh(void)                  /* acende os pads só quando mudou o banco ou o que eles mostram */
+{
+    uint32_t lp = hm(hm(hm(hm(2166136261u, pre_idx), (uint32_t)(pad_now + 1)), set.pad), upr_gen), j;   /* (o pad tocando e o escolhido também acendem) */
+    for (j = 0; j < AURA_NDRUMS; j++) if (fm1_ms - drum_t[j] < 90u) lp = hm(lp, j + 1u);   /* (e a peça que acabou de bater) */
+    if (lit_bank != bank || lit_pre != lp) { lit_bank = bank; lit_pre = lp; pads_light(bank); }
+}
 #include "aura_editor.h"
 
 static void app_main(void)
 {
-    uint32_t k, page = 0, lit_bank = ~0u, lit_pre = ~0u, seen_gen = ~0u;
+    uint32_t k, page = 0, seen_gen = ~0u;
     uint32_t drawn_page = ~0u, drawn_scr = ~0u, drawn_flt = ~0u, drawn_bot = ~0u, drawn_glob = ~0u, t_draw = 0;
 #if BOARD_SMK37
     smk_pw_t wheel = {0};
@@ -420,7 +524,11 @@ static void app_main(void)
         aura_vol15 = midi_vol_q15();
 
         /* botões */
-        b = fm1_input_edges(&rel);
+        input_poll();                           /* (os botões < e > e as teclas) */
+#if !BOARD_SMK37
+        btn_acc |= fm1_input_edges(&rel);
+#endif
+        b = btn_acc; btn_acc = 0; (void)rel;
         if (b & (1u << BTN_OCT_DOWN) && oct > -2) { set.oct = (uint8_t)(oct - 1); dirty = 1; t_change = fm1_ms; }
         if (b & (1u << BTN_OCT_UP) && oct < 2) { set.oct = (uint8_t)(oct + 1); dirty = 1; t_change = fm1_ms; }
         if (b & (1u << BTN_HOME)) {             /* pânico: o baixo para já; manda "todas as notas desligadas" pelo USB também */
@@ -432,38 +540,36 @@ static void app_main(void)
 #endif
         }
         if (b & (1u << BTN_GLO)) page ^= 1u;
-#if BOARD_SMK37
-        if (b & (1u << BTN_LEFT)) bank = (bank + NBANK - 1u) % NBANK;
-        if (b & (1u << BTN_RIGHT)) bank = (bank + 1u) % NBANK;
-#endif
-        /* knobs */
-        if ((e = fm1_enc_take(ENC_PRESETS)) != 0) {
-            uint32_t i = pre_idx;
-            while (e > 0) { i = pre_step(i, 1); e--; }
-            while (e < 0) { i = pre_step(i, -1); e++; }
-            load_preset(i); if (bank <= USERBANK) bank = pre_idx >= UBASE ? USERBANK : pre_idx / 16u; dirty = 1; t_change = fm1_ms;
-        }
-        if (bank == DRUMBANK) {                 /* DRUMS: K2 volume da bateria */
-            if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.drumvol + e * 2; set.drumvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
-            (void)fm1_enc_take(ENC_ALGORITHM);
-        } else if (bank == PADBANK) {           /* PADS: K2 volume do pad, K3 tom */
-            if ((e = fm1_enc_take(ENC_SELECT)) != 0) { int32_t v = (int32_t)set.padvol + e * 2; set.padvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
-            if ((e = fm1_enc_take(ENC_ALGORITHM)) != 0) { set.tom = (uint8_t)((((int32_t)set.tom + e) % 12 + 12) % 12); aura_pad_set_tom(set.tom); dirty = 1; t_change = fm1_ms; }
-        } else {
-            pr_turn(PR_SUB, fm1_enc_take(ENC_SELECT));
-            pr_turn(PR_GLIDE, fm1_enc_take(ENC_ALGORITHM));
+        if (b & (1u << BTN_ARP)) { arp_on ^= 1u; mode_cut(); }
+        if (b & (1u << BTN_ENV)) { chord_on ^= 1u; mode_cut(); }
+        /* knobs, na ordem da tela: K2 CUTOFF, K3 RESSON., K4 ENV AMT, K5 DRIVE, K6 SUB, K7 GLIDE, K8 preset (K1 é o volume) */
+        {
+            int32_t d_cut = fm1_enc_take(ENC_SELECT), d_res = fm1_enc_take(ENC_ALGORITHM), d_env = fm1_enc_take(ENC_PRESETS);
+            int32_t d_drv = fm1_enc_take(ENC_KNOB1), d_sub = fm1_enc_take(ENC_KNOB2), d_gl = fm1_enc_take(ENC_KNOB3), d_pre = fm1_enc_take(ENC_KNOB4);
+            if (page == 1u) {                   /* GLOBAL: K5 escolhe o canal MIDI */
+                if (d_drv) { int32_t c = (int32_t)set.ch + d_drv; set.ch = (uint8_t)(c < 0 ? 0 : c > 16 ? 16 : c);
+                    midi_ch = set.ch; dirty = 1; t_change = fm1_ms; drawn_page = ~0u; }
+            } else {
+                pr_turn(PR_CUT, d_cut); pr_turn(PR_RES, d_res); pr_turn(PR_ENV, d_env); pr_turn(PR_DRV, d_drv);
+                if (bank == DRUMBANK) {         /* DRUMS: K6 volume da bateria */
+                    if (d_sub) { int32_t v = (int32_t)set.drumvol + d_sub * 2; set.drumvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
+                } else if (bank == PADBANK) {   /* PADS: K6 volume do pad, K7 tom */
+                    if (d_sub) { int32_t v = (int32_t)set.padvol + d_sub * 2; set.padvol = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v); dirty = 1; t_change = fm1_ms; }
+                    if (d_gl) { set.tom = (uint8_t)((((int32_t)set.tom + d_gl) % 12 + 12) % 12); aura_pad_set_tom(set.tom); dirty = 1; t_change = fm1_ms; }
+                } else {
+                    pr_turn(PR_SUB, d_sub); pr_turn(PR_GLIDE, d_gl);
+                }
+            }
+            if (d_pre) {
+                uint32_t i = pre_idx;
+                e = d_pre;
+                while (e > 0) { i = pre_step(i, 1); e--; }
+                while (e < 0) { i = pre_step(i, -1); e++; }
+                load_preset(i); if (bank <= USERBANK) bank = pre_idx >= UBASE ? USERBANK : pre_idx / 16u; dirty = 1; t_change = fm1_ms;
+            }
         }
         aura_pad_vol = (int32_t)set.padvol * 65536 / 100;
         aura_drum_vol = (int32_t)set.drumvol * 65536 / 100;
-        if (page == 1u) {
-            if ((e = fm1_enc_take(ENC_KNOB1)) != 0) { int32_t c = (int32_t)set.ch + e; set.ch = (uint8_t)(c < 0 ? 0 : c > 16 ? 16 : c);
-                midi_ch = set.ch; dirty = 1; t_change = fm1_ms; drawn_page = ~0u; }
-        } else {
-            pr_turn(PR_CUT, fm1_enc_take(ENC_KNOB1));
-            pr_turn(PR_RES, fm1_enc_take(ENC_KNOB2));
-            pr_turn(PR_ENV, fm1_enc_take(ENC_KNOB3));
-            pr_turn(PR_DRV, fm1_enc_take(ENC_KNOB4));
-        }
         if (set.preset != pre_idx) { set.preset = (uint8_t)pre_idx; dirty = 1; t_change = fm1_ms; }
 
         midi_poll(0);
@@ -473,17 +579,20 @@ static void app_main(void)
         fm1_led_key(BTN_OCT_DOWN, oct < 0);
         fm1_led_key(BTN_OCT_UP, oct > 0);
         fm1_led_key(BTN_GLO, page == 1u);
-        { uint32_t lp = hm(hm(hm(hm(2166136261u, pre_idx), (uint32_t)(pad_now + 1)), set.pad), upr_gen), j;   /* (o pad tocando e o escolhido também acendem) */
-          for (j = 0; j < AURA_NDRUMS; j++) if (fm1_ms - drum_t[j] < 90u) lp = hm(lp, j + 1u);   /* (e a peça que acabou de bater) */
-          if (lit_bank != bank || lit_pre != lp) { lit_bank = bank; lit_pre = lp; pads_light(bank); } }
+        fm1_led_key(BTN_ARP, arp_on);
+        fm1_led_key(BTN_ENV, chord_on);
+        pads_refresh();
+        vol_watch();
 
         /* tela: só o que mudou, no máximo a cada 40 ms (os knobs desenhados custam alguns ms) */
         if (fm1_ms - t_draw >= 40u) {
             uint32_t showp = (ui_param < PR_N && fm1_ms - ui_param_t < 1200u) ? ui_param : 255u, h;
+            if (fm1_ms - vol_t < 1200u && vol_t && (showp == 255u || vol_t >= ui_param_t)) showp = 254u;   /* K1: VOLUME xx% */
             char fl[32];
             t_draw = fm1_ms;
             idle_ok = 1;                        /* (MIDI que chega enquanto desenha é lido no meio: LCD_IDLE) */
-            if (showp != 255u) {                /* o visor mostra o controle mexido, em âmbar, como o app */
+            if (showp == 254u) { char *p = ui_put(fl, "VOLUME "); p = ui_u(p, vol_pct); *p++ = '%'; *p = 0; }
+            else if (showp != 255u) {           /* o visor mostra o controle mexido, em âmbar, como o app */
                 char *p = ui_put(fl, PR_NAME[showp]), v[16];
                 int32_t x = *pr_ptr(showp);
                 *p++ = ' ';
@@ -493,7 +602,7 @@ static void app_main(void)
                 else ui_pct(v, x);
                 ui_put(p, v);
             }
-            h = hm(hm(hm(hm(hm(hm(hm(hm(hm(hm(2166136261u, pre_idx), edited), bank), (uint32_t)(oct + 2)), showp), showp != 255u ? (uint32_t)pr_get(showp) : 0u),
+            h = hm(hm(hm(hm(hm(hm(hm(hm(hm(hm(2166136261u, pre_idx), edited), bank), (uint32_t)(oct + 2)), showp), showp == 254u ? vol_pct : showp != 255u ? (uint32_t)pr_get(showp) : 0u),
                    (uint32_t)(pad_now + 1)), set.tom), upr_gen), fm1_ms - saved_t < 2000u);
             if (h != drawn_scr) {
                 char l2[40], *p;
