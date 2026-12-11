@@ -2608,7 +2608,7 @@ static void fa_reload_reset(void)
 static uint8_t fa_fbank, fa_fbank_new = 1;                /* 0 A.ENV, 1 F.ENV, 2 MIX, 3 the screen */
 static const uint8_t FA_FB_PAGE[3] = {5u, 4u, 2u};
 static const char *const FA_FB_NAME[4] = {"AMP ENV", "FILTER ENV", "MIXER", "Screen Knobs"};
-static uint8_t fa_kbank;                                  /* 0 FILT, 1 CTRL (LFO), 2 FX, 3 the screen */
+static uint8_t fa_kbank = FA_BANK_SCREEN;                                 /* 0 FILT, 1 CTRL (LFO), 2 FX, 3 the screen */
 static const uint8_t FA_KB_PAGE[3] = {3u, 0u, 6u};
 static const char *const FA_KB_NAME[4] = {"FILTER", "LFO", "FX", "Screen Knobs"};
 static uint32_t fa_kbank_page(void)                       /* the page K5..K8 set */
@@ -2670,7 +2670,7 @@ static void fa_smk_input(uint32_t pressed)
     }
     if ((pressed >> SMK_BTN_KNOB_BANK) & 1u) {             /* KNOB BANK: FILT -> CTRL (LFO) -> FX -> the screen, its pop-up */
         fa_kbank = (uint8_t)((fa_kbank + 1u) % 4u);
-        fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == 0u);
+        fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == FA_BANK_SCREEN);
     }
     /* < / >: the previous / next preset; held 0.66 s, they run on, ten a second (the owner's). They only choose: the
      * pop-up shows the slot they have reached and it is loaded when the button is let go (in the SAVE dialog they move
@@ -3165,7 +3165,7 @@ static void fa_leds(void)
         smk_leds(nl, nb, nm, Z, Z);                         /* the 19 button LEDs (ui_input.c) */
         fa_smk_pads();                                      /* the pads: the picker or the SEQ's steps */
         fm1_led[SMK_BTN_FADER_BANK] = fa_fbank != 0u;       /* FADER BANK / KNOB BANK lit off their default (the owner's) */
-        fm1_led[SMK_BTN_KNOB_BANK] = fa_kbank != 0u;
+        fm1_led[SMK_BTN_KNOB_BANK] = fa_kbank != FA_BANK_SCREEN;
     }
 #else
     for (k = 0; k < FM1_NCOL; k++) {

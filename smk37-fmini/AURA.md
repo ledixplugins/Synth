@@ -22,7 +22,7 @@ Igual ao FMini-1 (`BUILDING.md`): `BOARD=smk37 FIRMWARE_ID="SMK-37 Pro_910" ./bu
 O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como arquivos comuns, não como submódulo.
 
 ## Controles (v2.6.10)
-- K1 volume geral (MASTER). K2–K5 os 4 knobs da página (conforme o KNOB BANK). K6 SELECT (cursor). K7 ALGORITHM (valor do controle sob o cursor). K8 fixo no CUTOFF.
+- K1 volume geral (MASTER). K2–K5 os 4 knobs da página que está na tela (o botão KNOB BANK troca para FILTER, LFO ou FX; a tela não muda sozinha). K6 SELECT (cursor). K7 ALGORITHM (valor do controle sob o cursor). K8 fixo no CUTOFF.
 - Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
 
 ## Presets (v1.0.1)
