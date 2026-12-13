@@ -11,7 +11,9 @@
     "prepare-app": "node scripts/prepare-app.js",
     "start": "npm run prepare-app && electron .",
     "dist:win": "npm run prepare-app && electron-builder --win nsis --x64",
-    "dist:mac": "npm run prepare-app && electron-builder --mac dir --universal"
+    "dist:mac": "npm run prepare-app && electron-builder --mac dir --universal",
+    "dist:livre:win": "npm run prepare-app && electron-builder --win nsis --x64 --config livre/config.js",
+    "dist:livre:mac": "npm run prepare-app && electron-builder --mac dir --universal --config livre/config.js"
   },
   "devDependencies": {
     "electron": "^33.2.0",

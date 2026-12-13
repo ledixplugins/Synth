@@ -9,12 +9,13 @@ let nov; try { nov = JSON.parse(fs.readFileSync(path.join(raiz, process.env.AURA
 if (!Array.isArray(nov) || !nov.length || !nov[0].version || !Array.isArray(nov[0].itens) || !nov[0].itens.length) { console.error('ERRO: desktop/novidades.json precisa ter, no topo, a versão nova com a lista "itens" do que mudou.'); process.exit(1); }
 const files = {};
 for (const f of ['index.html', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'manifest.json']) {
-  const b = fs.readFileSync(path.join(raiz, f));
+  let b = fs.readFileSync(path.join(raiz, f));
+  if (process.env.AURA_LIVRE === '1' && f === 'index.html') b = Buffer.from(require('../desktop/livre/transformar').transformarIndex(b.toString('utf8')));   // edição gratuita (desktop/livre)
   files[f] = { b64: b.toString('base64'), sha256: crypto.createHash('sha256').update(b).digest('hex') };
 }
 const payload = JSON.stringify({
   build, version: nov[0].version, needsShell: parseInt(process.env.AURA_NEEDS_SHELL || '2', 10),
-  notes: nov.slice(0, 10), shell: { version: process.env.AURA_VERSAO || '', url: 'https://github.com/ledixplugins/Synth/releases/latest' }, files
+  notes: nov.slice(0, 10), shell: { version: process.env.AURA_VERSAO || '', url: process.env.AURA_LIVRE === '1' ? 'https://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://github.com/ledixplugins/Synth/releases/latest' }, files
 });
 const sig = crypto.sign(null, Buffer.from(payload), crypto.createPrivateKey(chave)).toString('base64');
 const saida = process.argv[2] || 'aura-update.json';

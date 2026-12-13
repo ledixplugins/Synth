@@ -5,9 +5,13 @@ const cortesia = require('./cortesia');
 const { pathToFileURL } = require('url');
 const upd = require('./updater');
 
+// Edição gratuita (sem licença): o instalador grava app/edicao.json. Tudo o mais é igual ao app comercial.
+let LIVRE = false; try { LIVRE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'edicao.json'), 'utf8')).edicao === 'livre'; } catch (e) {}
+const NOME = LIVRE ? 'AURA Synth Free' : 'AURA Synth';
+
 // ---- atualização sem reinstalar (a interface nova é baixada, conferida pela assinatura e aplicada)
 const SHELL_API = 2;                                   // versão da "casca" do app; pacotes que exigem uma casca maior pedem reinstalação
-const UPDATE_URL = 'https://github.com/ledixplugins/Synth/releases/latest/download/aura-update.json';
+const UPDATE_URL = LIVRE ? 'https://github.com/ledixplugins/Synth/releases/download/livre/aura-update.json' : 'https://github.com/ledixplugins/Synth/releases/latest/download/aura-update.json';
 const UPDATE_PUB = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAZEphXyUo7foZFPQw1ejyRdz6ru8nKb2DBVw/G4Dz9Q0=
 -----END PUBLIC KEY-----`;
@@ -16,7 +20,7 @@ let ativa = null, buildEmbutido = 0, versaoEmbutida = '0', ultimo = null;   // u
 
 // O nome mudou para AURA Synth, mas os dados (presets, setlists, mapeamentos, licença, atualizações) continuam
 // na pasta do nome antigo: assim nada se perde para quem já usava o app. Precisa vir antes de qualquer uso de userData.
-try { app.setPath('userData', path.join(app.getPath('appData'), 'AURA Synth Bass')); } catch (e) {}
+try { app.setPath('userData', path.join(app.getPath('appData'), LIVRE ? 'AURA Synth Free' : 'AURA Synth Bass')); } catch (e) {}
 
 // Ao vivo nenhuma nota pode atrasar: o sistema não deve "adormecer" o AURA nem desacelerar a página
 // quando a janela está atrás de outra (App Nap no Mac, economia de energia no Windows).
@@ -52,7 +56,7 @@ function mergeLic(a, b) {
   const r = Object.assign({}, a, b.val > (a.val || 0) ? b : {});
   r.t0 = Math.min(a.t0 || Infinity, b.t0 || Infinity); if (!isFinite(r.t0)) r.t0 = 0; r.seen = Math.max(a.seen || 0, b.seen || 0); return r;
 }
-ipcMain.on('aura:sync', e => { e.returnValue = { deviceId: DEVICE_ID, deviceName: os.hostname().slice(0, 24), version: app.getVersion(), platform: process.platform }; });
+ipcMain.on('aura:sync', e => { e.returnValue = { deviceId: DEVICE_ID, deviceName: os.hostname().slice(0, 24), version: app.getVersion(), platform: process.platform, livre: LIVRE }; });
 ipcMain.handle('aura:store:get', () => { const m = mergeLic(readJ(f1()), readJ(f2())); return m ? JSON.stringify(m) : null; });
 ipcMain.handle('aura:store:set', (e, k, v) => { let j; try { j = JSON.parse(v); } catch (x) { return false; } writeJ(f1(), j); writeJ(f2(), j); return true; });
 // Chave de cortesia (presente): conferida aqui, com a chave pública embutida
@@ -82,7 +86,7 @@ async function verificarAtualizacao() {
   return r;
 }
 function createWindow() {
-  const win = new BrowserWindow({ width: 1280, height: 860, minWidth: 900, minHeight: 640, backgroundColor: '#0b0a09', title: 'AURA Synth',
+  const win = new BrowserWindow({ width: 1280, height: 860, minWidth: 900, minHeight: 640, backgroundColor: '#0b0a09', title: NOME,
     icon: path.join(__dirname, '..', 'app', 'icon-512.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
   win.loadURL('aura://app/index.html');
@@ -101,11 +105,11 @@ app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm));
-  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o AURA Synth', message: 'AURA Synth ' + app.getVersion(), detail: 'Criado por Thiago R. Galvão\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\nhttps://ledixplugins.com.br/aurasynthbass/' });
+  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o ' + NOME, message: NOME + ' ' + app.getVersion(), detail: 'Criado por Thiago R. Galvão\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\n' + (LIVRE ? 'Edição gratuita, para sempre.\nhttps://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(process.platform === 'darwin' ? [{ label: 'AURA Synth', submenu: [{ label: 'Sobre o AURA Synth', click: about }, { type: 'separator' }, { role: 'hide', label: 'Ocultar' }, { role: 'hideOthers', label: 'Ocultar outros' }, { type: 'separator' }, { role: 'quit', label: 'Sair' }] }] : []),
+    ...(process.platform === 'darwin' ? [{ label: NOME, submenu: [{ label: 'Sobre o ' + NOME, click: about }, { type: 'separator' }, { role: 'hide', label: 'Ocultar' }, { role: 'hideOthers', label: 'Ocultar outros' }, { type: 'separator' }, { role: 'quit', label: 'Sair' }] }] : []),
     { label: 'Exibir', submenu: [{ role: 'togglefullscreen', label: 'Tela cheia' }, { role: 'reload', label: 'Recarregar' }, { role: 'zoomIn', label: 'Aumentar' }, { role: 'zoomOut', label: 'Diminuir' }, { role: 'resetZoom', label: 'Tamanho normal' }] },
-    { label: 'Ajuda', submenu: [{ label: 'Site do AURA', click: () => shell.openExternal('https://ledixplugins.com.br/aurasynthbass/') }, ...(process.platform !== 'darwin' ? [{ label: 'Sobre', click: about }] : [])] }]));
+    { label: 'Ajuda', submenu: [{ label: LIVRE ? 'Página do AURA Synth Free' : 'Site do AURA', click: () => shell.openExternal(LIVRE ? 'https://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') }, ...(process.platform !== 'darwin' ? [{ label: 'Sobre', click: about }] : [])] }]));
   createWindow();
   setTimeout(() => verificarAtualizacao().catch(() => {}), 4000);                          // procura atualização uma vez, pouco depois de abrir
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
