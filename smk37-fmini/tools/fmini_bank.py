@@ -1043,5 +1043,7 @@ def build(b):
             i = len(b.p)
             b.add("TEMP %02d" % i, "lead", (o("8", "SAW", 100), o("8", "SAW", 100, 11), osc_off()), cutoff=1500, emph=3.0,
                   cntr=co(2), env=(5, 300, 100, 150), poly=(i % 3 == 0), oct=-1 if 50 <= i < 60 or 130 <= i < 140 else 0, arp_on=(i % 4 == 0))
+    from fmini_pads import pad_bank
+    pad_bank(b)                     # the AURA Pad bank, 207..225: appended, so no other patch changes its number
     aura_first(b)                   # last: the patches above keep their own numbers; AURA's takes 000 and they follow, 001..200
     return b

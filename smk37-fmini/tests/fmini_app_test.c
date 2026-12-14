@@ -175,7 +175,7 @@ int main(int argc, char **argv)
         TSEL->p[P_VOICE] = V_MONO;
         {   /* the bank: 200 patches, a voice mode each (leads, basses and SFX mono; pads, keys, brass chords and plucks poly), names that fit */
             uint32_t k, npoly = 0;
-            if (FMINI_NFACTORY != 207u || strlen(FMINI_CATS) != 207u || NELEM(FMINI_PRESETS) != 207u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
+            if (FMINI_NFACTORY != 226u || strlen(FMINI_CATS) != 226u || NELEM(FMINI_PRESETS) != 226u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
             for (k = 0; k < FMINI_NFACTORY; k++) {
                 apply_preset_to(TSEL, k);
                 fa_mono();
@@ -306,7 +306,7 @@ int main(int argc, char **argv)
                 printf("patch 3: cutoff %d reverb %d type %d\n", TSEL->p[P_E0], TSEL->p[P_REV], song.g[G_RTYPE]); bad++;
             }
         }
-        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 207 patches\n", on); bad++; }
+        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 226 patches\n", on); bad++; }
         if (bad) return 1;
         song.g[G_BPM] = bpm0;                            /* (a Program Change brings the same: ui.c midi_pc_load) */
         ui.mpc[0] = (uint8_t)(0x80u | 21u);              /* 14 RAVE ARP */
