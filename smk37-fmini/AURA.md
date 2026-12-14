@@ -27,4 +27,4 @@ O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como 
 - Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
 
 ## Presets
-000 WORSHIP BASS, 001 MOOG LIVE, 002 DEEP SUB, 003 SUB BASS AU, 004 SUB SOFT, 005 SUB HARD, 006 SUB 808 (os presets 2 a 6 do AURA Synth, depois do MOOG LIVE); 007–206 os presets de fábrica; **207–225 o banco PADS**, um timbre para cada pad do AURA Pad (FOUNDATION, EMBRACE, REWIND, SYNTH GLOW, RADIANCE, ANALOG SOFT, ANALOG DEEP, HORIZON EFX, ABYSS, GLORY EFX, PRISM, VEIL EFX, PAD BREATHE, GALE EFX, WORSHIP SHM, SHIMMER CLS, SHIMMER SFT, ARREBOL, WORSHIP STD). O firmware não toca amostras: cada timbre é montado com os osciladores, o filtro e os efeitos, e foi ajustado por medição para ter o mesmo espectro da nota C do pad do app (`tools/pads_fit.py`). Toque as notas (ou um acorde) no teclado. São 226 presets no total.
+Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original (desde a 1.0.3 não há mais presets do AURA nem o banco PADS).

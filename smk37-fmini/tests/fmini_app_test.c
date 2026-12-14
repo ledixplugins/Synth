@@ -175,7 +175,7 @@ int main(int argc, char **argv)
         TSEL->p[P_VOICE] = V_MONO;
         {   /* the bank: 200 patches, a voice mode each (leads, basses and SFX mono; pads, keys, brass chords and plucks poly), names that fit */
             uint32_t k, npoly = 0;
-            if (FMINI_NFACTORY != 226u || strlen(FMINI_CATS) != 226u || NELEM(FMINI_PRESETS) != 226u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
+            if (FMINI_NFACTORY != 200u || strlen(FMINI_CATS) != 200u || NELEM(FMINI_PRESETS) != 200u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
             for (k = 0; k < FMINI_NFACTORY; k++) {
                 apply_preset_to(TSEL, k);
                 fa_mono();
@@ -192,7 +192,7 @@ int main(int argc, char **argv)
         fa_page = 0;
         fmg_force_page = 0;
         fmg_cur[0] = 8;
-        apply_preset_to(TSEL, 1);
+        apply_preset_to(TSEL, 0);
         fa_mono();
         fmg_algo(1);
         if (TSEL->p[P_VOICE] != V_POLY) { printf("voices: ALGORITHM does not set POLY\n"); return 1; }
@@ -296,27 +296,27 @@ int main(int argc, char **argv)
                 if (song.g[FA_XG[fxk]] != clamp(x->fx[fxk], GP[FA_XG[fxk]].min, GP[FA_XG[fxk]].max) || x->fx[fxk] > GP[FA_XG[fxk]].max) {
                     printf("patch %u: FX %u = %d (%d)\n", k, fxk, song.g[FA_XG[fxk]], x->fx[fxk]); bad++;
                 }
-            if (song.octave != x->oct || ((k >= 137u && k < 147u) && x->oct != -1)) { printf("patch %u: octave %d\n", k, song.octave); bad++; }
-            if (k >= 37u && k < 47u && song.octave != -1) { printf("patch %u: a bass comes in with OCT-1 (%d)\n", k, song.octave); bad++; }
-            if ((k == 7u || k == 9u || k == 17u) && (fmini_patch[0][FG_SW1] & FS_MOSC)) { printf("patch %u: MOD OSC is off\n", k); bad++; }
-            if (k == 7u && (song.octave != 1 || TSEL->p[P_E0] != 61 || fmini_patch[0][FG_GLID] != 50)) {      /* CUTOFF -0.2 (the ladder's dial, 1.7.0), GLIDE 3.9 (-10 %), OCT+ */
+            if (song.octave != x->oct || ((k >= 130u && k < 140u) && x->oct != -1)) { printf("patch %u: octave %d\n", k, song.octave); bad++; }
+            if (k >= 30u && k < 40u && song.octave != -1) { printf("patch %u: a bass comes in with OCT-1 (%d)\n", k, song.octave); bad++; }
+            if ((k == 0u || k == 2u || k == 10u) && (fmini_patch[0][FG_SW1] & FS_MOSC)) { printf("patch %u: MOD OSC is off\n", k); bad++; }
+            if (k == 0u && (song.octave != 1 || TSEL->p[P_E0] != 61 || fmini_patch[0][FG_GLID] != 50)) {      /* CUTOFF -0.2 (the ladder's dial, 1.7.0), GLIDE 3.9 (-10 %), OCT+ */
                 printf("patch 0: octave %d cutoff %d glide %d\n", song.octave, TSEL->p[P_E0], fmini_patch[0][FG_GLID]); bad++;
             }
-            if (k == 10u && (TSEL->p[P_E0] != 37 || TSEL->p[P_REV] != 90 || song.g[G_RTYPE] != 4)) {          /* 1.14.5: PAD SWELL (the 1.14.4 DEEP WELL copy): CUTOFF -2.1 (byte 37), REVERB 9.0, CLOUD */
+            if (k == 3u && (TSEL->p[P_E0] != 37 || TSEL->p[P_REV] != 90 || song.g[G_RTYPE] != 4)) {          /* 1.14.5: PAD SWELL (the 1.14.4 DEEP WELL copy): CUTOFF -2.1 (byte 37), REVERB 9.0, CLOUD */
                 printf("patch 3: cutoff %d reverb %d type %d\n", TSEL->p[P_E0], TSEL->p[P_REV], song.g[G_RTYPE]); bad++;
             }
         }
-        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 226 patches\n", on); bad++; }
+        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 200 patches\n", on); bad++; }
         if (bad) return 1;
         song.g[G_BPM] = bpm0;                            /* (a Program Change brings the same: ui.c midi_pc_load) */
-        ui.mpc[0] = (uint8_t)(0x80u | 21u);              /* 14 RAVE ARP */
+        ui.mpc[0] = (uint8_t)(0x80u | 14u);              /* 14 RAVE ARP */
         midi_pc_poll();
-        if (TSEL->p[P_E7] != 21 || TSEL->p[P_AMODE] != FMINI_X[21].arp[1] || song.g[G_RSIZE] != FMINI_X[21].fx[1] || song.octave != 0) {
-            printf("Program Change 21: slot %d arp %d\n", TSEL->p[P_E7], TSEL->p[P_AMODE]); return 1;
+        if (TSEL->p[P_E7] != 14 || TSEL->p[P_AMODE] != FMINI_X[14].arp[1] || song.g[G_RSIZE] != FMINI_X[14].fx[1] || song.octave != 0) {
+            printf("Program Change 14: slot %d arp %d\n", TSEL->p[P_E7], TSEL->p[P_AMODE]); return 1;
         }
-        ui.mpc[0] = (uint8_t)(0x80u | 42u);              /* 35 a bass: OCT-1 (the brass 50-59 are OCT 0 since 1.14.1) */
+        ui.mpc[0] = (uint8_t)(0x80u | 35u);              /* 35 a bass: OCT-1 (the brass 50-59 are OCT 0 since 1.14.1) */
         midi_pc_poll();
-        if (TSEL->p[P_E7] != 42 || song.octave != -1 || TSEL->p[P_AMODE] != FMINI_X[42].arp[1] * FMINI_X[42].arp[0]) { printf("Program Change 42: octave %d\n", song.octave); return 1; }
+        if (TSEL->p[P_E7] != 35 || song.octave != -1 || TSEL->p[P_AMODE] != FMINI_X[35].arp[1] * FMINI_X[35].arp[0]) { printf("Program Change 35: octave %d\n", song.octave); return 1; }
         song.octave = 0;
         TSEL->p[P_AMODE] = 0;
         TSEL->user = 0;
@@ -353,15 +353,15 @@ int main(int argc, char **argv)
     {   /* power-on with the autosaved patch 00 (the track keeps its sound, the octave is not autosaved): OCT+ is on, as the preset says */
         panel_init();
         TSEL->user = 0;
-        apply_preset_to(TSEL, 7);
-        TSEL->p[P_E7] = 7;
+        apply_preset_to(TSEL, 0);
+        TSEL->p[P_E7] = 0;
         TSEL->eng_req = ENGI_FMINI;
         song.octave = 0;
         fa_init();
-        if (song.octave != FMINI_X[7].oct || song.octave != 1) { printf("power-on: patch 00 octave %d\n", song.octave); return 1; }
-        TSEL->p[P_E7] = 42;
+        if (song.octave != FMINI_X[0].oct || song.octave != 1) { printf("power-on: patch 00 octave %d\n", song.octave); return 1; }
+        TSEL->p[P_E7] = 35;
         fa_init();
-        if (song.octave != FMINI_X[42].oct) { printf("power-on: patch 42 octave %d\n", song.octave); return 1; }
+        if (song.octave != FMINI_X[35].oct) { printf("power-on: patch 35 octave %d\n", song.octave); return 1; }
         song.octave = 0;
     }
     {   /* a CTRL / OSC / MIX knob edits the patch (SLOT becomes OWN): PRESETS still goes on from the patch it came from (13 -> 14, then 14 -> 13) */

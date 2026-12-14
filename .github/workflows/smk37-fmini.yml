@@ -84,9 +84,9 @@ jobs:
           else
             cat > build/NOTAS.md <<'N'
           AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
-          Preset 000 = WORSHIP BASS (o preset 1 do AURA Synth), 001 = MOOG LIVE, 002 a 006 os presets 2 a 6 do AURA Synth; mais 200 presets de fábrica, do 007 ao 206, e o banco PADS (207 a 225): um timbre para cada pad do AURA Pad.
+          Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original.
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta smk37-fmini/ do branch comercial.
-          Novo: banco PADS (207 a 225) com os pads do AURA Pad, 19 timbres. O feedback do uso ao vivo vira as próximas.
+          Novo: sem os presets do AURA (WORSHIP BASS, MOOG LIVE etc.) e sem o banco PADS; ficam só os presets do FM1 Mini. Quem usou os presets 000 a 006 antigos precisa regravar os próprios presets.
           N
             gh release create "$T" build/aura-synth-"$V"-smk37.fwsc build/Instalar-AURA-Synth-SMK37.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Synth $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false

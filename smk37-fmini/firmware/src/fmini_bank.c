@@ -8,9 +8,9 @@
  * object starts with a stamp, and a new firmware with another factory bank clears them at boot (install = factory).
  * The name and number of every slot are the only copy in RAM (fb_name); the record is read when a slot is chosen. */
 
-#define FB_NSLOT 226u
-#define FB_NOBJ ((FB_NSLOT + FB_PER_OBJ - 1u) / FB_PER_OBJ)   /* 13 objects: the last one holds 10 slots */
-#define FB_PER_OBJ 18u                        /* AURA 1.0.2: 18 slots per object (was 16): 13 objects hold 234, the flash map stays as it was */
+#define FB_NSLOT 200u
+#define FB_NOBJ ((FB_NSLOT + FB_PER_OBJ - 1u) / FB_PER_OBJ)   /* 13 objects: the last one holds 8 slots */
+#define FB_PER_OBJ 16u
 #define FB_SLOT 128u                          /* one record: name 14 + patch 34 + extra 30 + preset 20 bytes, room to grow */
 #define FB_PAYLOAD (4u + FB_PER_OBJ * FB_SLOT)
 #define FB_INIT_SLOT FMINI_NFACTORY           /* the first INIT slot */

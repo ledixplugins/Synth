@@ -22,8 +22,8 @@
 #define FMINI_POLY 4
 #endif
 #define FG_SIZE 32u
-#define FMINI_NFACTORY 226u               /* 1.14.1: the factory patches, 000..199 (eng_fmini_presets.h); the slots are the same count */
-#define FMINI_NSLOT 226u                  /* the slots (0..199 factory: fmini_bank.c) */
+#define FMINI_NFACTORY 200u               /* 1.14.1: the factory patches, 000..199 (eng_fmini_presets.h); the slots are the same count */
+#define FMINI_NSLOT 200u                  /* the slots (0..199 factory: fmini_bank.c) */
 #define FMINI_OWN FMINI_NSLOT
 #define FMINI_PACKED 128u          /* the slot of an FM6 patch in a project / a user preset (eng_fm6.c) */
 
@@ -611,7 +611,7 @@ static void fmini_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
 /* --------------------------------------------------------------- the engine --- */
 /* every slot's preset (name, knob bytes, env, fx, mono) as the generic code reads them: fmini_bank.c fills it from the
  * records at boot (saved or factory) and when a slot is saved. The engine's presets are these 200, and nothing else. */
-static preset_t fmini_pre[FMINI_NSLOT] __attribute__((section(".pool")));   /* AURA 1.0.2: the pool (the same SRAM; .bss is tight with 226 slots); filled by fb_names_init before any read */
+static preset_t fmini_pre[FMINI_NSLOT];
 
 static engine_t ENG_FMINI = {
     .name = "FMINI",
