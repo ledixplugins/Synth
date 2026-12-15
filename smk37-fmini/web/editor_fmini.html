@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FMini-1 Editor</title>
+<title>AURA Synth Editor</title>
 <!-- SPDX-License-Identifier: GPL-3.0-only
      FMini-1 patch editor: one self-contained page, Web MIDI + SysEx (Chrome / Edge / Android).
      Protocol: web/EDITOR_PROTOCOL.md (cmds 2 GET, 3 SET, 4 DUMP, 5 DESC, 8 PRESET, 10 NAMES, 27 TRACK, 82/83 FMINI_GET/PUT). -->
@@ -112,7 +112,6 @@
   .sel { display: flex; flex-direction: column; gap: 7px; width: 120px; }
   .sel .t { font-size: 11.5px; letter-spacing: .08em; color: var(--dim); font-weight: 600; }
   #resetsel, #resetsel option { color: #000; background: #fff; }
-  #rensel, #rensel option, #renname { color: #000; background: #fff; }   /* RENAME (AURA): as the FACTORY RESET list */
   .sel select { background: #0f0e0d; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
 
   .tools { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 12px; color: var(--dim); font-size: 13px; }
@@ -144,6 +143,39 @@
   header.nav nav a { white-space: nowrap; padding: 7px 8px; font-size: 12px; }
   .lang { padding: 8px 9px; }
 }
+
+  /* AURA Synth: a identidade visual da família AURA (painel grafite, laterais de madeira, âmbar, fonte Avenir). Só a aparência:
+   * nenhum comportamento da página muda por estas regras */
+  :root {
+    --bg: #0b0a09; --surface: #1a1c1f; --surface2: #2b2e33; --line: #2d2f34; --fg: #eceef0; --dim: #9aa0a8; --mute: #646a72;
+    --or: #ffab2e; --or2: #e8890c; --ok: #3ddc84; --bad: #ff5a36; --wood: #4a311a;
+    --sans: "Avenir Next", "Futura", "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: "SF Mono", Menlo, Consolas, monospace;
+    --cheek: 0px;
+  }
+  @media (min-width: 900px) { :root { --cheek: 16px; } body { padding: 0 var(--cheek); } }
+  body { background: radial-gradient(120% 80% at 50% 0%, #1d1f23 0, #121315 60%, #0c0d0e 100%) fixed; }
+  .cheek { position: fixed; top: 0; bottom: 0; width: var(--cheek); z-index: 35; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 40%, rgba(0,0,0,.4)),
+      repeating-linear-gradient(178deg, #5a3d22 0 7px, #4a311a 7px 11px, #63442a 11px 19px, #3f2a15 19px 23px); }
+  .cheek.l { left: 0; } .cheek.r { right: 0; }
+  header.nav { background: rgba(14,15,17,.92); }
+  .brand { display: inline-flex; align-items: baseline; gap: 8px; font-style: normal; }
+  .brand svg { height: 22px; width: auto; align-self: center; }
+  .brand .bsyn { font: 600 11px var(--sans); letter-spacing: .45em; text-transform: uppercase; color: var(--dim); }
+  .brand small { font-family: var(--mono); }
+  .connbar, .ocard { background: #16181b; }
+  main.panel { background: linear-gradient(180deg, #202226, #1a1c1f); border-color: #050506; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 16px rgba(0,0,0,.45); }
+  .btn { background: linear-gradient(180deg, #34373d, #26292d); border-color: #050506; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .btn.pri, #busy { background: linear-gradient(180deg, #ffbf55, #ffab2e); color: #1b1206; }
+  header.nav nav a.keep { color: #1b1206; }
+  header.nav nav a.donate:hover, .ocell.osel { background: #2e2412; }
+  nav.tabs button[aria-selected="true"] { color: var(--or); border-bottom-color: var(--or); }
+  #stxt, #preset { font-family: var(--sans); }
+  /* CHANGE ORDER, rename (AURA): the name being typed and a renamed preset */
+  .ocell .oname input { width: 100%; font: 600 12.5px var(--mono); text-transform: uppercase; background: #040506; color: var(--or);
+    border: 1px solid var(--or); border-radius: 4px; padding: 1px 4px; }
+  .ocell .oname input.obad { border-color: var(--bad); color: var(--bad); }
+  .ocell.oren .oname { color: var(--or); }
 </style>
 </head>
 <body class="off">
@@ -151,8 +183,9 @@
   <radialGradient id="cap" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".55" stop-color="#9a9a98"/><stop offset="1" stop-color="#55554f"/></radialGradient>
 </defs></svg>
 
+<i class="cheek l" aria-hidden="true"></i><i class="cheek r" aria-hidden="true"></i>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="../"><i>FM</i>ini-<i>1</i><small data-t="editor">Editor</small></a>
+  <a class="brand" href="../" aria-label="AURA Synth Editor"><svg viewBox="0 0 540 160" role="img" aria-label="AURA"><g fill="none" stroke="#eceef0" stroke-width="22"><polyline points="20,148 70,16 120,148"/><path d="M160 16 V96 a40 40 0 0 0 80 0 V16"/><path d="M290 148 V27 H337 a32 32 0 0 1 0 64 H290 M334 91 L378 148"/><polyline points="420,148 470,16 520,148"/></g><g fill="none" stroke="#E8890C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M40 104 C 52 84, 58 84, 70 104 S 88 124, 100 104"/><path d="M440 108 H456 V92 H484 V108 H500"/></g></svg><span class="bsyn">Synth</span><small data-t="editor">Editor</small></a>
   <nav><a href="../" class="keep" data-t="n_site">FMini-1 website</a><a href="https://ko-fi.com/ruppert" class="donate" target="_blank" rel="noopener" data-t="n_don">Support Us &#9749;</a></nav>
   <button class="lang" id="lang" type="button" aria-label="Language"></button>
 </div></header>
@@ -215,7 +248,7 @@ const TX = {
     n_site: "Site do FMini-1", n_don: "Apoiar ☕",
     mng: "Gerenciar Presets", ordbtn: "Alterar ordem", ordclose: "Fechar", orddiscard: "Descartar a nova ordem?",
     ordsave: "Salvar no dispositivo", ordundo: "Desfazer ordem", askorder: "Gravar os 200 presets nesta ordem no aparelho? Os presets atuais serão substituídos.",
-    busyorder: "Gravando os 200 presets na nova ordem… não desconecte o USB.", orderdone: "Ordem gravada no aparelho.", ordnochange: "A ordem não mudou.",
+    busyorder: "Gravando os 200 presets na nova ordem… não desconecte o USB.", orderdone: "Ordem gravada no aparelho.", ordnochange: "A ordem não mudou.", ordren: "Renomear", ordrensel: "Selecione um preset para renomear.", ordrenhint: "Para mudar o nome de um preset, clique duas vezes nele (ou selecione e use Renomear), digite e tecle Enter: de 1 a 12 caracteres, A–Z, 0–9, espaço e hífen. Só o nome muda; o som, os ajustes e a categoria ficam iguais. O novo nome é gravado ao salvar no dispositivo.", renfail: "Não deu para trocar só o nome de um preset: nada foi gravado.", ordverify: "Conferindo os 200 presets gravados…", verfail: "A conferência achou diferença no preset %k: confira esse preset.", orddone2: "Ordem gravada no aparelho e conferida, preset por preset.",
     ordnone: "Para reordenar é preciso ler os 200 presets do aparelho (firmware mais novo).",
     resetall: "Restaurar todos os presets de fábrica", resetone: "Restaurar", askreset: "Restaurar o preset %n para o de fábrica? O que está gravado nele será substituído.",
     askresetall: "Restaurar os 200 presets de fábrica (000–199)? O que está gravado neles será substituído.", busyreset: "Restaurando os presets de fábrica… não desconecte o USB.",
@@ -223,7 +256,6 @@ const TX = {
     bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os 200 presets…", bakdone: "Backup salvo.",
     busyrest: "Gravando os 200 presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K4) = YES, depois BT. Qualquer botão de página cancela.",
     restdone: "Presets restaurados.", refused: "Restauração recusada no aparelho (ou sem resposta).", restfail: "Falhou ao gravar no aparelho. Os presets gravados até aqui ficaram; refaça a restauração.",
-    rntitle: "Renomear preset", rnbtn: "Renomear", rnph: "NOVO NOME", rnbad: "Nome inválido: de 1 a 12 caracteres, só A–Z, 0–9, espaço e hífen.", rnsame: "O nome não mudou.", rnwait: "Confirme no teclado: a pergunta OVERWRITE ALL 200 PRESETS? aparece, mas só o preset %k é gravado e só o nome muda. ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.", rnbusy: "Gravando o nome… não desconecte o USB.", rndone: "Nome alterado: %k %n.", rncheck: "O aparelho gravou algo diferente do esperado. Confira o preset %k.", rnhint: "Só o nome muda: o som, os ajustes e a posição do preset ficam como estão.",
     badbkp: "Arquivo de backup inválido.", recfail: "O aparelho não devolveu um preset.", busyread: "Lendo…", loaded: "Som carregado no aparelho.", saved: "Som salvo em arquivo." },
   en: { editor: "Editor", connect: "Connect", disconnect: "Disconnect", connecting: "Connecting…", disc: "Disconnected",
     conn: "Connected — FMini-1", save: "Save sound", open: "Open sound", home: "FMini-1 site", donate: "Support the project (Ko-fi)",
@@ -245,7 +277,7 @@ const TX = {
     n_site: "FMini-1 website", n_don: "Support Us ☕",
     mng: "Manage presets", ordbtn: "Change order", ordclose: "Close", orddiscard: "Discard the new order?",
     ordsave: "Save to device", ordundo: "Undo order", askorder: "Write the 200 presets in this order to the device? The current presets will be replaced.",
-    busyorder: "Writing the 200 presets in the new order… do not unplug USB.", orderdone: "Order saved to the device.", ordnochange: "The order has not changed.",
+    busyorder: "Writing the 200 presets in the new order… do not unplug USB.", orderdone: "Order saved to the device.", ordnochange: "The order has not changed.", ordren: "Rename", ordrensel: "Select a preset to rename.", ordrenhint: "To change a preset's name, double-click it (or select it and press Rename), type and press Enter: 1 to 12 characters, A–Z, 0–9, space and hyphen. Only the name changes; the sound, the settings and the category stay the same. The new name is written when you save to the device.", renfail: "Could not change a preset's name alone: nothing was written.", ordverify: "Checking the 200 written presets…", verfail: "The check found a difference in preset %k: check that preset.", orddone2: "Order saved to the device and checked, preset by preset.",
     ordnone: "Reordering needs the 200 presets read from the device (newer firmware).",
     resetall: "Restore all factory presets", resetone: "Restore", askreset: "Restore preset %n to its factory preset? What is saved in it will be replaced.",
     askresetall: "Restore the 200 factory presets (000–199)? What is saved in them will be replaced.", busyreset: "Restoring the factory presets… do not unplug USB.",
@@ -253,7 +285,6 @@ const TX = {
     bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the 200 presets…", bakdone: "Backup saved.",
     busyrest: "Writing the 200 presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K4) = YES, then BT. Any page button cancels.",
     restdone: "Presets restored.", refused: "Restore refused on the device (or no answer).", restfail: "The device refused a write. The presets written so far stay; run the restore again.",
-    rntitle: "Rename preset", rnbtn: "Rename", rnph: "NEW NAME", rnbad: "Invalid name: 1 to 12 characters, only A–Z, 0–9, space and hyphen.", rnsame: "The name did not change.", rnwait: "Confirm on the keyboard: it asks OVERWRITE ALL 200 PRESETS?, but only preset %k is written and only its name changes. ALGORITHM (K7) = YES, then BT. Any page button cancels.", rnbusy: "Writing the name… do not unplug the USB.", rndone: "Name changed: %k %n.", rncheck: "The device wrote something other than expected. Check preset %k.", rnhint: "Only the name changes: the sound, the settings and the preset's place stay as they are.",
     badbkp: "Invalid backup file.", recfail: "The device did not return a preset.", busyread: "Reading…", loaded: "Sound loaded into the device.", saved: "Sound saved to a file." },
 };
 /* the language: PT / EN, the same choice as the site and the emulators (localStorage "fmini-lang"; else the browser's) */
@@ -832,76 +863,7 @@ async function buildLib() {
   r1.append(btn(T("resetall"), resetAllFactory));
   r2.append(sel, btn(T("resetone"), () => resetOne(+sel.value)));
   g2.append(r1, mk("p", "", T("indiv")), r2);
-  /* RENAME (AURA): one preset's name, nothing else of it (renameOne) */
-  const g3 = mk("section", "grp"); g3.append(mk("h2", "", T("rntitle")));
-  const rsel = mk("select"); rsel.id = "rensel"; rsel.setAttribute("aria-label", T("rntitle"));
-  S.names.forEach((n, i) => { const o = mk("option", "", String(i).padStart(3, "0") + "  " + n); o.value = i; rsel.append(o); });
-  rsel.value = S.slot < S.names.length ? S.slot : 0;
-  const rin = mk("input"); rin.id = "renname"; rin.type = "text"; rin.maxLength = 12; rin.placeholder = T("rnph"); rin.setAttribute("aria-label", T("rnph"));
-  rin.autocomplete = "off"; rin.spellcheck = false; rin.style.textTransform = "uppercase"; rin.style.width = "13ch";
-  rin.value = S.names[+rsel.value] || "";
-  rsel.addEventListener("change", () => { rin.value = S.names[+rsel.value] || ""; });
-  rin.addEventListener("input", () => { const p = rin.selectionStart; rin.value = rin.value.toUpperCase(); rin.setSelectionRange(p, p); });
-  rin.addEventListener("keydown", (e) => { if (e.key === "Enter") renameOne(+rsel.value, rin.value); });
-  const r3 = mk("div", "libname"); r3.append(rsel, rin, btn(T("rnbtn"), () => renameOne(+rsel.value, rin.value)));
-  g3.append(r3, mk("p", "", T("rnhint")));
-  panel.append(g0, g1, g2, g3);
-}
-/* RENAME: slot k's record is read from the device, only its NAME block (tag 1) is replaced, and it is written back through
- * the restore's own question on the panel (the protocol has no other way to write a slot); then read again and compared:
- * every other block must be byte for byte the same. The device's name characters: A-Z 0-9 space hyphen, 1..12 */
-const REN_OK = /^[A-Z0-9 -]{1,12}$/;
-function recBlocks(rec) {                                /* [[tag, Uint8Array data], ...] (fmini_rec.c); null if torn */
-  const out = []; let i = 0;
-  while (i < rec.length) { if (i + 2 > rec.length || i + 2 + rec[i + 1] > rec.length) return null; out.push([rec[i], rec.slice(i + 2, i + 2 + rec[i + 1])]); i += 2 + rec[i + 1]; }
-  return out;
-}
-function recWithName(rec, name) {
-  const bl = recBlocks(rec); if (!bl) return null;
-  const nb = Uint8Array.from(name, (c) => c.charCodeAt(0)), out = [];
-  let put = false;
-  for (const [t, d] of bl) { if (t === 1) { if (!put) out.push(1, nb.length, ...nb); put = true; } else out.push(t, d.length, ...d); }
-  if (!put) out.unshift(1, nb.length, ...nb);
-  return Uint8Array.from(out);
-}
-const recRest = (rec) => (recBlocks(rec) || []).filter(([t]) => t !== 1).map(([t, d]) => t + ":" + hexOf(d)).join("|");
-async function renameOne(k, raw) {
-  if (!S.canPatch) return;
-  const name = String(raw || "").toUpperCase().replace(/\s+$/, "").replace(/^\s+/, "");
-  const num = String(k).padStart(3, "0");
-  if (!REN_OK.test(name)) { msg(T("rnbad"), true); return; }
-  if (name === S.names[k]) { msg(T("rnsame")); return; }
-  try {
-    const old = await withBusy(T("busyread"), () => fmRec(k));
-    const rec = recWithName(old, name);
-    if (!rec || rec.length > 128) throw bad("recfail");
-    let asked = false;
-    try {
-      await withBusy(T("rnwait", { k: num }), async () => {
-        const r = await req(CMD.FMINI_RESTORE, [0], 1500);
-        if (r[1] !== 0 || r[2] !== 1) throw bad("refused");
-        asked = true;
-        const t0 = Date.now();
-        for (;;) {                                           /* YES (2), or NO / a silent 60 s (3) */
-          await sleep(300);
-          const st = (await req(CMD.FMINI_RESTORE, [1], 1500))[2];
-          if (st === 2) break;
-          if (st !== 1 || Date.now() - t0 > 90000) throw bad("refused");
-        }
-        busy(T("rnbusy"));
-        const a = [k & 127, k >> 7, rec.length & 127, rec.length >> 7];
-        for (const b of rec) a.push(b & 15, b >> 4);
-        const w = await req(CMD.FMINI_RPUT, a, 8000);
-        if (w[2] !== 0) throw bad("restfail");
-      });
-    } finally {
-      if (asked) { try { await req(CMD.FMINI_RESTORE, [2], 1500); } catch (_) { /* (the device ends the question on its own) */ } }
-    }
-    const back = await fmRec(k);
-    await refreshPresets();
-    if (recRest(back) !== recRest(old) || S.names[k] !== name) { msg(T("rncheck", { k: num }), true); return; }
-    msg(T("rndone", { k: num, n: name }));
-  } catch (e) { msg(T(e.code || "lost"), true); }
+  panel.append(g0, g1, g2);
 }
 const FACTORY_N = 200;                                 /* the factory presets: 000..199 */
 const FACTORY_NAMES = ["MINI LEAD", "MOOG BASS", "PLUCK ARP", "PAD SWELL", "SINE SOLO", "SPACE DRONE", "CS-80 BRASS", "LUSH STRINGS", "AURA ATMOS", "UFO", "EMERSON", "NUMAN", "HAMMER", "FIFTHS", "RAVE ARP", "ACID LEAD", "PULSE HERO", "TITAN", "FUZZ LEAD", "GROWL", "MOOG FLUTE", "G-FUNK", "MEGA LEAD", "BANKS", "OBOE", "SOLO VIOLIN", "DREAMER", "WHISTLE", "MELLOW PULSE", "SAX LEAD", "MINI BASS", "CHAMELEON", "SUB BASS", "WOBBLE BASS", "OCTAVE PUMP", "SEQ BASS", "REESE", "RUBBER", "FUZZ BASS", "WONDER BASS", "SOLINA", "WARM PAD", "JUNO PWM", "CHOIR", "SWEEP PAD", "ANGELS", "ECLIPSE", "PULSE PAD", "CELLOS", "AIR PAD", "MOOG BRASS", "JUMP BRASS", "TRUMPET", "FRENCH HORN", "BRASS STAB", "BRASS SWELL", "HORN RIFF", "TROMBONE", "FLUGEL", "FANFARE", "PLUCK SAW", "MARIMBA", "KALIMBA", "FUNK ARP", "NYLON", "STEELDRUM", "8-BIT ARP", "PIZZICATO", "POP PLUCK", "HARP", "CLAVINET", "PIPE ORGAN", "SYNTH PIANO", "HARPSICHORD", "VIBES", "WURLY", "TUBULAR", "MUSIC BOX", "ACCORDION", "FARFISA", "DARK DRONE", "STAR DUST", "ALIEN CHOIR", "GLASS HARP", "NORTHERN SKY", "PULSAR", "IRON DRONE", "GHOST SEQ", "HORROR", "SINGING BOWL", "JET SWEEP", "THUNDER", "WIND", "SIREN", "TELEPHONE", "POWER UP", "LASER ZAP", "HELICOPTER", "ROBOT", "CALM SEA", "SUNRISE", "NIGHT SWIM", "GLASS ARP", "I FEEL ARP", "VELVET EP", "TIN WHISTLE", "BRASS RISE", "STACCATO", "MONO SYNC", "SOUL KEYS", "OVERDRIVE", "MACHINE", "SAW WALL", "STRIKE", "BIG HOOK", "ANGRY BUZZ", "CRUNCH", "CONTROL", "SIREN LEAD", "MOSQUITO", "MELLOW MAN", "FLUTE SOFT", "HONEY LEAD", "MOONLIGHT", "SOFT CLAR", "VOICE OOH", "WARM SQR", "SILK PAD LD", "BELL LEAD", "DREAM FLUTE", "SUB SINE", "ROUND 808", "RUBBER SUB", "OCTAVE PLK", "WOBBLE", "STEP BASS", "REED BASS", "TUBE BASS", "DOUBLE SAW", "PLUCK BASS", "VELVET PAD", "AURORA", "MIST STR", "SWELL PAD", "OBOE PAD", "CHOIR SOFT", "HEAVEN", "GLOW PAD", "MIDNIGHT ST", "BREATHE", "BIG BRASS", "MUTE TRP", "SAX BRASS", "STAB 2", "HORN SECT", "SYNTH HORN", "POWER BRS", "MUTED HRN", "OCT BRASS", "BRASS DRONE", "HARP 2", "KOTO", "MARIMBA 2", "CLAV FUNK", "STEEL PLUCK", "ACOUSTIC", "TICK PLK", "BANJO", "PLUCK ARP 2", "CHIME BOX", "CLAV SOFT", "WURLI 2", "HARPSI 2", "DRAWBAR", "E.PIANO", "ELEC PIANO", "MELLOTRON", "MALLET KEY", "CHORUS EP", "HAMMOND", "DEEP SWELL 2", "GHOST CHOIR", "PULSE DRONE", "OCEAN", "STARFIELD", "MOTHER", "FOG BELLS", "MACHINE HUM", "VOID", "TIDAL", "RISER", "IMPACT", "RAYGUN", "STATIC", "CARPET", "SPACESHIP", "BEEP BOOP", "GLITCH FX", "TAPE STOP", "SUB DROP"];   /* the 200 factory names, in slot order (tools/fmini_bank.py; regenerate when the bank changes) */
@@ -958,11 +920,29 @@ async function resetAllFactory() {
 let ord = null;                                        /* ord[k] = the slot (0..199) shown at place k; kept until saved or discarded */
 const osel = new Set();                                /* the selected slots: always a run of places in ord */
 let oanchor = -1;                                      /* the slot a Shift+click counts from */
-const ordChanged = () => !!ord && ord.some((k, i) => k !== i);
+let onames = {};                                       /* AURA: onames[slot] = its new name (only the NAME block of its record changes) */
+const ordChanged = () => !!ord && (ord.some((k, i) => k !== i) || Object.keys(onames).length > 0);
+const REN_OK = /^[A-Z0-9 -]{1,12}$/;                   /* the device's name characters (its SAVE dialog's), 1..12 */
+/* a record's blocks (fmini_rec.c: tag, length, data); null if torn */
+function recBlocks(rec) {
+  const out = []; let i = 0;
+  while (i < rec.length) { if (i + 2 > rec.length || i + 2 + rec[i + 1] > rec.length) return null; out.push([rec[i], rec.slice(i + 2, i + 2 + rec[i + 1])]); i += 2 + rec[i + 1]; }
+  return out;
+}
+/* the same record with only its NAME (tag 1) replaced: every other block is copied byte for byte, in its place */
+function recWithName(rec, name) {
+  const bl = recBlocks(rec); if (!bl || !REN_OK.test(name)) return null;
+  const nb = Array.from(name, (c) => c.charCodeAt(0)), out = [];
+  let put = false;
+  for (const [t, d] of bl) { if (t === 1) { if (!put) out.push(1, nb.length, ...nb); put = true; } else out.push(t, d.length, ...d); }
+  if (!put) out.unshift(1, nb.length, ...nb);
+  return Uint8Array.from(out);
+}
+const recRest = (rec) => (recBlocks(rec) || []).filter(([t]) => t !== 1).map(([t, d]) => t + ":" + hexOf(d)).join("|");
 function orderOpen() {
   if (!S.canPatch) return;
   if (S.names.length !== 200) { msg(T("ordnone"), true); return; }
-  if (!ord || ord.length !== S.names.length) ord = S.names.map((_, i) => i);
+  if (!ord || ord.length !== S.names.length) { ord = S.names.map((_, i) => i); onames = {}; }
   osel.clear(); oanchor = -1;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const mkb = (text, fn, cls) => { const b = el("button", cls || "btn", text); b.addEventListener("click", fn); return b; };
@@ -972,24 +952,49 @@ function orderOpen() {
   const grid = el("div", "ogrid"); grid.style.gridTemplateRows = "repeat(" + Math.ceil(ord.length / 4) + ", auto)";
   for (let k = 0; k < ord.length; k++) {
     const c = el("div", "ocell"); c.dataset.slot = k;
-    c.append(el("span", "onum"), el("span", "oname", S.names[k] || "—"));
+    c.append(el("span", "onum"), el("span", "oname", onames[k] || S.names[k] || "—"));
     grid.append(c);
   }
-  const undo = () => { ord = S.names.map((_, i) => i); osel.clear(); oanchor = -1; orderPaint(grid); };
+  const undo = () => {
+    ord = S.names.map((_, i) => i); onames = {}; osel.clear(); oanchor = -1;
+    for (const c of grid.children) c.lastChild.textContent = S.names[+c.dataset.slot] || "—";
+    orderPaint(grid);
+  };
+  /* RENAME (AURA): the name is typed in the cell; Enter keeps it, Esc drops it. Only onames changes here: the device is
+   * written by SAVE TO THE DEVICE, with only the NAME block of that record replaced */
+  const rename = (k) => {
+    const c = [...grid.children].find((x) => +x.dataset.slot === k), sp = c && c.lastChild;
+    if (!sp || sp.querySelector("input")) return;
+    const inp = el("input"); inp.type = "text"; inp.maxLength = 12; inp.spellcheck = false; inp.autocomplete = "off";
+    inp.value = onames[k] || S.names[k] || ""; inp.setAttribute("aria-label", T("ordren"));
+    const done = (keep) => {
+      if (!inp.isConnected) return;
+      const v = inp.value.toUpperCase().trim();
+      if (keep && !REN_OK.test(v)) { inp.classList.add("obad"); inp.focus(); return; }
+      if (keep) { if (v === S.names[k]) delete onames[k]; else onames[k] = v; }
+      sp.textContent = onames[k] || S.names[k] || "—";
+      orderPaint(grid); card.focus();
+    };
+    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") done(true); else if (e.key === "Escape") done(false); });
+    inp.addEventListener("input", () => { const p = inp.selectionStart; inp.value = inp.value.toUpperCase(); inp.setSelectionRange(p, p); inp.classList.remove("obad"); });
+    inp.addEventListener("blur", () => done(true));
+    sp.textContent = ""; sp.append(inp); inp.focus(); inp.select();
+  };
+  const renSel = () => { if (osel.size !== 1) { alert(T("ordrensel")); return; } rename([...osel][0]); };
   const head = el("div", "ohead"), bar = el("div", "obar"), body = el("div", "obody");
-  bar.append(mkb(T("ordsave"), saveOrder, "btn pri"), mkb(T("ordundo"), undo), mkb(T("ordclose"), orderClose));
+  bar.append(mkb(T("ordsave"), saveOrder, "btn pri"), mkb(T("ordren"), renSel), mkb(T("ordundo"), undo), mkb(T("ordclose"), orderClose));
   head.append(el("h2", "", T("order")), bar);
   body.append(grid);
-  card.append(head, el("p", "ohint", T("ordhint")), body);
+  card.append(head, el("p", "ohint", T("ordhint")), el("p", "ohint", T("ordrenhint")), body);
   box.append(card);
   box.addEventListener("keydown", (e) => { if (e.key === "Escape") orderClose(); });
   document.body.append(box);
-  orderPaint(grid); orderDrag(grid, body);
+  orderPaint(grid); orderDrag(grid, body, rename);
   card.focus();
 }
 function orderClose() {
   if (ordChanged() && !confirm(T("orddiscard"))) return;
-  ord = null;
+  ord = null; onames = {};
   const b = $("ordpop"); if (b) b.remove();
 }
 /* the cells in the order of ord, numbered by place; "moved" marks a preset away from its slot on the device */
@@ -999,13 +1004,13 @@ function orderPaint(grid) {
   ord.forEach((k, i) => {
     const c = cell[k];
     c.firstChild.textContent = String(i).padStart(3, "0");
-    c.classList.toggle("osel", osel.has(k)); c.classList.toggle("omoved", k !== i);
+    c.classList.toggle("osel", osel.has(k)); c.classList.toggle("omoved", k !== i); c.classList.toggle("oren", onames[k] !== undefined);
   });
   grid.append(...ord.map((k) => cell[k]));
 }
 /* pointer drag (mouse, pen, touch): the selected run follows the pointer, place by place, while the button is down */
-function orderDrag(grid, body) {
-  let down = null, dragging = false, px = 0, py = 0, raf = 0;
+function orderDrag(grid, body, onDouble) {
+  let down = null, dragging = false, px = 0, py = 0, raf = 0, last = { k: -1, t: 0 };   /* (AURA: two clicks on one preset: rename) */
   const cellAt = (x, y) => { const e = document.elementFromPoint(x, y); const c = e && e.closest && e.closest(".ocell"); return c && grid.contains(c) ? c : null; };
   const moveTo = (c) => {
     if (!c || osel.has(+c.dataset.slot)) return;
@@ -1027,7 +1032,7 @@ function orderDrag(grid, body) {
   };
   grid.addEventListener("pointerdown", (e) => {
     const c = e.target.closest(".ocell");
-    if (!c || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!c || e.target.closest("input") || (e.pointerType === "mouse" && e.button !== 0)) return;   /* (typing a name: no drag) */
     const k = +c.dataset.slot;
     if (e.shiftKey && oanchor >= 0 && ord.includes(oanchor)) {
       const p0 = ord.indexOf(oanchor), p1 = ord.indexOf(k);
@@ -1047,7 +1052,12 @@ function orderDrag(grid, body) {
     if (!raf) raf = requestAnimationFrame(tick);
   });
   const end = () => {
-    if (down && !dragging && !down.shift) { osel.clear(); osel.add(down.k); oanchor = down.k; orderPaint(grid); }   /* a click: that one alone */
+    if (down && !dragging && !down.shift) {               /* a click: that one alone; a second one on it within 450 ms: rename */
+      osel.clear(); osel.add(down.k); oanchor = down.k; orderPaint(grid);
+      const t = performance.now(), k = down.k;
+      if (last.k === k && t - last.t < 450) { last = { k: -1, t: 0 }; down = null; dragging = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (onDouble) onDouble(k); return; }
+      last = { k, t };
+    } else last = { k: -1, t: 0 };
     down = null; dragging = false; grid.classList.remove("dragging");
     if (raf) cancelAnimationFrame(raf); raf = 0;
   };
@@ -1065,10 +1075,26 @@ async function saveOrder() {
       for (let k = 0; k < 200; k++) { out.push(await fmRec(k)); if (k % 20 === 19) busy(T("busybak") + " " + (k + 1) + "/200"); }
       return out;
     });
-    await writeAll(ord.map((k) => recs[k]), T("busyorder"));
-    ord = null;
+    /* the records to write: each moved as it is; a renamed one with only its NAME block replaced, checked here: every
+     * other block (the sound, the settings) byte for byte the same as the record read from the device */
+    const out = ord.map((k) => {
+      if (onames[k] === undefined) return recs[k];
+      const r = recWithName(recs[k], onames[k]);
+      if (!r || r.length > 128 || recRest(r) !== recRest(recs[k])) throw bad("renfail");
+      return r;
+    });
+    await writeAll(out, T("busyorder"));
+    /* the check: the 200 records read back from the device are the ones written, byte for byte */
+    const back = await withBusy(T("ordverify"), async () => {
+      const o = [];
+      for (let k = 0; k < 200; k++) { o.push(await fmRec(k)); if (k % 20 === 19) busy(T("ordverify") + " " + (k + 1) + "/200"); }
+      return o;
+    });
+    const diff = back.findIndex((r, i) => hexOf(r) !== hexOf(out[i]));
+    ord = null; onames = {};
     await readNames(); fillPreset(); await pull(true); build();
-    msg(T("orderdone"));
+    if (diff >= 0) { msg(T("verfail", { k: String(diff).padStart(3, "0") }), true); return; }
+    msg(T("orddone2"));
   } catch (e) { msg(T(e.code || "lost"), true); }
 }
 

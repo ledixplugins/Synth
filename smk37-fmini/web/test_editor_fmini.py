@@ -334,27 +334,58 @@ with sync_playwright() as pw:
     check("  .. CLOSE with a change: the pop-up goes and the order is discarded", pg.locator("#ordpop").count() == 0
           and pg.evaluate("__fmini.S.names.slice(0, 200)") == [names0[k] for k in want])
 
-    # ---- PRESETS, RENAME (AURA): only the NAME block of the slot's record changes; the bridge answers YES
+    # ---- AURA: CHANGE ORDER also renames. Only the NAME block of a renamed record changes; every other block of all 200
+    # records (the sounds, the settings) is byte for byte what it was, at its new place
     rec_of = lambda k: (lambda r: bytes((r[5 + 2 * i] | r[6 + 2 * i] << 4) for i in range(r[3] | r[4] << 7)))(fa(85, [k & 127, k >> 7]))
     def blocks(rec):
         out, i = [], 0
         while i < len(rec):
-            out.append((rec[i], rec[i + 2:i + 2 + rec[i + 1]])); i += 2 + rec[i + 1]
+            out.append((rec[i], bytes(rec[i + 2:i + 2 + rec[i + 1]]))); i += 2 + rec[i + 1]
         return out
-    before = rec_of(12); others = pg.evaluate("__fmini.S.names.slice(0, 200)")
-    pg.select_option("#rensel", "12"); pg.fill("#renname", "meu baixo 1")
+    rest = lambda rec: [b for b in blocks(rec) if b[0] != 1]
+    name_of = lambda rec: dict(blocks(rec)).get(1)
+    before = [rec_of(k) for k in range(200)]
+    names1 = pg.evaluate("__fmini.S.names.slice(0, 200)")
+    pg.click("button:text-is('Alterar ordem'), button:text-is('Change order')")
+    pg.wait_for_selector("#ordpop .ocell")
+    cells = pg.locator("#ordpop .ogrid .ocell")
+    cells.nth(5).dblclick()
+    pg.keyboard.type("meu baixo"); pg.keyboard.press("Enter")
+    check("RENAME in CHANGE ORDER: double-click, type, Enter: the cell shows the new name in capitals",
+          pg.inner_text("#ordpop .ocell[data-slot='5'] .oname") == "MEU BAIXO" and pg.locator("#ordpop .ocell.oren").count() == 1)
+    if SHOTS:
+        SHOTS.mkdir(parents=True, exist_ok=True); pg.screenshot(path=str(SHOTS / "ed_order_rename.png"))
+    cells.nth(9).click()
+    pg.click("#ordpop button:text-is('Renomear'), #ordpop button:text-is('Rename')")
+    pg.keyboard.press("Control+a"); pg.keyboard.type("bad*name"); pg.keyboard.press("Enter")
+    check("  .. a name with other characters is not taken (the field stays, marked)", pg.locator("#ordpop .oname input.obad").count() == 1)
+    pg.keyboard.press("Control+a"); pg.keyboard.type("PAD-2"); pg.keyboard.press("Enter")
+    x0, y0 = center(0); x2, y2 = center(2)
+    cells.nth(0).click()
+    pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x2, y2, steps=12); pg.mouse.up()
+    want = order_now()
     pg.evaluate("document.getElementById('msg').textContent = ''")
-    pg.click("button:text-is('Renomear'), button:text-is('Rename')")
-    pg.wait_for_function("/Nome alterado|Name changed/.test(document.getElementById('msg').textContent)", timeout=120000)
-    after = rec_of(12)
-    check("RENAME: preset 012 is now MEU BAIXO 1 (typed in lowercase, stored in capitals)", pg.evaluate("__fmini.S.names[12]") == "MEU BAIXO 1"
-          and dict(blocks(after)).get(1) == b"MEU BAIXO 1")
-    check("  .. every other block of its record is byte for byte the same (sound, settings)", [b for b in blocks(after) if b[0] != 1] == [b for b in blocks(before) if b[0] != 1])
-    check("  .. and no other preset changed", [n for i, n in enumerate(pg.evaluate("__fmini.S.names.slice(0, 200)")) if i != 12] == [n for i, n in enumerate(others) if i != 12])
-    pg.select_option("#rensel", "12"); pg.fill("#renname", "BAD*NAME")
-    pg.click("button:text-is('Renomear'), button:text-is('Rename')")
-    check("  .. a name with other characters is refused and nothing is sent", "inválido" in pg.inner_text("#msg") or "Invalid" in pg.inner_text("#msg"))
-    check("  .. the panel's question for a rename names K7 (AURA's ALGORITHM)", (ROOT / "web" / "editor_fmini.html").read_text().count("ALGORITHM (K7) = YES") == 2)
+    pg.click("#ordpop button:text-is('Salvar no dispositivo'), #ordpop button:text-is('Save to device')")
+    pg.wait_for_function("/Ordem gravada|Order saved|confer|check/.test(document.getElementById('msg').textContent)", timeout=300000)
+    after = [rec_of(k) for k in range(200)]
+    check("  .. saved: the page says the 200 were written and checked", "conferida" in pg.inner_text("#msg") or "checked" in pg.inner_text("#msg"))
+    check("  .. every one of the 200 records has its sound and settings byte for byte (only the order moved them)",
+          all(rest(after[i]) == rest(before[k]) for i, k in enumerate(want)))
+    check("  .. the two renamed ones carry the new names, every other name is the one it had",
+          all(name_of(after[i]) == ({5: b"MEU BAIXO", 9: b"PAD-2"}.get(k) or name_of(before[k])) for i, k in enumerate(want))
+          and pg.evaluate("__fmini.S.names.slice(0, 200)") == [{5: "MEU BAIXO", 9: "PAD-2"}.get(k, names1[k]) for k in want])
+    pg.click("button:text-is('Alterar ordem'), button:text-is('Change order')")
+    pg.wait_for_selector("#ordpop .ocell")
+    before2 = after
+    cells = pg.locator("#ordpop .ogrid .ocell")
+    cells.nth(3).dblclick(); pg.keyboard.press("Control+a"); pg.keyboard.type("so o nome"); pg.keyboard.press("Enter")
+    pg.evaluate("document.getElementById('msg').textContent = ''")
+    pg.click("#ordpop button:text-is('Salvar no dispositivo'), #ordpop button:text-is('Save to device')")
+    pg.wait_for_function("/conferida|checked/.test(document.getElementById('msg').textContent)", timeout=300000)
+    after2 = [rec_of(k) for k in range(200)]
+    check("  .. a rename alone (no order change) is saved: only preset 003's name changed, nothing else in any record",
+          name_of(after2[3]) == b"SO O NOME" and rest(after2[3]) == rest(before2[3])
+          and all(after2[i] == before2[i] for i in range(200) if i != 3))
 
     if SHOTS:
         SHOTS.mkdir(parents=True, exist_ok=True)
