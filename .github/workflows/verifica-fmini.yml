@@ -33,7 +33,7 @@ jobs:
             done
             mkdir -p /tmp/out
             (cd ~/up && BOARD=smk37 sh build.sh)
-            (cd smk37-fmini && BOARD=smk37 FIRMWARE_ID="SMK-37 Pro_910" sh build.sh)
+            (cd smk37-fmini && BOARD=smk37 sh build.sh)
             OD=~/.jieli/toolchain/common/bin/objdump
             for p in up:$HOME/up aura:$GITHUB_WORKSPACE/smk37-fmini; do
               n=${p%%:*}; d=${p#*:}
