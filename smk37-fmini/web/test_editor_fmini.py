@@ -334,6 +334,28 @@ with sync_playwright() as pw:
     check("  .. CLOSE with a change: the pop-up goes and the order is discarded", pg.locator("#ordpop").count() == 0
           and pg.evaluate("__fmini.S.names.slice(0, 200)") == [names0[k] for k in want])
 
+    # ---- PRESETS, RENAME (AURA): only the NAME block of the slot's record changes; the bridge answers YES
+    rec_of = lambda k: (lambda r: bytes((r[5 + 2 * i] | r[6 + 2 * i] << 4) for i in range(r[3] | r[4] << 7)))(fa(85, [k & 127, k >> 7]))
+    def blocks(rec):
+        out, i = [], 0
+        while i < len(rec):
+            out.append((rec[i], rec[i + 2:i + 2 + rec[i + 1]])); i += 2 + rec[i + 1]
+        return out
+    before = rec_of(12); others = pg.evaluate("__fmini.S.names.slice(0, 200)")
+    pg.select_option("#rensel", "12"); pg.fill("#renname", "meu baixo 1")
+    pg.evaluate("document.getElementById('msg').textContent = ''")
+    pg.click("button:text-is('Renomear'), button:text-is('Rename')")
+    pg.wait_for_function("/Nome alterado|Name changed/.test(document.getElementById('msg').textContent)", timeout=120000)
+    after = rec_of(12)
+    check("RENAME: preset 012 is now MEU BAIXO 1 (typed in lowercase, stored in capitals)", pg.evaluate("__fmini.S.names[12]") == "MEU BAIXO 1"
+          and dict(blocks(after)).get(1) == b"MEU BAIXO 1")
+    check("  .. every other block of its record is byte for byte the same (sound, settings)", [b for b in blocks(after) if b[0] != 1] == [b for b in blocks(before) if b[0] != 1])
+    check("  .. and no other preset changed", [n for i, n in enumerate(pg.evaluate("__fmini.S.names.slice(0, 200)")) if i != 12] == [n for i, n in enumerate(others) if i != 12])
+    pg.select_option("#rensel", "12"); pg.fill("#renname", "BAD*NAME")
+    pg.click("button:text-is('Renomear'), button:text-is('Rename')")
+    check("  .. a name with other characters is refused and nothing is sent", "inválido" in pg.inner_text("#msg") or "Invalid" in pg.inner_text("#msg"))
+    check("  .. the panel's question for a rename names K7 (AURA's ALGORITHM)", (ROOT / "web" / "editor_fmini.html").read_text().count("ALGORITHM (K7) = YES") == 2)
+
     if SHOTS:
         SHOTS.mkdir(parents=True, exist_ok=True)
         for i, name in enumerate(["CTRL", "OSC", "MIX", "FILT", "F.ENV", "A.ENV", "FX", "ARP", "PRESETS"]):

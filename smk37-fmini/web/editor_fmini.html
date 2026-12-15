@@ -112,6 +112,7 @@
   .sel { display: flex; flex-direction: column; gap: 7px; width: 120px; }
   .sel .t { font-size: 11.5px; letter-spacing: .08em; color: var(--dim); font-weight: 600; }
   #resetsel, #resetsel option { color: #000; background: #fff; }
+  #rensel, #rensel option, #renname { color: #000; background: #fff; }   /* RENAME (AURA): as the FACTORY RESET list */
   .sel select { background: #0f0e0d; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
 
   .tools { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 12px; color: var(--dim); font-size: 13px; }
@@ -222,6 +223,7 @@ const TX = {
     bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os 200 presets…", bakdone: "Backup salvo.",
     busyrest: "Gravando os 200 presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K4) = YES, depois BT. Qualquer botão de página cancela.",
     restdone: "Presets restaurados.", refused: "Restauração recusada no aparelho (ou sem resposta).", restfail: "Falhou ao gravar no aparelho. Os presets gravados até aqui ficaram; refaça a restauração.",
+    rntitle: "Renomear preset", rnbtn: "Renomear", rnph: "NOVO NOME", rnbad: "Nome inválido: de 1 a 12 caracteres, só A–Z, 0–9, espaço e hífen.", rnsame: "O nome não mudou.", rnwait: "Confirme no teclado: a pergunta OVERWRITE ALL 200 PRESETS? aparece, mas só o preset %k é gravado e só o nome muda. ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.", rnbusy: "Gravando o nome… não desconecte o USB.", rndone: "Nome alterado: %k %n.", rncheck: "O aparelho gravou algo diferente do esperado. Confira o preset %k.", rnhint: "Só o nome muda: o som, os ajustes e a posição do preset ficam como estão.",
     badbkp: "Arquivo de backup inválido.", recfail: "O aparelho não devolveu um preset.", busyread: "Lendo…", loaded: "Som carregado no aparelho.", saved: "Som salvo em arquivo." },
   en: { editor: "Editor", connect: "Connect", disconnect: "Disconnect", connecting: "Connecting…", disc: "Disconnected",
     conn: "Connected — FMini-1", save: "Save sound", open: "Open sound", home: "FMini-1 site", donate: "Support the project (Ko-fi)",
@@ -251,6 +253,7 @@ const TX = {
     bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the 200 presets…", bakdone: "Backup saved.",
     busyrest: "Writing the 200 presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K4) = YES, then BT. Any page button cancels.",
     restdone: "Presets restored.", refused: "Restore refused on the device (or no answer).", restfail: "The device refused a write. The presets written so far stay; run the restore again.",
+    rntitle: "Rename preset", rnbtn: "Rename", rnph: "NEW NAME", rnbad: "Invalid name: 1 to 12 characters, only A–Z, 0–9, space and hyphen.", rnsame: "The name did not change.", rnwait: "Confirm on the keyboard: it asks OVERWRITE ALL 200 PRESETS?, but only preset %k is written and only its name changes. ALGORITHM (K7) = YES, then BT. Any page button cancels.", rnbusy: "Writing the name… do not unplug the USB.", rndone: "Name changed: %k %n.", rncheck: "The device wrote something other than expected. Check preset %k.", rnhint: "Only the name changes: the sound, the settings and the preset's place stay as they are.",
     badbkp: "Invalid backup file.", recfail: "The device did not return a preset.", busyread: "Reading…", loaded: "Sound loaded into the device.", saved: "Sound saved to a file." },
 };
 /* the language: PT / EN, the same choice as the site and the emulators (localStorage "fmini-lang"; else the browser's) */
@@ -829,7 +832,76 @@ async function buildLib() {
   r1.append(btn(T("resetall"), resetAllFactory));
   r2.append(sel, btn(T("resetone"), () => resetOne(+sel.value)));
   g2.append(r1, mk("p", "", T("indiv")), r2);
-  panel.append(g0, g1, g2);
+  /* RENAME (AURA): one preset's name, nothing else of it (renameOne) */
+  const g3 = mk("section", "grp"); g3.append(mk("h2", "", T("rntitle")));
+  const rsel = mk("select"); rsel.id = "rensel"; rsel.setAttribute("aria-label", T("rntitle"));
+  S.names.forEach((n, i) => { const o = mk("option", "", String(i).padStart(3, "0") + "  " + n); o.value = i; rsel.append(o); });
+  rsel.value = S.slot < S.names.length ? S.slot : 0;
+  const rin = mk("input"); rin.id = "renname"; rin.type = "text"; rin.maxLength = 12; rin.placeholder = T("rnph"); rin.setAttribute("aria-label", T("rnph"));
+  rin.autocomplete = "off"; rin.spellcheck = false; rin.style.textTransform = "uppercase"; rin.style.width = "13ch";
+  rin.value = S.names[+rsel.value] || "";
+  rsel.addEventListener("change", () => { rin.value = S.names[+rsel.value] || ""; });
+  rin.addEventListener("input", () => { const p = rin.selectionStart; rin.value = rin.value.toUpperCase(); rin.setSelectionRange(p, p); });
+  rin.addEventListener("keydown", (e) => { if (e.key === "Enter") renameOne(+rsel.value, rin.value); });
+  const r3 = mk("div", "libname"); r3.append(rsel, rin, btn(T("rnbtn"), () => renameOne(+rsel.value, rin.value)));
+  g3.append(r3, mk("p", "", T("rnhint")));
+  panel.append(g0, g1, g2, g3);
+}
+/* RENAME: slot k's record is read from the device, only its NAME block (tag 1) is replaced, and it is written back through
+ * the restore's own question on the panel (the protocol has no other way to write a slot); then read again and compared:
+ * every other block must be byte for byte the same. The device's name characters: A-Z 0-9 space hyphen, 1..12 */
+const REN_OK = /^[A-Z0-9 -]{1,12}$/;
+function recBlocks(rec) {                                /* [[tag, Uint8Array data], ...] (fmini_rec.c); null if torn */
+  const out = []; let i = 0;
+  while (i < rec.length) { if (i + 2 > rec.length || i + 2 + rec[i + 1] > rec.length) return null; out.push([rec[i], rec.slice(i + 2, i + 2 + rec[i + 1])]); i += 2 + rec[i + 1]; }
+  return out;
+}
+function recWithName(rec, name) {
+  const bl = recBlocks(rec); if (!bl) return null;
+  const nb = Uint8Array.from(name, (c) => c.charCodeAt(0)), out = [];
+  let put = false;
+  for (const [t, d] of bl) { if (t === 1) { if (!put) out.push(1, nb.length, ...nb); put = true; } else out.push(t, d.length, ...d); }
+  if (!put) out.unshift(1, nb.length, ...nb);
+  return Uint8Array.from(out);
+}
+const recRest = (rec) => (recBlocks(rec) || []).filter(([t]) => t !== 1).map(([t, d]) => t + ":" + hexOf(d)).join("|");
+async function renameOne(k, raw) {
+  if (!S.canPatch) return;
+  const name = String(raw || "").toUpperCase().replace(/\s+$/, "").replace(/^\s+/, "");
+  const num = String(k).padStart(3, "0");
+  if (!REN_OK.test(name)) { msg(T("rnbad"), true); return; }
+  if (name === S.names[k]) { msg(T("rnsame")); return; }
+  try {
+    const old = await withBusy(T("busyread"), () => fmRec(k));
+    const rec = recWithName(old, name);
+    if (!rec || rec.length > 128) throw bad("recfail");
+    let asked = false;
+    try {
+      await withBusy(T("rnwait", { k: num }), async () => {
+        const r = await req(CMD.FMINI_RESTORE, [0], 1500);
+        if (r[1] !== 0 || r[2] !== 1) throw bad("refused");
+        asked = true;
+        const t0 = Date.now();
+        for (;;) {                                           /* YES (2), or NO / a silent 60 s (3) */
+          await sleep(300);
+          const st = (await req(CMD.FMINI_RESTORE, [1], 1500))[2];
+          if (st === 2) break;
+          if (st !== 1 || Date.now() - t0 > 90000) throw bad("refused");
+        }
+        busy(T("rnbusy"));
+        const a = [k & 127, k >> 7, rec.length & 127, rec.length >> 7];
+        for (const b of rec) a.push(b & 15, b >> 4);
+        const w = await req(CMD.FMINI_RPUT, a, 8000);
+        if (w[2] !== 0) throw bad("restfail");
+      });
+    } finally {
+      if (asked) { try { await req(CMD.FMINI_RESTORE, [2], 1500); } catch (_) { /* (the device ends the question on its own) */ } }
+    }
+    const back = await fmRec(k);
+    await refreshPresets();
+    if (recRest(back) !== recRest(old) || S.names[k] !== name) { msg(T("rncheck", { k: num }), true); return; }
+    msg(T("rndone", { k: num, n: name }));
+  } catch (e) { msg(T(e.code || "lost"), true); }
 }
 const FACTORY_N = 200;                                 /* the factory presets: 000..199 */
 const FACTORY_NAMES = ["MINI LEAD", "MOOG BASS", "PLUCK ARP", "PAD SWELL", "SINE SOLO", "SPACE DRONE", "CS-80 BRASS", "LUSH STRINGS", "AURA ATMOS", "UFO", "EMERSON", "NUMAN", "HAMMER", "FIFTHS", "RAVE ARP", "ACID LEAD", "PULSE HERO", "TITAN", "FUZZ LEAD", "GROWL", "MOOG FLUTE", "G-FUNK", "MEGA LEAD", "BANKS", "OBOE", "SOLO VIOLIN", "DREAMER", "WHISTLE", "MELLOW PULSE", "SAX LEAD", "MINI BASS", "CHAMELEON", "SUB BASS", "WOBBLE BASS", "OCTAVE PUMP", "SEQ BASS", "REESE", "RUBBER", "FUZZ BASS", "WONDER BASS", "SOLINA", "WARM PAD", "JUNO PWM", "CHOIR", "SWEEP PAD", "ANGELS", "ECLIPSE", "PULSE PAD", "CELLOS", "AIR PAD", "MOOG BRASS", "JUMP BRASS", "TRUMPET", "FRENCH HORN", "BRASS STAB", "BRASS SWELL", "HORN RIFF", "TROMBONE", "FLUGEL", "FANFARE", "PLUCK SAW", "MARIMBA", "KALIMBA", "FUNK ARP", "NYLON", "STEELDRUM", "8-BIT ARP", "PIZZICATO", "POP PLUCK", "HARP", "CLAVINET", "PIPE ORGAN", "SYNTH PIANO", "HARPSICHORD", "VIBES", "WURLY", "TUBULAR", "MUSIC BOX", "ACCORDION", "FARFISA", "DARK DRONE", "STAR DUST", "ALIEN CHOIR", "GLASS HARP", "NORTHERN SKY", "PULSAR", "IRON DRONE", "GHOST SEQ", "HORROR", "SINGING BOWL", "JET SWEEP", "THUNDER", "WIND", "SIREN", "TELEPHONE", "POWER UP", "LASER ZAP", "HELICOPTER", "ROBOT", "CALM SEA", "SUNRISE", "NIGHT SWIM", "GLASS ARP", "I FEEL ARP", "VELVET EP", "TIN WHISTLE", "BRASS RISE", "STACCATO", "MONO SYNC", "SOUL KEYS", "OVERDRIVE", "MACHINE", "SAW WALL", "STRIKE", "BIG HOOK", "ANGRY BUZZ", "CRUNCH", "CONTROL", "SIREN LEAD", "MOSQUITO", "MELLOW MAN", "FLUTE SOFT", "HONEY LEAD", "MOONLIGHT", "SOFT CLAR", "VOICE OOH", "WARM SQR", "SILK PAD LD", "BELL LEAD", "DREAM FLUTE", "SUB SINE", "ROUND 808", "RUBBER SUB", "OCTAVE PLK", "WOBBLE", "STEP BASS", "REED BASS", "TUBE BASS", "DOUBLE SAW", "PLUCK BASS", "VELVET PAD", "AURORA", "MIST STR", "SWELL PAD", "OBOE PAD", "CHOIR SOFT", "HEAVEN", "GLOW PAD", "MIDNIGHT ST", "BREATHE", "BIG BRASS", "MUTE TRP", "SAX BRASS", "STAB 2", "HORN SECT", "SYNTH HORN", "POWER BRS", "MUTED HRN", "OCT BRASS", "BRASS DRONE", "HARP 2", "KOTO", "MARIMBA 2", "CLAV FUNK", "STEEL PLUCK", "ACOUSTIC", "TICK PLK", "BANJO", "PLUCK ARP 2", "CHIME BOX", "CLAV SOFT", "WURLI 2", "HARPSI 2", "DRAWBAR", "E.PIANO", "ELEC PIANO", "MELLOTRON", "MALLET KEY", "CHORUS EP", "HAMMOND", "DEEP SWELL 2", "GHOST CHOIR", "PULSE DRONE", "OCEAN", "STARFIELD", "MOTHER", "FOG BELLS", "MACHINE HUM", "VOID", "TIDAL", "RISER", "IMPACT", "RAYGUN", "STATIC", "CARPET", "SPACESHIP", "BEEP BOOP", "GLITCH FX", "TAPE STOP", "SUB DROP"];   /* the 200 factory names, in slot order (tools/fmini_bank.py; regenerate when the bank changes) */

@@ -82,7 +82,8 @@ jobs:
             for o in 1.0.0 1.0.1 1.0.2 1.0.3 1.0.4 1.0.5; do gh release delete "aura-v$o" --cleanup-tag --yes || true; done
           fi
           if gh release view "$T" >/dev/null 2>&1; then
-            echo "a Release $T já existe: suba FMINI_VERSION em firmware/src/core.h para publicar outra"
+            echo "a Release $T já existe: o firmware fica; só o editor (página, sem código do teclado) e as somas são atualizados"
+            gh release upload "$T" build/Editor-AURA-Synth.html build/SHA256SUMS --clobber
           else
             cat > build/NOTAS.md <<'N'
           AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
