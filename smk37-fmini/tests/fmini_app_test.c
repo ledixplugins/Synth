@@ -1287,6 +1287,45 @@ int main(int argc, char **argv)
         if (fa_tune_hz != 440 || glo_transpose != 0 || glo_note_prio != 0 || fm_midi_ch != 0) { printf("reset: GLOBAL's settings kept\n"); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 943);           /* RESET DONE */
     }
+    {   /* AURA editor RENAME: the record with only its NAME block replaced (as editor_fmini.html recWithName), written to the
+         * slot; loading the slot again gives the very same track, patch, song settings and preset as before, for all 200 */
+        uint32_t k, bad = 0;
+        static track_t t0s, t1s;
+        static song_t s0, s1;
+        static uint8_t p0[FG_SIZE], p1[FG_SIZE];
+        fa_gl_close(); fa_sv = 0; fa_ar = 0; fa_sq = 0; fa_sc = 0; fmg_fx = 0;
+        for (k = 0; k < FMINI_NFACTORY; k++) {
+            uint8_t rec[FB_SLOT], out[FB_SLOT];
+            uint32_t n, i = 0, m = 0, bm0, bv0, bm1, bv1;
+            preset_t q0, q1;
+            const char *nm = "RENAMED 1";
+            fa_preset((int32_t)k - (int32_t)fa_cur_slot());
+            memcpy(&t0s, TSEL, sizeof t0s); memcpy(&s0, &song, sizeof s0); memcpy(p0, fmini_patch[0], FG_SIZE);
+            bm0 = fm_bend_mode; bv0 = fm_vel_sens; q0 = fmini_pre[k];
+            n = fb_read(k, rec);
+            while (i < n) {                                  /* every block as it is, the NAME's data replaced */
+                uint32_t l = rec[i + 1], j;
+                if (rec[i] == FR_NAME) {
+                    out[m++] = FR_NAME; out[m++] = 9;
+                    for (j = 0; j < 9; j++) out[m++] = (uint8_t)nm[j];
+                } else
+                    for (j = 0; j < 2u + l; j++) out[m++] = rec[i + j];
+                i += 2u + l;
+            }
+            if (fb_write(k, out, m) != 0) { printf("rename: slot %u not written\n", (unsigned)k); return 1; }
+            fa_preset((int32_t)k - (int32_t)fa_cur_slot());
+            memcpy(&t1s, TSEL, sizeof t1s); memcpy(&s1, &song, sizeof s1); memcpy(p1, fmini_patch[0], FG_SIZE);
+            bm1 = fm_bend_mode; bv1 = fm_vel_sens; q1 = fmini_pre[k];
+            if (memcmp(&t0s, &t1s, sizeof t0s) || memcmp(&s0, &s1, sizeof s0) || memcmp(p0, p1, FG_SIZE) || bm0 != bm1 || bv0 != bv1 ||
+                memcmp(q0.e, q1.e, sizeof q0.e) || memcmp(q0.env, q1.env, sizeof q0.env) || q0.fenv != q1.fenv || q0.mono != q1.mono ||
+                memcmp(q0.fx, q1.fx, sizeof q0.fx) || q0.pat != q1.pat || !str_eq(fmini_pre[k].name, nm)) {
+                printf("rename: slot %u loads differently after the rename\n", (unsigned)k); bad++;
+            }
+        }
+        if (bad) return 1;
+        printf("rename: 200 slots renamed, each loads exactly as before (track, patch, song, preset)\n");
+        fb_reset_all();
+    }
     {   /* AURA: < / > held speed up (fa_lr_rate): the repeats of the SMK-37 loop (from 0.66 s, 16 ms frames) run 10, 20,
          * then 50 slots a second, and 000..199 is covered in under 8 s of holding */
         uint32_t ms = 0, next = 660, t2 = 0, t4 = 0;
