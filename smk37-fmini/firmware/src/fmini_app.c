@@ -1659,6 +1659,14 @@ static uint32_t fa_pp_until;                              /* the preset pop-up s
 #if BOARD_SMK37
 static int16_t fa_pp_pend = -1;                           /* < / > held: the slot they have run to, loaded on release (-1 none) */
 #endif
+/* < / > held (AURA, the owner's): the longer the hold, the faster, as FMini-1's PRESETS knob was. held = ms since the
+ * press; *step = the slots one repeat moves; returns the ms until the next repeat. Held 0.66 s .. 2 s: 1 slot every
+ * 100 ms (10 a second); 2 s .. 4 s: 1 every 50 ms (20 a second); from 4 s: 5 every 100 ms (50 a second): 000..199 in ~7 s */
+static __attribute__((unused)) uint32_t fa_lr_rate(uint32_t held, int32_t *step)
+{
+    *step = held >= 4000u ? 5 : 1;
+    return held >= 2000u && held < 4000u ? 50u : 100u;
+}
 static void fa_preset_label(char *num, char *name)
 {
     uint32_t k = fa_cur_slot();
@@ -2672,7 +2680,7 @@ static void fa_smk_input(uint32_t pressed)
         fa_kbank = (uint8_t)((fa_kbank + 1u) % 4u);
         fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == FA_BANK_SCREEN);
     }
-    /* < / >: the previous / next preset; held 0.66 s, they run on, ten a second (the owner's). They only choose: the
+    /* < / >: the previous / next preset; held 0.66 s, they run on and speed up (fa_lr_rate: 10, 20, then 50 a second). They only choose: the
      * pop-up shows the slot they have reached and it is loaded when the button is let go (in the SAVE dialog they move
      * its slot at once, as PRESETS does) */
     if (fa_gl || fa_sq || fa_ar || fa_sc) {               /* (a pop-up opened meanwhile: the run is dropped) */
@@ -2694,9 +2702,9 @@ static void fa_smk_input(uint32_t pressed)
             ui.force = 1;
         }
     } else if (lr_dir && (int32_t)(fm1_ms - lr_next) >= 0) {
-        d = lr_dir;
-        lr_next += 100u;
-        (void)lr_t0;
+        int32_t st;
+        lr_next += fa_lr_rate(fm1_ms - lr_t0, &st);
+        d = lr_dir * st;
     }
     if (d && !fa_gl) {
         if (fa_sv)
