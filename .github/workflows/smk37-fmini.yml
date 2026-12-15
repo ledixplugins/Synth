@@ -89,7 +89,7 @@ jobs:
           AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
           Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original.
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta smk37-fmini/ do branch comercial.
-          Igual ao FMini-1 2.6.8 (mesma versão, mesma identidade SMK-37 Pro_900, mesmos 200 presets, mesmo motor de som, mesma tela SUPPORT FMINI-1, < e > como no original). Diferenças: só o logo (topo e abertura) e os knobs: K2 a K5 os 4 knobs da tela, K6 SELECT, K7 ALGORITHM, K8 CUTOFF.
+          Igual ao FMini-1 2.6.8 (mesma versão, mesma identidade SMK-37 Pro_900, mesmos 200 presets, mesmo motor de som). Diferenças: o logo; os knobs (K2 a K5 os 4 knobs da tela, K6 SELECT, K7 ALGORITHM, K8 CUTOFF); a tela CREDITS no lugar de SUPPORT FMINI-1; segurar < ou > acelera (10, 20, depois 50 presets por segundo).
           N
             gh release create "$T" build/aura-synth-"$V"-smk37.fwsc build/Instalar-AURA-Synth-SMK37.html build/Editor-AURA-Synth.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Synth $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false
