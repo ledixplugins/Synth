@@ -27,4 +27,6 @@ O diretório `firmware/engines/` (Felucca-Engines, MIT) está copiado aqui como 
 - Presets: botões `<` `>` e os 16 pads. No diálogo SAVE o K8 ainda escolhe o slot.
 
 ## Presets
-Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original (desde a 1.0.3 não há mais presets do AURA nem o banco PADS).
+Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original (desde a 1.0.3 não há mais presets do AURA nem o banco PADS). Segurar < ou > acelera: 10 presets por segundo, 20 depois de 2 s e 50 (de 5 em 5) depois de 4 s.
+
+Versão: desde a 2.6.8 o AURA usa o mesmo número de versão do FMini-1 em que se baseia (antes 1.0.0 a 1.0.5), para os editores não pedirem "atualização". A identidade do pacote continua `SMK-37 Pro_910` (o FMini-1 é `_900`).

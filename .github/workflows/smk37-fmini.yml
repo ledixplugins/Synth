@@ -82,13 +82,14 @@ jobs:
             for o in 1.0.0 1.0.1 1.0.2 1.0.3 1.0.4 1.0.5; do gh release delete "aura-v$o" --cleanup-tag --yes || true; done
           fi
           if gh release view "$T" >/dev/null 2>&1; then
-            echo "a Release $T já existe: suba FMINI_VERSION em firmware/src/core.h para publicar outra"
+            echo "a Release $T já existe: o firmware fica; só o editor (página, sem código do teclado) e as somas são atualizados"
+            gh release upload "$T" build/Editor-AURA-Synth.html build/SHA256SUMS --clobber
           else
             cat > build/NOTAS.md <<'N'
           AURA Synth para o SMK-37 Pro (firmware livre, GPL-3.0).
           Os 200 presets de fábrica do FM1 Mini, 000 a 199, como no firmware original.
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta smk37-fmini/ do branch comercial.
-          Novo: Editor-AURA-Synth.html (abra no Chrome, com o teclado ligado): aba PRESETS tem Fazer backup (.bkp) e Restaurar backup (.bkp). Os 200 presets do FM1 Mini continuam idênticos ao original.
+          Versão 2.6.8, a mesma do FMini-1 em que se baseia (os editores não pedem mais atualização). Novo: segurar < ou > acelera (10, depois 20, depois 50 presets por segundo; 000 a 199 em cerca de 7 s). O Editor-AURA-Synth.html tem backup e restauração (.bkp) na aba PRESETS.
           N
             gh release create "$T" build/aura-synth-"$V"-smk37.fwsc build/Instalar-AURA-Synth-SMK37.html build/Editor-AURA-Synth.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Synth $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false
