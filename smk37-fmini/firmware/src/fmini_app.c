@@ -1489,6 +1489,8 @@ static void fa_mon_dialog(void)
     fa_ctext(120, 190, &AF_S, FA_SEL ": SCROLL   " FA_ALG "/KEY: BACK", FA_MU);
 }
 
+/* SUPPORT FMINI-1!! (GLOBAL, row 5): a black screen with the Ko-fi QR code (25 x 25 modules, bit 24 = column 0) */
+static const uint32_t FA_KOFI_QR[25] = {0x1FD507Fu, 0x104F941u, 0x175CE5Du, 0x175D75Du, 0x175355Du, 0x1046941u, 0x1FD557Fu, 0x0005700u, 0x1E5799Du, 0x0D85AB2u, 0x11DF907u, 0x1EAC249u, 0x194D6B7u, 0x050B410u, 0x0B7E830u, 0x178A527u, 0x03755FAu, 0x001C71Cu, 0x1FC8F5Fu, 0x1046F1Bu, 0x1748DF1u, 0x1754193u, 0x175C666u, 0x105BCB3u, 0x1FD2283u};
 /* the largest font whose text fits in 228 px (the screen is 240 wide) */
 static const aafont_t *fa_fit(const char *s)
 {
@@ -1526,15 +1528,31 @@ static void fa_fr_dialog(void)
     fa_pc_text(120, 176, &AF_S, FA_ALG ": YES / NO   " FA_SAV ": OK", FA_MU, bgd);
 }
 
-static void fa_support_dialog(void)                      /* GLOBAL > CREDITS: the product's own screen (no QR code) */
+static void fa_support_dialog(void)
 {
-    const char *l1 = "AURA SYNTH", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br", *l4 = "Free software, GPL-3.0";
+    const int32_t qx = (240 - 83) / 2, qy = 100;          /* the code: 25 modules of 3 px and a 2-module quiet zone */
+    const char *title = "Enjoying this software?", *body = "Support its development";
+    const aafont_t *ft = fa_fit(title), *fb = fa_fit(body);
+    int32_t r, c;
     cv_rect(0, 0, 240, 240, FA_RGB(0, 0, 0));
-    fa_ctext(120, 40, fa_fit(l1), l1, FA_OR);
-    fa_ctext(120, 88, fa_fit(l2), l2, FA_RGB(255, 255, 255));
-    fa_ctext(120, 124, fa_fit(l3), l3, FA_RGB(255, 255, 255));
-    fa_ctext(120, 176, &AF_S, l4, FA_MU);
-    fa_ctext(120, 200, &AF_S, FMINI_VERSION, FA_CR);
+    fa_ctext(120, 14, ft, title, FA_OR);
+    fa_ctext(120, 52, fb, body, FA_RGB(255, 255, 255));
+    fa_ctext(120, 52 + fa_cap_h(fb) + 6, fb, "with a donation.", FA_RGB(255, 255, 255));
+    cv_rect(qx, qy, 83, 83, FA_RGB(255, 255, 255));
+    for (r = 0; r < 25; r++) {
+        c = 0;
+        while (c < 25) {                                  /* one rectangle per run of dark modules */
+            int32_t st = c;
+            if (!((FA_KOFI_QR[r] >> (24 - c)) & 1u)) {
+                c++;
+                continue;
+            }
+            while (c < 25 && ((FA_KOFI_QR[r] >> (24 - c)) & 1u))
+                c++;
+            cv_rect(qx + 6 + st * 3, qy + 6 + r * 3, (c - st) * 3, 3, FA_RGB(0, 0, 0));
+        }
+    }
+    fa_ctext(120, 190, fa_fit("ko-fi.com/ruppert"), "ko-fi.com/ruppert", FA_RGB(255, 255, 255));
 }
 
 static void fa_pset_rows(void)                           /* PRESET SETTINGS: its four options as a list, GLOBAL's style */
@@ -1583,7 +1601,7 @@ static void fa_gl_dialog(void)
         fa_line(62 + 17 * FA_GL_PED, "PEDAL POLARITY", sus_rev ? "REVERSE" : "NORMAL", fa_gl_row == FA_GL_PED);
 #endif
         fa_line(62 + 17 * FA_GL_FR, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
-        fa_line(62 + 17 * FA_GL_SUP, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
+        fa_line(62 + 17 * FA_GL_SUP, "SUPPORT FMINI-1", ">", fa_gl_row == FA_GL_SUP);
         fa_line(62 + 17 * FA_GL_ABT, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
         fa_ctext(120, 199, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
     } else if (fa_gl == 4u) {                             /* MIDI SETTINGS: the MIDI options, one folder down */
@@ -1659,14 +1677,6 @@ static uint32_t fa_pp_until;                              /* the preset pop-up s
 #if BOARD_SMK37
 static int16_t fa_pp_pend = -1;                           /* < / > held: the slot they have run to, loaded on release (-1 none) */
 #endif
-/* < / > held (AURA, the owner's): the longer the hold, the faster, as FMini-1's PRESETS knob was. held = ms since the
- * press; *step = the slots one repeat moves; returns the ms until the next repeat. Held 0.66 s .. 2 s: 1 slot every
- * 100 ms (10 a second); 2 s .. 4 s: 1 every 50 ms (20 a second); from 4 s: 5 every 100 ms (50 a second): 000..199 in ~7 s */
-static __attribute__((unused)) uint32_t fa_lr_rate(uint32_t held, int32_t *step)
-{
-    *step = held >= 4000u ? 5 : 1;
-    return held >= 2000u && held < 4000u ? 50u : 100u;
-}
 static void fa_preset_label(char *num, char *name)
 {
     uint32_t k = fa_cur_slot();
@@ -2680,7 +2690,7 @@ static void fa_smk_input(uint32_t pressed)
         fa_kbank = (uint8_t)((fa_kbank + 1u) % 4u);
         fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == FA_BANK_SCREEN);
     }
-    /* < / >: the previous / next preset; held 0.66 s, they run on and speed up (fa_lr_rate: 10, 20, then 50 a second). They only choose: the
+    /* < / >: the previous / next preset; held 0.66 s, they run on, ten a second (the owner's). They only choose: the
      * pop-up shows the slot they have reached and it is loaded when the button is let go (in the SAVE dialog they move
      * its slot at once, as PRESETS does) */
     if (fa_gl || fa_sq || fa_ar || fa_sc) {               /* (a pop-up opened meanwhile: the run is dropped) */
@@ -2702,9 +2712,9 @@ static void fa_smk_input(uint32_t pressed)
             ui.force = 1;
         }
     } else if (lr_dir && (int32_t)(fm1_ms - lr_next) >= 0) {
-        int32_t st;
-        lr_next += fa_lr_rate(fm1_ms - lr_t0, &st);
-        d = lr_dir * st;
+        d = lr_dir;
+        lr_next += 100u;
+        (void)lr_t0;
     }
     if (d && !fa_gl) {
         if (fa_sv)

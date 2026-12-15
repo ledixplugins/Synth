@@ -966,51 +966,6 @@ def preset_moves(b):
     P[0]["poly"] = False
     P[0]["e"][5] = 100
 
-def aura_first(b):
-    """AURA Synth's first preset, WORSHIP SYNTH BASS (smk37/tools/aura_fit.py fitted this patch to it), as slot 000.
-    The AURA preset is a square wave two octaves down through a very dark low-pass: the fundamental with weak odd harmonics.
-    Fitted against the AURA engine (the app's, run by smk37/tests/aura_ref.js) at C3: the harmonics within 3 dB over the note;
-    the loudness is the FMini-1 basses' (about 77 dB RMS, the AURA's own is higher). The name is cut to 12 characters.
-    The amplitude contour follows a recording of the original (a MainStage Alchemy bass through a compressor, ~10 dB of
-    gain reduction): a 10 ms attack, a first 'knock' about 6 dB over the sustain that settles in ~50 ms, then a steady note.
-    The harmonics above the 3rd already matched that recording (cutoff / tracking unchanged)."""
-    b.add("WORSHIP BASS", "bass", (o("32", "SQR", 80), osc_off(), osc_off()),
-          cutoff=20, emph=0.0, cntr=0, kbd=60, fenv=(0, 250, 76), env=(10, 45, 50, 190), send=(0, 0, 0, 0))
-    b.p.insert(0, b.p.pop())
-
-    # AURA Synth presets 2..6 (smk37/index.html FACTORY, after WORSHIP SYNTH BASS): each fitted to the AURA engine's own render (tools/aura_fit.py
-    # pattern; harmonics within 2 dB for DEEP SUB / SUB BASS / SUB HARD, within 6-7 dB for SOFT and 808). AURA's SUB knob is a sine at the same pitch
-    # (SUB BASS: a square an octave down, played here at the same pitch). Names are cut to 12 characters.
-    b.add("DEEP SUB", "bass", (o("16", "SQR", 100), o("16", "SIN", 21), osc_off()),
-          cutoff=200.6, emph=0.0, cntr=0, kbd=0, fenv=(8, 295, 75), env=(8, 295, 75, 190), glide=30,
-          send=(0, 0, 0, 0), penv=0)
-    b.p.insert(1, b.p.pop())
-    b.add("SUB BASS AU", "bass", (o("32", "SAW", 100), o("32", "SQR", 52), osc_off()),
-          cutoff=186.6, emph=3.2, cntr=0, kbd=18, fenv=(8, 350, 76), env=(8, 400, 117, 180), glide=0,
-          send=(0, 0, 0, 0), penv=0)
-    b.p.insert(2, b.p.pop())
-    b.add("SUB SOFT", "bass", (o("32", "TRI", 100), o("32", "SIN", 8), osc_off()),
-          cutoff=39.9, emph=0.0, cntr=0, kbd=18, fenv=(10, 300, 64), env=(10, 400, 114, 200), glide=0,
-          send=(0, 0, 0, 0), penv=0)
-    b.p.insert(3, b.p.pop())
-    b.add("SUB HARD", "bass", (o("32", "SQR", 100), o("32", "SIN", 12), osc_off()),
-          cutoff=1875.0, emph=1.2, cntr=0, kbd=18, fenv=(3, 300, 70), env=(3, 300, 114, 150), glide=0,
-          send=(0, 0, 0, 0), penv=0)
-    b.p.insert(4, b.p.pop())
-    b.add("SUB 808", "bass", (o("32", "TRI", 100), o("32", "SIN", 65), osc_off()),
-          cutoff=88.6, emph=0.0, cntr=0, kbd=0, fenv=(2, 500, 25), env=(2, 1400, 0, 400), glide=0,
-          send=(0, 0, 0, 0), penv=12)
-    b.p.insert(5, b.p.pop())
-
-    # MOOG LIVE (1.0.1, slot 001): fitted to the held notes of a live recording of a Moog-type bass (the first 30 s of the owner's video,
-    # F1 and A1): a sawtooth with a steady sustain through a low-pass, the harmonics 3..10 within about 2 dB of the recording (the live mix
-    # could not give the attack or the notes above C2, so those are the sawtooth's own). The name is cut to 12 characters.
-    b.add("MOOG LIVE", "bass", (o("32", "SAW", 80), osc_off(), osc_off()),
-          cutoff=250.0, emph=3.0, cntr=0, kbd=60, fenv=(0, 100, 0), env=(10, 300, 127, 190), glide=0,
-          send=(0, 0, 0, 0), penv=0)
-    b.p.insert(1, b.p.pop())
-
-
 def build(b):
     showcase(b)
     hard_leads(b)
@@ -1043,5 +998,4 @@ def build(b):
             i = len(b.p)
             b.add("TEMP %02d" % i, "lead", (o("8", "SAW", 100), o("8", "SAW", 100, 11), osc_off()), cutoff=1500, emph=3.0,
                   cntr=co(2), env=(5, 300, 100, 150), poly=(i % 3 == 0), oct=-1 if 50 <= i < 60 or 130 <= i < 140 else 0, arp_on=(i % 4 == 0))
-    # 1.0.3: the AURA presets (aura_first) and the PADS bank (fmini_pads.py) are out: the bank is the 200 FMini-1 factory patches, 000..199
     return b
