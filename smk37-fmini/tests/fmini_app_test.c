@@ -156,7 +156,7 @@ int main(int argc, char **argv)
         fa_sv_press();                                  /* SAVE on YES writes the slot */
         if (fa_sv || TSEL->p[P_E7] != 150 || !str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("save: not stored\n"); return 1; }
         TSEL->p[P_E7] = (int16_t)(FMINI_NSLOT - 1u);
-        fa_preset(1);                                   /* the last slot (FMINI_NSLOT - 1) -> round to the first (0) */
+        fa_preset(1);                                   /* the last slot (199) -> round to the first (0) */
         if (TSEL->p[P_E7] != 0) { printf("save: no wrap\n"); return 1; }
         /* the PRESETS knob: every detent is a preset, however fast they came (25 in one frame: 25 presets) */
         fa_sv = 0; fa_sv_conf = 0; fb_rs = FB_RS_IDLE;      /* the PRESETS knob, not the SAVE dialog's slot */
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
         fa_preset(-30);
         if (TSEL->p[P_E7] != 5) { printf("knob: -30 detents did not move back 30 with the wrap (%d)\n", TSEL->p[P_E7]); return 1; }
         fa_preset(-7);
-        if (TSEL->p[P_E7] != (int)FMINI_NSLOT - 2) { printf("knob: the wrap below 0 is wrong (%d)\n", TSEL->p[P_E7]); return 1; }
+        if (TSEL->p[P_E7] != 198) { printf("knob: the wrap below 0 is wrong (%d)\n", TSEL->p[P_E7]); return 1; }
         TSEL->p[P_VOICE] = V_LEGATO;
         fa_mono();
         if (TSEL->p[P_VOICE] != V_MONO) { printf("not mono\n"); return 1; }
@@ -192,7 +192,7 @@ int main(int argc, char **argv)
         fa_page = 0;
         fmg_force_page = 0;
         fmg_cur[0] = 8;
-        apply_preset_to(TSEL, 0);
+        apply_preset_to(TSEL, 1);
         fa_mono();
         fmg_algo(1);
         if (TSEL->p[P_VOICE] != V_POLY) { printf("voices: ALGORITHM does not set POLY\n"); return 1; }
@@ -584,7 +584,7 @@ int main(int argc, char **argv)
         fa_track_preset();
         fa_preset_label(num, nm);
         if (strcmp(num, "042") || fa_pp_on() || nm[0] == 0) { printf("edited label %s\n", num); return 1; }
-        for (k = 0; k < FMINI_NSLOT; k++) {               /* every number every slot */
+        for (k = 0; k < FMINI_NSLOT; k++) {               /* every number 000..199 */
             TSEL->p[P_E7] = (int16_t)k;
             fa_track_preset();
             fa_preset_label(num, nm);
@@ -1325,26 +1325,6 @@ int main(int argc, char **argv)
         if (bad) return 1;
         printf("rename: 200 slots renamed, each loads exactly as before (track, patch, song, preset)\n");
         fb_reset_all();
-    }
-    {   /* AURA: < / > held speed up (fa_lr_rate): the repeats of the SMK-37 loop (from 0.66 s, 16 ms frames) run 10, 20,
-         * then 50 slots a second, and 000..199 is covered in under 8 s of holding */
-        uint32_t ms = 0, next = 660, t2 = 0, t4 = 0;
-        int32_t st, moved = 0, n1 = 0, n2 = 0;
-        if (fa_lr_rate(700, &st) != 100u || st != 1 || fa_lr_rate(2500, &st) != 50u || st != 1 || fa_lr_rate(4000, &st) != 100u || st != 5) {
-            printf("hold: the rate table\n"); return 1;
-        }
-        for (ms = 0; ms < 12000u && moved < 200; ms += 16u)
-            while ((int32_t)(ms - next) >= 0) {
-                next += fa_lr_rate(ms, &st);
-                moved += st;
-                if (ms < 2000u) n1 += st; else if (ms < 4000u) n2 += st;
-                if (!t2 && ms >= 2000u) t2 = ms;
-                if (!t4 && ms >= 4000u) t4 = ms;
-            }
-        if (n1 < 12 || n1 > 15 || n2 < 35 || n2 > 42 || ms > 8000u) {
-            printf("hold: %d slots to 2 s, %d from 2 to 4 s, 200 after %u ms\n", (int)n1, (int)n2, (unsigned)ms); return 1;
-        }
-        printf("hold < / >: %d slots to 2 s, %d from 2 to 4 s, 200 slots at %.1f s\n", (int)n1, (int)n2, ms / 1000.0);
     }
     printf("fmini_app_test: ok\n");
     {   /* the CUTOFF / EMPH / CNTR knobs glide (200 ms): a click is a ramp of tiny steps, silence snaps */

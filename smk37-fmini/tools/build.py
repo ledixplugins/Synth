@@ -427,8 +427,6 @@ def main():
         PRODUCT = BOARD_PREFIX[BOARD] + m[1] + m[2]
         VERSION = "v" + a.release.lower()      # e.g. v1.0, v1.1-rc1
         STEM = f"{stem}-{a.release}"
-    if os.environ.get("FIRMWARE_ID"):   # AURA Synth: its own package identity (e.g. SMK-37 Pro_910), so the installers and editors tell it from FMini-1's _900
-        PRODUCT = os.environ["FIRMWARE_ID"]
     name = STEM + ".fwsc"
     if not (FW / "engines" / "src" / "felucca_engine.h").exists():
         raise SystemExit("firmware/engines is empty: the Felucca-Engines submodule "
