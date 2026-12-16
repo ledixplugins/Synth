@@ -20,6 +20,9 @@ Decisão do Thiago (15/12/2026): o que é do AURA são só estas partes. Nada ma
    muda; a gravação é conferida byte a byte, preset por preset).
 
 Presets: 200, 000 a 199. Trocar de preset: botões `<` `>` e os 16 pads.
+Biblioteca de fábrica: a lista do próprio Thiago (backup de 16/12/2026), em `tools/synth_library.json`; `python3 tools/gen_synth_presets.py`
+gera `firmware/src/eng_fmini_presets.h` e os nomes do editor a partir dela. Cada slot guarda os mesmos bytes do backup (patch,
+extras, parâmetros e o bloco PRESET: mod wheel e releases em `FMINI_PS`). O motor de som não muda.
 
 ## Compilar
 

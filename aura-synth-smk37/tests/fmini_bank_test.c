@@ -33,7 +33,7 @@ int main(void)
 
     /* factory slot 0: name, patch and extras as the bank has them */
     n = fb_factory_rec(0, rec);
-    fbchk(fr_find(rec, n, FR_NAME, &d, &l) && l == 9 && !memcmp(d, "MINI LEAD", 9), "slot 0 is MINI LEAD");
+    fbchk(fr_find(rec, n, FR_NAME, &d, &l) && l == strlen(FMINI_PRESETS[0].name) && !memcmp(d, FMINI_PRESETS[0].name, l), "slot 0 is the bank's first name");
     fbchk(fr_find(rec, n, FR_PATCH, &d, &l) && l == FG_SIZE && !memcmp(d, FMINI_FACTORY[0], FG_SIZE),
           "slot 0's patch is the factory patch");
     fbchk(fr_find(rec, n, FR_EXTRA, &d, &l) && l == sizeof(fmini_x_t) && !memcmp(d, &FMINI_X[0], sizeof(fmini_x_t)),
@@ -64,7 +64,7 @@ int main(void)
 
     /* the RAM names: every slot named by its factory patch (1.14.1: 200 factory patches, no INIT slot) */
     fb_names_init();
-    fbchk(!strcmp(fb_name[0], "MINI LEAD") && !strcmp(fb_name[100], FMINI_PRESETS[100].name) && !strcmp(fb_name[FB_NSLOT - 1], FMINI_PRESETS[FB_NSLOT - 1].name),
+    fbchk(!strcmp(fb_name[0], FMINI_PRESETS[0].name) && !strcmp(fb_name[100], FMINI_PRESETS[100].name) && !strcmp(fb_name[FB_NSLOT - 1], FMINI_PRESETS[FB_NSLOT - 1].name),
           "the RAM name list: slot 0 and the last slots");
 
     /* the load waits: a SLOT loads once it has been still for 50 ms; each turn starts the count again */

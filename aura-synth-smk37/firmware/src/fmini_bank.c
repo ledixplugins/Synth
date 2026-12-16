@@ -66,11 +66,8 @@ static uint32_t fb_factory_rec(uint32_t k, uint8_t *rec)
     {   /* the factory's PITCH BEND (0 = +-2), MOD WHEEL (0), and the RELEASEs: the filter's is its DECAY, the loudness's its
          * DECAY too, so the sound is the one the presets always had */
         uint8_t PS[5];
-        PS[0] = 0;
-        PS[1] = 0;
-        PS[2] = (uint8_t)(k < FMINI_NFACTORY ? FMINI_PRESETS[k].e[4] & 127 : 0);
-        PS[3] = (uint8_t)(k < FMINI_NFACTORY ? FMINI_PRESETS[k].env[1] & 127 : 0);
-        PS[4] = 0;                              /* VELOCITY SENS. OFF on every factory preset (2.5.5) */
+        for (i = 0; i < 5; i++)                 /* the bank's own PRESET block (FMINI_PS); INIT: all zero */
+            PS[i] = k < FMINI_NFACTORY ? FMINI_PS[k][i] : 0;
         n = fr_put(rec, FB_SLOT, n, FR_PSET, PS, sizeof PS);
     }
     return n;
