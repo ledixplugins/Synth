@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     pg.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
     check("Connect: handshake, descriptors, names; status shows connected", "AURA Keys" in pg.inner_text("#stxt") and not errs)
     check("INFO told the page the patch commands exist", pg.evaluate("__aura.S.canPatch") is True)
-    check("the preset list has the 200 slots (all factory patches)", pg.evaluate("document.querySelectorAll('#preset option').length") >= 200)
+    check("AURA Keys: the preset list has the 28 presets in use (and OWN), not the empty slots", pg.evaluate("document.querySelectorAll('#preset option').length") == 29)
     nm = pg.evaluate("__aura.S.names")
     check("  .. and every one of them has its name (the last: " + (nm[199] if len(nm) > 199 else "?") + ")", len(nm) == 200 and all(len(x) > 0 for x in nm))
     pg.wait_for_timeout(300)
@@ -212,12 +212,12 @@ with sync_playwright() as pw:
     pg.on("dialog", lambda d: d.accept())
     pg.click("#tabs button:text-is('PRESETS')")
     pg.wait_for_selector("#resetsel")
-    check("PRESETS: the 200 presets are listed for FACTORY RESET", pg.locator("#resetsel option").count() == 200)
-    check("  .. slot 150 is a factory patch, not INIT", not pg.locator("#resetsel option").nth(150).inner_text().endswith("INIT"))
+    check("PRESETS: the 28 factory presets are listed for FACTORY RESET", pg.locator("#resetsel option").count() == 28)
+    check("  .. slot 027 is a factory patch, not INIT", not pg.locator("#resetsel option").nth(27).inner_text().endswith("INIT"))
     check("  .. no cards, no SAVE / erase / U-bank buttons (a slot is written on the device)", pg.locator(".slot").count() == 0 and pg.locator("button:has-text('Save here')").count() == 0)
-    pg.select_option("#preset", "150")
+    pg.select_option("#preset", "20")
     pg.wait_for_timeout(900)
-    check("Load: slot 150 is on the track (the PRESET list)", pg.evaluate("__aura.S.slot") == 150)
+    check("Load: slot 020 is on the track (the PRESET list)", pg.evaluate("__aura.S.slot") == 20)
     fa(83, [0, 0, *[5] * 32])
     pg.click("#tabs button:text-is('CTRL')")
     # A/B
@@ -279,7 +279,7 @@ with sync_playwright() as pw:
     pg.click("button:text-is('Restore all factory presets'), button:text-is('Restaurar todos os presets de fábrica')")
     pg.wait_for_function("(v) => !document.body.classList.contains('busy') && __aura.S.names[7] === v", arg=orig7, timeout=300000)
     check("FACTORY RESET all: the 200 factory presets are back, slot 7 included", pg.evaluate("__aura.S.names.slice(0, 200)") == orig200)
-    check("  .. and the last slot (199) is a factory patch again", pg.evaluate("__aura.S.names[199]") != "INIT")
+    check("  .. and the last slot (199) is empty (INIT): AURA Keys has 28 factory presets", pg.evaluate("__aura.S.names[199]") == "INIT")
 
     # firmware up to 1.7.1 cut the NAMES reply at 664 bytes: the page says an update is available and still works
     CUT[0] = True
@@ -287,7 +287,7 @@ with sync_playwright() as pw:
     pg.click("#connect")
     pg.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
     note = pg.inner_text("#msg"); got = pg.evaluate("__aura.S.names.filter(Boolean).length")
-    check(f"a firmware that cuts NAMES at 664 bytes ({got} of 200 names): the page says an update is available", 60 < got < 100 and ("Update" in note or "Atualiz" in note) and str(got) in note)
+    check(f"a firmware that cuts NAMES at 664 bytes ({got} of 200 names): the page says an update is available", 60 < got < 200 and ("Update" in note or "Atualiz" in note) and str(got) in note)
     CUT[0] = False
     pg.click("#connect"); pg.wait_for_timeout(300)
     pg.click("#connect")
@@ -304,7 +304,7 @@ with sync_playwright() as pw:
     cells = pg.locator("#ordpop .ogrid .ocell")
     order_now = lambda: [int(x) for x in pg.evaluate("[...document.querySelectorAll('#ordpop .ogrid .ocell')].map((c) => c.dataset.slot)")]
     check("CHANGE ORDER: the pop-up holds the 200 presets in four columns",
-          cells.count() == 200 and pg.evaluate("getComputedStyle(document.querySelector('#ordpop .ogrid')).gridTemplateColumns.split(' ').length") == 4
+          cells.count() == 28 and pg.evaluate("getComputedStyle(document.querySelector('#ordpop .ogrid')).gridTemplateColumns.split(' ').length") == 4
           and cells.nth(1).bounding_box()["y"] > cells.nth(0).bounding_box()["y"])
     def center(i):
         bb = cells.nth(i).bounding_box(); return bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
@@ -316,14 +316,14 @@ with sync_playwright() as pw:
     check("  .. and keeps it after", order_now()[:3] == [1, 2, 0])
     cells.nth(3).click(); cells.nth(5).click(modifiers=["Shift"])
     check("  .. click 003, Shift+click 005: the three are selected", pg.locator("#ordpop .ocell.osel").count() == 3)
-    x4, y4 = center(4); x8, y8 = center(8)
-    pg.mouse.move(x4, y4); pg.mouse.down(); pg.mouse.move(x8, y8, steps=20); pg.mouse.up()
-    check("  .. and dragged down, they move as one (6, 7, 8, then 3, 4, 5)", order_now()[:10] == [1, 2, 0, 6, 7, 8, 3, 4, 5, 9])
+    x4, y4 = center(4); x6, y6 = center(6)              # (AURA Keys: 28 presets, 7 a column: the drag stays in the first)
+    pg.mouse.move(x4, y4); pg.mouse.down(); pg.mouse.move(x6, y6, steps=20); pg.mouse.up()
+    check("  .. and dragged down, they move as one (6, then 3, 4, 5)", order_now()[:10] == [1, 2, 0, 6, 3, 4, 5, 7, 8, 9])
     want = order_now()
     pg.evaluate("document.getElementById('msg').textContent = ''")
     pg.click("#ordpop button:text-is('Salvar no dispositivo'), #ordpop button:text-is('Save to device')")
     pg.wait_for_function("/Ordem gravada|Order saved/.test(document.getElementById('msg').textContent)", timeout=300000)
-    check("SAVE TO THE DEVICE: the device's presets are in that order", pg.evaluate("__aura.S.names.slice(0, 200)") == [names0[k] for k in want]
+    check("SAVE TO THE DEVICE: the device's presets are in that order", pg.evaluate("__aura.S.names.slice(0, 200)") == [names0[k] for k in want] + names0[len(want):]
           and pg.locator("#ordpop").count() == 0)
     pg.click("button:text-is('Alterar ordem'), button:text-is('Change order')")
     pg.wait_for_selector("#ordpop .ocell")
@@ -332,7 +332,7 @@ with sync_playwright() as pw:
     pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x1, y1, steps=8); pg.mouse.up()
     pg.click("#ordpop button:text-is('Fechar'), #ordpop button:text-is('Close')")   # the confirm (accepted): discard
     check("  .. CLOSE with a change: the pop-up goes and the order is discarded", pg.locator("#ordpop").count() == 0
-          and pg.evaluate("__aura.S.names.slice(0, 200)") == [names0[k] for k in want])
+          and pg.evaluate("__aura.S.names.slice(0, 200)") == [names0[k] for k in want] + names0[len(want):])
 
     # ---- AURA: CHANGE ORDER also renames. Only the NAME block of a renamed record changes; every other block of all 200
     # records (the sounds, the settings) is byte for byte what it was, at its new place
@@ -370,10 +370,10 @@ with sync_playwright() as pw:
     after = [rec_of(k) for k in range(200)]
     check("  .. saved: the page says the 200 were written and checked", "conferida" in pg.inner_text("#msg") or "checked" in pg.inner_text("#msg"))
     check("  .. every one of the 200 records has its sound and settings byte for byte (only the order moved them)",
-          all(rest(after[i]) == rest(before[k]) for i, k in enumerate(want)))
+          all(rest(after[i]) == rest(before[k]) for i, k in enumerate(want)) and after[len(want):] == before[len(want):])
     check("  .. the two renamed ones carry the new names, every other name is the one it had",
           all(name_of(after[i]) == ({5: b"MEU BAIXO", 9: b"PAD-2"}.get(k) or name_of(before[k])) for i, k in enumerate(want))
-          and pg.evaluate("__aura.S.names.slice(0, 200)") == [{5: "MEU BAIXO", 9: "PAD-2"}.get(k, names1[k]) for k in want])
+          and pg.evaluate("__aura.S.names.slice(0, 200)") == [{5: "MEU BAIXO", 9: "PAD-2"}.get(k, names1[k]) for k in want] + names1[len(want):])
     pg.click("button:text-is('Alterar ordem'), button:text-is('Change order')")
     pg.wait_for_selector("#ordpop .ocell")
     before2 = after

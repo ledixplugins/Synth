@@ -1473,10 +1473,15 @@ static void clean_engine(void) { clean_engine_of(TSEL); }
 static volatile uint16_t *const mpc_io = ui.mpc;
 #if FELUCCA_FMINI_ONLY
 static void fa_factory_extras(track_t *t, uint32_t n);   /* (fmini_app.c) */
+static uint32_t fb_count(void);                          /* (fmini_bank.c) AURA Keys: the presets in the list */
 #endif
 static void midi_pc_load(track_t *t, uint32_t n)
 {
     uint32_t e = t->eng_req % NENGINES, k;
+#if FELUCCA_FMINI_ONLY
+    if (e == ENGI_FMINI && n >= fb_count())              /* AURA Keys: an empty slot is no preset: ignored */
+        return;
+#endif
     if (e == ENGI_DRUM) {
         const param_desc_t *d = param_desc_of(e, P_E0);
         for (k = (uint32_t)d->min; k <= (uint32_t)d->max && (enum_orig(d, (int32_t)k) != (int32_t)k || n--); k++)

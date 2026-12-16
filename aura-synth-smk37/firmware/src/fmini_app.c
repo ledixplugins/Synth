@@ -588,6 +588,11 @@ static uint32_t fa_msg_until;                             /* "SAVED U05" shown u
 static char fa_msg[16];
 static const char FA_CH[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-";
 
+static uint32_t fa_sv_n(void)                             /* AURA Keys: the SAVE dialog's slots, the presets and one NEW */
+{
+    uint32_t n = fb_count();
+    return n < FMINI_NSLOT ? n + 1u : n;
+}
 static uint32_t fa_cur_slot(void)                         /* the slot the track plays (OWN: the patch it came from) */
 {
     const track_t *t = TSEL;
@@ -635,6 +640,10 @@ static void fa_sv_do(void)
 }
 static void fa_sv_press(void)                             /* SAVE in the dialog: the question, then YES writes / NO goes back */
 {
+    if (!fa_sv_conf && fa_sv_slot >= fb_count()) {      /* AURA Keys: a NEW slot loses nothing, no question */
+        fa_sv_do();
+        return;
+    }
     if (!fa_sv_conf) {
         fa_sv_conf = 1;
         fa_sv_yes = 0;
@@ -659,8 +668,11 @@ static void fa_dialog(void)
     cv_rect(12, 28, 216, 184, bgd);
     fa_slot_num(l, k);
     fa_pc_text(120, 36, &AF_M, "SAVE PRESET", FA_CR, bgd);
-    fa_pl_text(22, 62, &AF_L, l, FA_OR, bgd);                    /* every slot holds a preset: SAVE replaces it */
-    fa_pl_text(22 + text_w(&AF_L, l) + 10, 70, &AF_M, "OVERWRITE", FA_RED, bgd);
+    fa_pl_text(22, 62, &AF_L, l, FA_OR, bgd);                    /* a preset: SAVE replaces it; AURA Keys: past the list, NEW */
+    if (k >= fb_count())
+        fa_pl_text(22 + text_w(&AF_L, l) + 10, 70, &AF_M, "NEW", FA_CR, bgd);
+    else
+        fa_pl_text(22 + text_w(&AF_L, l) + 10, 70, &AF_M, "OVERWRITE", FA_RED, bgd);
     {   int32_t x = 20;                                   /* the name, letter by letter (each cell as wide as its letter), the cursor underlined */
         for (i = 0; i < 12u; i++) {
             char c[2] = {fa_sv_name[i] ? fa_sv_name[i] : ' ', 0};
@@ -723,13 +735,13 @@ static void fa_restore_dialog(void)
     cv_rect(12, 42, 216, 156, bgd);
     /* what it is about: a backup (all 200 presets), one preset's reset, or every factory preset's */
     {
-        char q[24] = "ALL 200 PRESETS";
+        char q[24] = "ALL PRESETS";                   /* (AURA Keys: the 200 slots, empty ones too) */
         const char *top = fb_rs_k == FB_RS_ALL ? "RESET ALL" : fb_rs_k == FB_NSLOT ? "OVERWRITE" : "RESET";
         if (fb_rs_k < FB_NSLOT) {
             str_cpy(q, "PRESET ", 24);
             fa_slot_num(q + 7, fb_rs_k);
         } else if (fb_rs_k == FB_RS_ALL)
-            str_cpy(q, "200 FACTORY", 24);
+            str_cpy(q, "28 FACTORY", 24);               /* AURA Keys: 000..027 */
         if (fb_rs == FB_RS_OK) {                          /* accepted: the device is writing (a backup) or has reset */
             fa_pc_text(120, 84, &AF_L, fb_rs_k == FB_NSLOT ? "RESTORING" : "RESETTING", FA_OR, bgd);
             fa_pc_text(120, 124, &AF_M, q, FA_CR, bgd);
@@ -2287,14 +2299,15 @@ static void fa_preset(int32_t s)
     track_t *t = TSEL;
     uint32_t cur, nx;
     if (fa_sv) {
-        fa_sv_slot = (uint8_t)((fa_sv_slot + FMINI_NSLOT + (s > 0 ? 1u : FMINI_NSLOT - 1u)) % FMINI_NSLOT);
+        uint32_t m = fa_sv_n();                           /* AURA Keys: the presets and the NEW slot after them */
+        fa_sv_slot = (uint8_t)((fa_sv_slot % m + m + (s > 0 ? 1u : m - 1u)) % m);
         return;                                           /* (2.5.1, the owner's: the name stays, only the slot moves) */
     }
-    /* every slot is a preset now (0..199, the same way): the one shown, or the patch the track came from (OWN) */
+    /* the presets in the list (AURA Keys: 0..fb_count()-1): the one shown, or the patch the track came from (OWN) */
     cur = t->p[P_E7] >= 0 && t->p[P_E7] < (int32_t)FMINI_NSLOT ? (uint32_t)t->p[P_E7] : fa_base % FMINI_NSLOT;
     {   /* one preset per detent, however fast they came (s: the detents since the last frame, signed); round */
-        int32_t i = ((int32_t)cur + s) % (int32_t)FMINI_NSLOT;
-        nx = (uint32_t)(i < 0 ? i + (int32_t)FMINI_NSLOT : i);
+        int32_t m = (int32_t)fb_count(), i = ((int32_t)cur % m + s) % m;
+        nx = (uint32_t)(i < 0 ? i + m : i);
     }
     t->user = 0;
     apply_preset_to(t, nx);
@@ -2719,8 +2732,8 @@ static void fa_smk_input(uint32_t pressed)
         if (fa_sv)
             fa_preset(d);
         else if (!fa_sq && !fa_ar && !fa_sc) {
-            int32_t k = (fa_pp_pend >= 0 ? fa_pp_pend : (int32_t)fa_cur_slot()) + d;
-            fa_pp_pend = (int16_t)((k + (int32_t)FMINI_NSLOT) % (int32_t)FMINI_NSLOT);
+            int32_t m = (int32_t)fb_count(), k = (fa_pp_pend >= 0 ? fa_pp_pend : (int32_t)fa_cur_slot()) % m + d;
+            fa_pp_pend = (int16_t)(((k % m) + m) % m);
             ui.force = 1;
         }
     }
@@ -2736,7 +2749,7 @@ static void fa_smk_input(uint32_t pressed)
     for (p = 0; p < SMK_NPAD; p++)
         if ((hits >> p) & 1u) {
             uint32_t k = cur / 16u * 16u + p;             /* pads 1-8 the top row: hardware pads 0..7 */
-            if (k >= FMINI_NSLOT)
+            if (k >= (fa_sv ? fa_sv_n() : fb_count()))  /* AURA Keys: only the presets in the list (SAVE: and NEW) */
                 continue;
             if (fa_sv) {                                  /* the SAVE dialog: the slot it writes */
                 fa_sv_slot = (uint8_t)k;                  /* (the name stays: 2.5.1) */
@@ -2785,7 +2798,7 @@ static void fa_smk_pads(void)
         uint32_t cur = fa_sv ? fa_sv_slot : fa_pp_pend >= 0 ? (uint32_t)fa_pp_pend : fa_cur_slot(), base = cur / 16u * 16u;
         for (p = 0; p < SMK_NPAD; p++) {
             uint32_t k = base + p;
-            if (k >= FMINI_NSLOT)
+            if (k >= (fa_sv ? fa_sv_n() : fb_count()))  /* AURA Keys: a pad past the list is dark */
                 fa_pad(p, 0, 0);
             else
                 fa_pad(p, k == cur ? 0xFFFFFFu : 0x1E50FFu, k == cur ? 256u : 20u);   /* (the owner's, 2.5.10) dim blue, the

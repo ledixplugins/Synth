@@ -22,7 +22,8 @@
 #define FMINI_POLY 4
 #endif
 #define FG_SIZE 32u
-#define FMINI_NFACTORY 200u               /* 1.14.1: the factory patches, 000..199 (eng_fmini_presets.h); the slots are the same count */
+#define FMINI_NFACTORY 28u                /* AURA Keys: the factory patches, 000..027 (eng_fmini_presets.h, tools/synth_library.json);
+                                          * the slots stay 200 (028..199 empty: INIT until a preset is saved there) */
 #define FMINI_NSLOT 200u                  /* the slots (0..199 factory: fmini_bank.c) */
 #define FMINI_OWN FMINI_NSLOT
 #define FMINI_PACKED 128u          /* the slot of an FM6 patch in a project / a user preset (eng_fm6.c) */
