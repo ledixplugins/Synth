@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# AURA Synth: draws the power-on picture assets/aura-splash.png (the family icon: dotted ring, disc, white A, amber wave).
+# AURA Keys: draws the power-on picture assets/aura-splash.png (the family icon: dotted ring, disc, white A, amber wave).
 import math, pathlib
 from PIL import Image, ImageDraw, ImageFont
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -39,6 +39,6 @@ def ctext(y, t, f, col, sp=0):
     for c in t:
         d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 ctext(172 * S, "AURA", f1, (236, 238, 241), 6 * S)
-ctext(207 * S, "SYNTH", f2, (232, 137, 12), 8 * S)
+ctext(207 * S, "KEYS", f2, (232, 137, 12), 8 * S)
 im.resize((240, 240), Image.LANCZOS).save(root / "assets" / "aura-splash.png")
 print("ok")
