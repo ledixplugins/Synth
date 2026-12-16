@@ -1,0 +1,57 @@
+# Verificação (só leitura): compila o FMini-1 2.6.8 original (ruppert/fmini-1, commit 193f47f) e o AURA Synth
+# deste branch com o mesmo compilador, e guarda os .fwsc, os .elf, as tabelas de símbolos e a desmontagem no
+# branch verifica-final-log-${{ github.run_number }}, para comparar função por função. Não publica Release.
+name: verifica-final
+on:
+  push:
+    branches: [verifica-final]
+permissions:
+  contents: write
+jobs:
+  compara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Compila os dois
+        run: |
+          set -o pipefail
+          (
+            set -ex
+            python3 -m pip install -q Pillow fonttools
+            git clone -q https://github.com/ruppert/fmini-1 ~/up
+            git -C ~/up checkout -q 193f47f39cccb9e6f3b45ba98399faa5031bc9a3
+            git -C ~/up submodule update --init --recursive
+            git -C ~/up submodule status
+            sh aura-synth-smk37/tools/get_toolchain.sh
+            for i in 1 2 3; do
+              git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+                https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+              rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+            done
+            mkdir -p /tmp/out
+            (cd ~/up && BOARD=smk37 sh build.sh)
+            (cd aura-synth-smk37 && BOARD=smk37 sh build.sh)
+            OD=~/.jieli/toolchain/common/bin/objdump
+            for p in up:$HOME/up aura:$GITHUB_WORKSPACE/aura-synth-smk37; do
+              n=${p%%:*}; d=${p#*:}
+              cp $d/build/*-smk37-*.fwsc /tmp/out/$n.fwsc
+              cp $d/build/felucca.elf /tmp/out/$n.elf
+              $OD -h $d/build/felucca.elf > /tmp/out/$n.h.txt
+              $OD -t $d/build/felucca.elf > /tmp/out/$n.t.txt
+              $OD -d $d/build/felucca.elf > /tmp/out/$n.d.txt || true
+              gzip -9 /tmp/out/$n.d.txt
+              ls $d/build > /tmp/out/$n.files.txt
+            done
+            md5sum /tmp/out/*.fwsc /tmp/out/*.elf
+          ) 2>&1 | tee /tmp/out.log
+      - name: Enviar resultado
+        if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.com
+          mkdir -p /tmp/out; cp /tmp/out.log /tmp/out/ 2>/dev/null || echo "sem log" > /tmp/out/out.log
+          git checkout -q --orphan verifica-final-log-${{ github.run_number }} && git rm -rf . -q || true; rm -rf aura-synth-smk37 smk37-fmini
+          cp /tmp/out/* . && echo "${{ job.status }} run ${{ github.run_number }} $(date -u +%FT%TZ)" > status.txt
+          git add -A && git commit -m "verifica-fmini run ${{ github.run_number }}" -q && git push origin verifica-final-log-${{ github.run_number }}
