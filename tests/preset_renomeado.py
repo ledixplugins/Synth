@@ -16,7 +16,7 @@ with sync_playwright() as p:
     conf(fav==['WORSHIP SYNTH BASS','DEEP SUB BASS'],f'favoritos migrados {fav}')
     conf(sl==['DEEP SUB BASS','WORSHIP SYNTH BASS'],f'setlist migrada {sl}')
     pg.click('.brand'); pg.wait_for_timeout(500)
-    t=pg.inner_text('#oBig'); conf(t.startswith('01') and 'WORSHIP SYNTH BASS' in t and '★' in t, f'preset nº 1 com nome novo e favorito ({t})')
+    t=pg.inner_text('#oBig'); conf(t.startswith('01') and 'WORSHIP SUB' in t, f'preset nº 1 é o WORSHIP SUB do AURA Keys ({t})')
     conf(not errs, f'sem erros na página {errs}')
     b.close()
 raise SystemExit(1 if ruins else 0)
