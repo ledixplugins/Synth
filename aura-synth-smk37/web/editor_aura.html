@@ -255,7 +255,7 @@ const TX = {
     askresetall: "Restaurar os 200 presets de fábrica (000–199)? O que está gravado neles será substituído.", busyreset: "Restaurando os presets de fábrica… não desconecte o USB.",
     resetdone: "Presets de fábrica restaurados.", resetfail: "O aparelho não conseguiu restaurar o preset.",
     bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os 200 presets…", bakdone: "Backup salvo.",
-    busyrest: "Gravando os 200 presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K4) = YES, depois BT. Qualquer botão de página cancela.",
+    busyrest: "Gravando os 200 presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.",
     restdone: "Presets restaurados.", refused: "Restauração recusada no aparelho (ou sem resposta).", restfail: "Falhou ao gravar no aparelho. Os presets gravados até aqui ficaram; refaça a restauração.",
     badbkp: "Arquivo de backup inválido.", recfail: "O aparelho não devolveu um preset.", busyread: "Lendo…", loaded: "Som carregado no aparelho.", saved: "Som salvo em arquivo." },
   en: { editor: "Editor", connect: "Connect", disconnect: "Disconnect", connecting: "Connecting…", disc: "Disconnected",
@@ -284,7 +284,7 @@ const TX = {
     askresetall: "Restore the 200 factory presets (000–199)? What is saved in them will be replaced.", busyreset: "Restoring the factory presets… do not unplug USB.",
     resetdone: "Factory presets restored.", resetfail: "The device could not restore the preset.",
     bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the 200 presets…", bakdone: "Backup saved.",
-    busyrest: "Writing the 200 presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K4) = YES, then BT. Any page button cancels.",
+    busyrest: "Writing the 200 presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K7) = YES, then BT. Any page button cancels.",
     restdone: "Presets restored.", refused: "Restore refused on the device (or no answer).", restfail: "The device refused a write. The presets written so far stay; run the restore again.",
     badbkp: "Invalid backup file.", recfail: "The device did not return a preset.", busyread: "Reading…", loaded: "Sound loaded into the device.", saved: "Sound saved to a file." },
 };
@@ -558,7 +558,7 @@ function fail(e) {
 function closePorts() {
   if (dev.inp) dev.inp.onmidimessage = null; dev.inp = dev.out = null; dev.open = false; dev.waiter = null; dev.chain = Promise.resolve();
 }
-/* the SMK-37's question on its panel: SAVE is its BT key, ALGORITHM its K4 (the port says "SMK-37" since 2.5.13) */
+/* the SMK-37's question on its panel: SAVE is its BT key, ALGORITHM its K7 (AURA) (the port says "SMK-37" since 2.5.13) */
 const waitKey = () => (dev.inp && /smk-37/i.test(dev.inp.name) ? "waitdev_smk" : "waitdev");
 const MATCH = /fm-1|fmini|felucca|smk-37/i;   /* the FM-1 ("FM-1 Midi"); the SMK-37 ("SMK-37" since 2.5.13, "FM-1 Midi" before) */
 /* the input and output of one device: two devices can share a name (an FM-1 and an SMK-37 before 2.5.13 are both "FM-1 Midi"), so the

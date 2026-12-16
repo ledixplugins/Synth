@@ -431,7 +431,7 @@ with sync_playwright() as pw:
     pg3.click("#connect")
     pg3.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
     check("a port named SMK-37 connects, and the status line says SMK-37", "SMK-37" in pg3.inner_text("#stxt"))
-    check("  .. and the panel's question names its keys: K4 and BT (not SAVE)", "BT" in pg3.evaluate("__aura.waitText()") and "SAVE" not in pg3.evaluate("__aura.waitText()"))
+    check("  .. and the panel's question names its keys: K7 and BT (not SAVE)", "K7" in pg3.evaluate("__aura.waitText()") and "BT" in pg3.evaluate("__aura.waitText()") and "SAVE" not in pg3.evaluate("__aura.waitText()"))
     br.close()
 
 proc.stdin.close(); proc.wait(timeout=5)
