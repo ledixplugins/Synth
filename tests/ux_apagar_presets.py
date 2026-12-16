@@ -15,8 +15,8 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/mng.png')
     pg.locator('#pList .prow', has_text='MEU B').locator('.star').click(); pg.locator('#pList .prow', has_text='MEU B').locator('.star').click(); pg.wait_for_timeout(200)
     print('after del B',n(), pg.evaluate("JSON.parse(localStorage.getItem('aura_user_presets_v1')).map(p=>p.name)"))
-    pg.locator('#pList .prow', has_text='ER ONE').locator('.star').click(); pg.locator('#pList .prow', has_text='ER ONE').locator('.star').click(); pg.wait_for_timeout(200)
-    print('after del ER',n(), pg.evaluate("JSON.parse(localStorage.getItem('aura_er_cache_v1')).map(p=>p.name)"))
+    # (16/12/2026) os presets ER da nuvem não entram mais na lista: os de fábrica são só os do AURA Keys
+    print('ER fora da lista:', 'ok' if pg.locator('#pList .prow', has_text='ER ONE').count()==0 else 'FALHA')
     pg.fill('#pSearch','MEU'); pg.wait_for_timeout(100)
     pg.click('#delAll'); pg.click('#delAll'); pg.wait_for_timeout(200)
     print('after bulk',n(), pg.evaluate("JSON.parse(localStorage.getItem('aura_user_presets_v1')).length"), errs)
