@@ -128,7 +128,7 @@ static void fb_fill_pre(uint32_t k, const uint8_t *rec, uint32_t n)
 /* slot k's whole state into the RAM lists: its name and its preset (its record: saved, or factory) */
 /* AURA Keys: the slots in use. A factory slot (0..FMINI_NFACTORY-1) always is; a later one only when it holds a saved
  * record that is not the empty INIT one. The list (< >, pads, SAVE) runs over 0..fb_count()-1 */
-static uint8_t fb_use[FB_NSLOT];
+static uint8_t fb_use[(FB_NSLOT + 7u) / 8u];        /* (one bit a slot: the RAM headroom check) */
 static void fb_slot_init(uint32_t k, const uint8_t *rec, uint32_t n)
 {
     const uint8_t *d = 0;
@@ -139,14 +139,17 @@ static void fb_slot_init(uint32_t k, const uint8_t *rec, uint32_t n)
     if (k < FB_NSLOT) {
         uint8_t f[FB_SLOT];
         uint32_t m = k < FMINI_NFACTORY ? 0u : fb_factory_rec(k, f);
-        fb_use[k] = (uint8_t)(k < FMINI_NFACTORY || m != n || memcmp(f, rec, n) != 0);
+        if (k < FMINI_NFACTORY || m != n || memcmp(f, rec, n) != 0)
+            fb_use[k >> 3] |= (uint8_t)(1u << (k & 7u));
+        else
+            fb_use[k >> 3] &= (uint8_t)~(1u << (k & 7u));
     }
 }
 /* the presets in the list: the factory ones and every slot up to the last one in use */
 static uint32_t fb_count(void)
 {
     uint32_t k = FB_NSLOT;
-    while (k > FMINI_NFACTORY && !fb_use[k - 1u])
+    while (k > FMINI_NFACTORY && !((fb_use[(k - 1u) >> 3] >> ((k - 1u) & 7u)) & 1u))
         k--;
     return k;
 }
