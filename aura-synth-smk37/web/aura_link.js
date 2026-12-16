@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// AURA Synth para o SMK-37: a conversa do navegador com o teclado, para o instalador e o editor.
+// AURA Keys para o SMK-37: a conversa do navegador com o teclado, para o instalador e o editor.
 //   AuraLink: acha o SMK-37 (pelo nome da porta e pela resposta de identidade do atualizador, fm1ota.js),
 //   e fala os dois protocolos do firmware AURA por SysEx: "AU" (o editor: aura_editor.h) e "AS" (o backup: kit_backup.h).
 // © 2026 Thiago R. Galvão (Ledix Plugins).

@@ -1,6 +1,6 @@
-# AURA Synth on the M-Vave SMK-37
+# AURA Keys on the M-Vave SMK-37
 
-AURA Synth also builds for the M-Vave SMK-37, a 37-key controller with the same chip as the FM-1. The FM-1 build is
+AURA Keys also builds for the M-Vave SMK-37, a 37-key controller with the same chip as the FM-1. The FM-1 build is
 unchanged; everything for the SMK-37 is behind `BOARD_SMK37`. The board layer comes from the
 [fm1-to-smk37](https://github.com/genkigenki/fm1-to-smk37) kit (genkigenki/Felucca, branch `smk37`). The decisions
 behind the mapping are in [smk37-port.yaml](smk37-port.yaml).
@@ -17,7 +17,7 @@ the connected model.
 
 ## Controls
 
-| SMK-37 | AURA Synth |
+| SMK-37 | AURA Keys |
 | --- | --- |
 | Keys F3..G5 (the middle 27) | the FM-1's 27 keys, with velocity |
 | Keys C3..E3 and G#5..C6 (the outer 10) | more notes, one each, with velocity |
@@ -63,7 +63,7 @@ What MIDI OUT sends (USB and / or TRS, as MIDI OUT says):
 - the 37 keys: their notes with velocity, on MIDI OUT CH, with the octave (OCTAVE- / OCTAVE+);
 - the 16 pads: notes 36..43 (the bottom row) and 44..51 (the top row) on channel 10, with velocity and note-off; they
   still pick presets;
-- K1..K8: CC 102..109 on MIDI OUT CH, whatever they do in AURA Synth (each encoder keeps a value 0..127 from 64; K1 is
+- K1..K8: CC 102..109 on MIDI OUT CH, whatever they do in AURA Keys (each encoder keeps a value 0..127 from 64; K1 is
   the MASTER's 0..127);
 - faders 1..4: CC 110..113 on MIDI OUT CH, whatever bank they are in;
 - the pitch wheel (pitch bend) and the mod wheel (CC1).
@@ -103,9 +103,9 @@ because the installed package keeps the keyboard's model name.
 ## Safety
 
 - The first start clears the stock firmware's settings, and any other firmware's data, in the shared data area
-  (AURA Synth's store is tagged `SMK37DATAFMINI`).
-- AURA Synth's 200 preset slots live in the user sample area (0xC2000..0xDBFFF). The stock firmware's key, knob and
-  fader mapping there is kept until AURA Synth first writes a preset; the stock marker is released before that, so the
+  (AURA Keys's store is tagged `SMK37DATAFMINI`).
+- AURA Keys's 200 preset slots live in the user sample area (0xC2000..0xDBFFF). The stock firmware's key, knob and
+  fader mapping there is kept until AURA Keys first writes a preset; the stock marker is released before that, so the
   stock firmware rebuilds its factory mapping after a return to stock.
 - The firmware never writes the keyboard's calibration, Bluetooth pairing or key areas; the flash map refuses them at
   compile time and again in the flash driver.

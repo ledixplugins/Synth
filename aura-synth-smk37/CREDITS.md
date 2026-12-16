@@ -42,9 +42,9 @@ The SMK-37 browser emulator's panel (web/emu/smk/index.html: the keyboard's draw
 the simulator of [Felucca SMK](https://github.com/ChanceTheMaker/felucca-smk) by Chance Roth
 ([ChanceTheMaker](https://github.com/ChanceTheMaker)), GPL-3.0; here it runs FMini-1 (web/emu/felucca_web.c built with BOARD_SMK37).
 
-## AURA Synth (this fork)
+## AURA Keys (this fork)
 
-AURA Synth for the SMK-37 Pro, built on FMini-1 2.6.8 (Guilherme Ruppert), © 2026 Thiago R. Galvão (Ledix Plugins), GPL-3.0-only.
-Changes against FMini-1 2.6.8: slot 000, WORSHIP BASS, the first preset of AURA Synth, fitted to AURA's engine (`tools/aura_fit.py`,
+AURA Keys for the SMK-37 Pro, built on FMini-1 2.6.8 (Guilherme Ruppert), © 2026 Thiago R. Galvão (Ledix Plugins), GPL-3.0-only.
+Changes against FMini-1 2.6.8: slot 000, WORSHIP BASS, the first preset of AURA Keys, fitted to AURA's engine (`tools/aura_fit.py`,
 `tools/synth_bank.py: aura_first`); 201 slots instead of 200; the package identity (`FIRMWARE_ID`, `tools/build.py`); the installer page
 (`web/instalar_aura.html`, `tools/make_aura_installer.py`). Everything else is FMini-1, Felucca and the SMK-37 layer, with their authors' notices.

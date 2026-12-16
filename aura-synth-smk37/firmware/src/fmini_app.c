@@ -1531,7 +1531,7 @@ static void fa_fr_dialog(void)
 
 static void fa_support_dialog(void)                      /* GLOBAL > CREDITS: the product's own screen (no QR code) */
 {
-    const char *l1 = "AURA SYNTH", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br", *l4 = "Free software, GPL-3.0";
+    const char *l1 = "AURA KEYS", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br", *l4 = "Free software, GPL-3.0";
     cv_rect(0, 0, 240, 240, FA_RGB(0, 0, 0));
     fa_ctext(120, 40, fa_fit(l1), l1, FA_OR);
     fa_ctext(120, 88, fa_fit(l2), l2, FA_RGB(255, 255, 255));

@@ -83,7 +83,7 @@ with sync_playwright() as pw:
 
     pg.click("#connect")
     pg.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
-    check("Connect: handshake, descriptors, names; status shows connected", "AURA Synth" in pg.inner_text("#stxt") and not errs)
+    check("Connect: handshake, descriptors, names; status shows connected", "AURA Keys" in pg.inner_text("#stxt") and not errs)
     check("INFO told the page the patch commands exist", pg.evaluate("__aura.S.canPatch") is True)
     check("the preset list has the 200 slots (all factory patches)", pg.evaluate("document.querySelectorAll('#preset option').length") >= 200)
     nm = pg.evaluate("__aura.S.names")
@@ -409,7 +409,7 @@ with sync_playwright() as pw:
     labels = pg2.evaluate("[...document.querySelectorAll('#port option')].map((o) => o.textContent)")
     check("two devices named FM-1 Midi, the first silent: Connect goes on to FM-1 Midi (2), and the list shows it",
           labels == ["FM-1 Midi", "FM-1 Midi (2)"] and pg2.is_visible("#port") and pg2.input_value("#port") == "FM-1 Midi (2)")
-    check("  .. the second one connects through its own output", "AURA Synth" in pg2.inner_text("#stxt") and pg2.evaluate("__aura.S.names.length") == 200 and not errs2)
+    check("  .. the second one connects through its own output", "AURA Keys" in pg2.inner_text("#stxt") and pg2.evaluate("__aura.S.names.length") == 200 and not errs2)
     pg2.click("#connect")                                               # disconnect
     pg2.wait_for_function("document.body.classList.contains('off')", timeout=5000)
     pg2.select_option("#port", "FM-1 Midi")                             # picked by hand: that port alone
@@ -419,7 +419,7 @@ with sync_playwright() as pw:
     pg2.select_option("#port", "FM-1 Midi (2)")
     pg2.click("#connect")
     pg2.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
-    check("  .. and picking FM-1 Midi (2) connects again", "AURA Synth" in pg2.inner_text("#stxt"))
+    check("  .. and picking FM-1 Midi (2) connects again", "AURA Keys" in pg2.inner_text("#stxt"))
     if errs2: print(errs2)
     pg2.close()
 
@@ -431,7 +431,7 @@ with sync_playwright() as pw:
     pg3.click("#connect")
     pg3.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
     check("a port named SMK-37 connects, and the status line says SMK-37", "SMK-37" in pg3.inner_text("#stxt"))
-    check("  .. and the panel's question names its keys: K4 and BT (not SAVE)", "BT" in pg3.evaluate("__aura.waitText()") and "SAVE" not in pg3.evaluate("__aura.waitText()"))
+    check("  .. and the panel's question names its keys: K7 and BT (not SAVE)", "K7" in pg3.evaluate("__aura.waitText()") and "BT" in pg3.evaluate("__aura.waitText()") and "SAVE" not in pg3.evaluate("__aura.waitText()"))
     br.close()
 
 proc.stdin.close(); proc.wait(timeout=5)
