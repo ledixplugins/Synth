@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-AURA Synth: Minimoog-style firmware for the M-VAVE FM-1 (a fork of [Felucca](https://github.com/hugelton/Felucca), GPL-3.0-only,
-by Leo Kuroshita). Repository: <https://github.com/ledixplugins/Synth> (branch `comercial`). Site, installer and patch editor: <https://ledixplugins.com.br/firmware/aura-synth/>.
+AURA Keys: Minimoog-style firmware for the M-VAVE FM-1 (a fork of [Felucca](https://github.com/hugelton/Felucca), GPL-3.0-only,
+by Leo Kuroshita). Repository: <https://github.com/ledixplugins/Synth> (branch `comercial`). Site, installer and patch editor: <https://ledixplugins.com.br/firmware/aura-keys/>.
 
 The long guide is [DEVELOPING.md](DEVELOPING.md) (architecture, the filter, presets, editor, tests, release, and how to start a
 new firmware from this base). Read it before changing the engine, the UI or the tests. [BUILDING.md](BUILDING.md) is the
@@ -32,7 +32,7 @@ python3 tools/preset_lab.py --wasm docs/emu/felucca.wasm --out DIR     # render 
 BOARD=smk37 [MODEL=elite|mke] ./build.sh   # build/synth-smk37[-elite|-mke]-<version>.fwsc (the SMK-37's three models)
 WASI_SDK=<wasi-sdk-25.0 dir> sh web/emu/build_wasi.sh                    # docs/emu (the FM-1 browser emulator)
 SMK=1 WASI_SDK=<wasi-sdk-25.0 dir> sh web/emu/build_wasi.sh              # docs/emu/smk (the SMK-37 browser emulator)
-python3 tools/make_aura_installer.py build/synth-smk37-<version>.fwsc <version> build/Instalar-AURA-Synth-SMK37.html  # the one-page installer;
+python3 tools/make_aura_installer.py build/synth-smk37-<version>.fwsc <version> build/Instalar-AURA-Keys-SMK37.html  # the one-page installer;
                                              # it embeds the FM-1 package and the three SMK-37 ones of the same version from build/
 ```
 

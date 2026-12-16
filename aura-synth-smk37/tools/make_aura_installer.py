@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins)
-# AURA Synth for the SMK-37 Pro: one self-contained installer page, with the firmware inside, to open in
+# AURA Keys for the SMK-37 Pro: one self-contained installer page, with the firmware inside, to open in
 # Chrome or Edge with the keyboard on USB. Joins web/ledix-fonts.css (Archivo, JetBrains Mono: OFL-1.1), web/aura.css, web/ledix-logo.png, the Felucca updater (web/fm1pkg.js, web/fm1ota.js: GPL-3.0,
 # Leo Kuroshita / Guilherme Ruppert), web/aura_link.js (finds the keyboard) and the licence text.
 #   tools/make_aura_installer.py build/synth-smk37-X.Y.Z.fwsc X.Y.Z OUT.html

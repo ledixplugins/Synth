@@ -1,4 +1,4 @@
-# Developing AURA Synth
+# Developing AURA Keys
 
 The guide for whoever (person or Claude) changes this firmware, or starts another one from it. [CLAUDE.md](CLAUDE.md) is the short
 list of rules and commands; [BUILDING.md](BUILDING.md) installs the toolchain; [web/EDITOR_PROTOCOL.md](web/EDITOR_PROTOCOL.md) is the
@@ -6,12 +6,12 @@ USB editor protocol. Facts here were read from the sources at v1.7.0; when a fil
 
 ## 1. What this is
 
-AURA Synth is firmware for the M-VAVE FM-1 that turns it into one monophonic (optionally 12-voice) synthesizer modelled after the
+AURA Keys is firmware for the M-VAVE FM-1 that turns it into one monophonic (optionally 12-voice) synthesizer modelled after the
 Minimoog Model D: three oscillators, a noise source, a mixer that overloads softly, a 24 dB/oct transistor-ladder low-pass with its
 own contour, a loudness contour, an LFO, an arpeggiator, a small sequencer, three FX buses and 200 factory patches. It is a fork of
-Felucca (many engines, a sequencer, projects); AURA Synth keeps Felucca's sound core, FX, MIDI, USB and storage and replaces the user
+Felucca (many engines, a sequencer, projects); AURA Keys keeps Felucca's sound core, FX, MIDI, USB and storage and replaces the user
 interface (`FELUCCA_FMINI_ONLY=1`: `fmini_app.c`, `ui_fmini.c`) and adds one engine (FMINI, `eng_fmini.c`). Felucca's other engines are
-still built (the regression tests render them) but AURA Synth's own screens do not offer them.
+still built (the regression tests render them) but AURA Keys's own screens do not offer them.
 
 The hardware, as the sources use it: a JieLi AC79 chip (pi32v2 core, clang 4.0.1; an optional second core), an I2S codec, a 240 x 240
 RGB565 LCD, a key matrix with 14 labelled buttons (`panel.c`: FX SCL ENV LFO EDIT GLO HOME SAVE ARP SEQ PLAY REC OCT- OCT+), seven
@@ -27,7 +27,7 @@ they do not fit).
 | `firmware/src/` | the firmware, one compilation unit: `felucca.c` includes everything, in an order that matters |
 | `firmware/src/eng_fmini.c` | the FMINI engine: oscillators, mixer, the ladder, the contours, the 32-byte patch |
 | `firmware/src/eng_fmini_presets.h`, `eng_fmini_filter.h` | **generated**: the 200 patches; the filter's tables (do not edit) |
-| `firmware/src/fmini_app.c`, `ui_fmini.c` | AURA Synth's whole UI: pages, knobs, graphs, dialogs (`fa_*`, `fmg_*`) |
+| `firmware/src/fmini_app.c`, `ui_fmini.c` | AURA Keys's whole UI: pages, knobs, graphs, dialogs (`fa_*`, `fmg_*`) |
 | `firmware/src/voice.c`, `fx.c`, `audio.c`, `mod.c` | voices and envelopes; the FX buses and the part mixer; the audio ISR; the modulation matrix |
 | `firmware/src/editor*.c`, `up_fm6.c`, `upreset.c`, `project.c`, `storage.c` | USB editor commands; user presets; projects; flash |
 | `firmware/engines/` | **git submodule** (MIT, Felucca-Engines): ANALOG LOFI TRIO WHEEL NOISE and the shared DSP. Never edited here |
@@ -163,7 +163,7 @@ with a dotted marker at it.
 `firmware/src/editor_aura.c` is the handler. The editor's tables are read from the device (`ED_DESC`), so a new value format needs a
 row in the protocol's table and a case in the editor's `shown()`.
 
-**Stored values.** User presets (`upreset.c`) have spare bytes at the end of the record for what AURA Synth added (tempo, octave, FX
+**Stored values.** User presets (`upreset.c`) have spare bytes at the end of the record for what AURA Keys added (tempo, octave, FX
 globals: `UP_*_AT`), "0 = none, as every record before". A record cannot tell which filter it was made for: from 1.7.0 on, CUTOFF
 and EMPHASIS of anything saved earlier sound different (documented in the protocol; there is no migration). If a future change
 of meaning matters to users, add a marker byte there and convert on load.
@@ -177,7 +177,7 @@ of meaning matters to users, add a marker byte there and convert on load.
 | --- | --- |
 | `fmini_filter_test.c` | the ladder against the hardware numbers (section 5) |
 | `fmini_app_test.c` | every page, SAVE / PRESETS over the 200 patches and user patches, each patch's ARP / LFO / FX / LEVEL / octave |
-| `fmini_fx_test.c` | the AURA Synth FX: reverb, delay and chorus types, TUBE drive, bypass at 0 |
+| `fmini_fx_test.c` | the AURA Keys FX: reverb, delay and chorus types, TUBE drive, bypass at 0 |
 | `editor_test.c`, `web/test_editor_aura.py` | the editor handler; the editor page against the real C handler in Chromium |
 | `ui_render.c` | every screen in every palette: lint (clipped, overlapping text), alignment by ink, a PNG sheet in `build/ui_new/` |
 | `regress.c` + `golden.txt`, `cpu_baseline.txt`, `target_budget.*` | render hashes of every engine and preset (the 200 FMINI ones are current in the default build; the `FELUCCA_CPU2=0` build differs for 41, see CLAUDE.md); level, DC, voices; CPU: the host's instruction counter may be missing (it was, in the sandbox: the budget is then not checked), the **static loop-instruction count** of the render functions in the chip's disassembly is always checked (+10 %) |

@@ -82,7 +82,7 @@ Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`, `c
 `FELUCCA_USB_LAYOUT` (`0` to `3`, default `0`) picks other USB descriptor layouts for testing; see
 `firmware/src/usb.c`.
 
-Target board: `BOARD=smk37 ./build.sh` (or `./build.sh --board smk37`) builds AURA Synth for the
+Target board: `BOARD=smk37 ./build.sh` (or `./build.sh --board smk37`) builds AURA Keys for the
 M-Vave SMK-37 (beta): `-DBOARD_SMK37=1` for the app and the update loader, identity `SMK-37 Pro_900` (release
 `SMK-37 Pro_9XY`), the SMK flash layout (PRCT 0x9D000, the stock region table with USRTRIM / USRFLASH) and the
 package `build/synth-smk37-<version>.fwsc`. `MODEL=elite` or `MODEL=mke` builds the same firmware under the SMK-37
@@ -105,7 +105,7 @@ keeps the flash's storage sectors (projects, user presets, settings) in the brow
 MIDI out, the editor, updates), TRS MIDI and the user sample slots. A build of it is on the site:
 <https://hugelton.github.io/Felucca/webapp/try/>.
 
-AURA Synth's browser build (`docs/emu/`, linked from the site; firmware = `FELUCCA_FMINI_ONLY`) needs no Emscripten:
+AURA Keys's browser build (`docs/emu/`, linked from the site; firmware = `FELUCCA_FMINI_ONLY`) needs no Emscripten:
 `WASI_SDK=/path/to/wasi-sdk web/emu/build_wasi.sh` compiles the same `felucca_web.c` with wasi-sdk
 (`web/emu/wasi_shim/` stubs the few POSIX headers) into an import-free reactor module.
 

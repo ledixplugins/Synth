@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AURA Synth para o SMK-37 Pro · Instalador</title>
+<title>AURA Keys para o SMK-37 Pro · Instalador</title>
 <!-- SPDX-License-Identifier: GPL-3.0-only
-     Instalador do firmware AURA Synth para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
+     Instalador do firmware AURA Keys para o M-Vave SMK-37 Pro. © 2026 Thiago R. Galvão (Ledix Plugins).
      O protocolo de atualização por USB-MIDI (fm1ota.js) e a leitura do pacote (fm1pkg.js) são do Felucca,
      © 2026 Leo Kuroshita (Hügelton Instruments), GPL-3.0. Gerado por smk37/tools/make_aura_installer.py. -->
 <style>/*@@CSS@@*/
@@ -22,10 +22,10 @@
 </head>
 <body>
 <main>
-  <nav class="lnav" aria-label="AURA Synth"><a class="lbrand" href="https://ledixplugins.com.br/firmware/aura-synth/"><img src="/*@@LOGO@@*/" width="46" height="24" alt=""><b>LEDIX</b><i aria-hidden="true"></i><span>AURA Synth Instalador</span></a>
-    <span class="llinks"><a class="back" href="https://ledixplugins.com.br/firmware/aura-synth/">Voltar</a><a href="https://ledixplugins.com.br/firmware/aura-synth/editor/">Editor</a><a href="https://ledixplugins.com.br/firmware/aura-synth/manual/">Manual</a></span>
-    <a class="ldl" href="https://ledixplugins.com.br/firmware/aura-synth/aura-synth-/*@@VER@@*/-smk37.fwsc" download>Baixar firmware</a></nav>
-  <header class="hero"><p class="kick">Firmware · M-Vave SMK-37 Pro</p><h1>Instalador <span>AURA Synth</span></h1>
+  <nav class="lnav" aria-label="AURA Keys"><a class="lbrand" href="https://ledixplugins.com.br/firmware/aura-keys/"><img src="/*@@LOGO@@*/" width="46" height="24" alt=""><b>LEDIX</b><i aria-hidden="true"></i><span>AURA Keys Instalador</span></a>
+    <span class="llinks"><a class="back" href="https://ledixplugins.com.br/firmware/aura-keys/">Voltar</a><a href="https://ledixplugins.com.br/firmware/aura-keys/editor/">Editor</a><a href="https://ledixplugins.com.br/firmware/aura-keys/manual/">Manual</a></span>
+    <a class="ldl" href="https://ledixplugins.com.br/firmware/aura-keys/aura-keys-/*@@VER@@*/-smk37.fwsc" download>Baixar firmware</a></nav>
+  <header class="hero"><p class="kick">Firmware · M-Vave SMK-37 Pro</p><h1>Instalador <span>AURA Keys</span></h1>
     <p>Três passos, uns 2 minutos. Use o Chrome ou o Edge no computador, com o teclado ligado pelo cabo USB.</p></header>
   <div class="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">INSTALADOR · SMK-37 PRO</b><span id="oSub">FIRMWARE /*@@VER@@*/ · NENHUM TECLADO CONECTADO</span></div></div>
 
@@ -39,8 +39,8 @@
     <section class="panel">
       <div class="sec-t"><span class="step" id="s3">2</span>Firmware</div>
       <div class="fw">
-        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Synth /*@@VER@@*/</b> <span class="muted">(incluso nesta página · <span id="sha"></span>)</span></label>
-        <label><input type="radio" name="fw" value="file"> Outro arquivo .fwsc <span class="muted">(o firmware AURA Synth para o SMK-37 Pro)</span></label>
+        <label><input type="radio" name="fw" value="aura" checked> <b>AURA Keys /*@@VER@@*/</b> <span class="muted">(incluso nesta página · <span id="sha"></span>)</span></label>
+        <label><input type="radio" name="fw" value="file"> Outro arquivo .fwsc <span class="muted">(o firmware AURA Keys para o SMK-37 Pro)</span></label>
         <div class="row" id="fileRow" hidden><label class="hw sm">Escolher arquivo<input type="file" id="fwFile" accept=".fwsc"></label><span class="status" id="fwSt">Nenhum arquivo escolhido.</span></div>
       </div>
       <p class="note">Para voltar ao som de fábrica, use o atualizador oficial da M-Vave (M-UPGRADE) com o arquivo do SMK-37 Pro do site da M-Vave.</p>
@@ -69,7 +69,7 @@
   </div>
 
   <div class="foot">
-    AURA Synth para o SMK-37 Pro © 2026 Ledix Plugins, de Thiago R. Galvão. Firmware livre (GPL-3.0); os créditos e a licença completa estão no código-fonte.<br>
+    AURA Keys para o SMK-37 Pro © 2026 Ledix Plugins, de Thiago R. Galvão. Firmware livre (GPL-3.0); os créditos e a licença completa estão no código-fonte.<br>
     Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">github.com/ledixplugins/Synth (pasta aura-synth-smk37)</a>. O código JavaScript desta página está nela, sem compactação.
     <details style="margin-top:8px"><summary>Licença GPL-3.0</summary><pre>/*@@GPL@@*/</pre></details>
   </div>
@@ -98,7 +98,7 @@ async function loadAura() {
   if (await sha256hex(bytes) !== PKG_SHA) throw new Error("a página está corrompida (a impressão digital do firmware não confere): baixe de novo");
   const p = new Package(bytes);
   if (!/^SMK-37 Pro_9\d\d$/.test(p.product)) throw new Error("pacote inesperado: " + p.product);
-  aura = { product: p.product, image: logicalImage(bytes), name: "AURA Synth " + PKG_VER };
+  aura = { product: p.product, image: logicalImage(bytes), name: "AURA Keys " + PKG_VER };
   $("sha").textContent = "SHA-256 " + PKG_SHA.slice(0, 12) + "…";
   log(`pacote incluso ${p.product} ${PKG_VER} sha256 ${PKG_SHA}`);
 }
@@ -130,7 +130,7 @@ async function find() {
     else if (/_000$/.test(device.text)) say("dev", "Conectado no modo de resgate. Pode instalar.", "ok");
     else if (/_0\d\d$/.test(device.text)) say("dev", `Conectado. O teclado está com o firmware de fábrica da M-Vave (${device.text}).`, "ok");
     else say("dev", `Conectado: ${device.text}.`, "ok");
-    oled("SMK-37 PRO CONECTADO", (isAura(device) ? "AURA SYNTH · " : "") + device.text, onSmk(device) && !isLoader(device) ? "on" : "warn");
+    oled("SMK-37 PRO CONECTADO", (isAura(device) ? "AURA KEYS · " : "") + device.text, onSmk(device) && !isLoader(device) ? "on" : "warn");
     if (isAura(device)) link.open(r.port);
   } catch (e) { say("dev", e.message, "bad"); }
   refresh();
