@@ -126,6 +126,9 @@ static void fb_fill_pre(uint32_t k, const uint8_t *rec, uint32_t n)
 }
 
 /* slot k's whole state into the RAM lists: its name and its preset (its record: saved, or factory) */
+/* AURA Keys: the slots in use. A factory slot (0..FMINI_NFACTORY-1) always is; a later one only when it holds a saved
+ * record that is not the empty INIT one. The list (< >, pads, SAVE) runs over 0..fb_count()-1 */
+static uint8_t fb_use[FB_NSLOT];
 static void fb_slot_init(uint32_t k, const uint8_t *rec, uint32_t n)
 {
     const uint8_t *d = 0;
@@ -133,6 +136,19 @@ static void fb_slot_init(uint32_t k, const uint8_t *rec, uint32_t n)
     if (fr_find(rec, n, FR_NAME, &d, &l))
         fb_set_name(k, d, l);
     fb_fill_pre(k, rec, n);
+    if (k < FB_NSLOT) {
+        uint8_t f[FB_SLOT];
+        uint32_t m = k < FMINI_NFACTORY ? 0u : fb_factory_rec(k, f);
+        fb_use[k] = (uint8_t)(k < FMINI_NFACTORY || m != n || memcmp(f, rec, n) != 0);
+    }
+}
+/* the presets in the list: the factory ones and every slot up to the last one in use */
+static uint32_t fb_count(void)
+{
+    uint32_t k = FB_NSLOT;
+    while (k > FMINI_NFACTORY && !fb_use[k - 1u])
+        k--;
+    return k;
 }
 
 #if FELUCCA_FLASH

@@ -21,7 +21,12 @@ Decisão do Thiago (15/12/2026): o que é do AURA são só estas partes. Nada ma
 6. **Editor** (`web/editor_aura.html`): identidade visual do AURA e renomear preset dentro de "Alterar ordem" (só o nome
    muda; a gravação é conferida byte a byte, preset por preset).
 
-Presets: 200, 000 a 199. Trocar de preset: botões `<` `>` e os 16 pads.
+7. **Lista de presets que cresce** (16/12/2026): a fábrica são só os 28 presets 000 a 027 (`FMINI_NFACTORY` 28). O aparelho
+   continua com 200 posições de memória (mesmo formato de backup e de editor), mas `<` `>`, os pads, o Program Change e a
+   lista do editor só passam pelos presets em uso (`fb_count`: os de fábrica e cada posição até a última gravada). No SAVE a
+   posição logo depois do último aparece como **NEW** e grava sem pergunta; a lista cresce. FACTORY RESET volta aos 28.
+
+Presets: 28 de fábrica (000 a 027) mais os que o usuário criar (028 em diante). Trocar de preset: botões `<` `>` e os 16 pads.
 Biblioteca de fábrica: a lista do próprio Thiago (backup de 16/12/2026), em `tools/synth_library.json`; `python3 tools/gen_synth_presets.py`
 gera `firmware/src/eng_fmini_presets.h` e os nomes do editor a partir dela. Cada slot guarda os mesmos bytes do backup (patch,
 extras, parâmetros e o bloco PRESET: mod wheel e releases em `FMINI_PS`). O motor de som não muda.

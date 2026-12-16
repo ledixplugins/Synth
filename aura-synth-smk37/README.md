@@ -1,7 +1,7 @@
 # AURA Keys, firmware para o M-Vave SMK-37 Pro
 
-Firmware livre (GPL-3.0) do AURA Keys, da Ledix Plugins, para o teclado M-Vave SMK-37 Pro: sintetizador com 200 presets de
-fábrica, arpejador, efeitos e o painel de knobs do AURA.
+Firmware livre (GPL-3.0) do AURA Keys, da Ledix Plugins, para o teclado M-Vave SMK-37 Pro: sintetizador com 28 presets de
+fábrica (e espaço para os seus), arpejador, efeitos e o painel de knobs do AURA.
 
 - Site, instalador e editor: <https://ledixplugins.com.br/firmware/aura-keys/>
 - Instalador e editor também ficam nos arquivos de cada [Release](../../releases) (`aura-vX.Y.Z`).

@@ -258,17 +258,17 @@ const TX = {
     noeng: "A trilha 1 não está com o motor do AURA Keys.", lost: "A conexão com o aparelho foi perdida.", timeout: "O aparelho não respondeu.",
     badfile: "Arquivo de som inválido.", rnd: "Aleatorizar", amt: "Variação", abcopy: "Copiar A → B", abcopyb: "Copiar B → A", abtip: "Alterna entre dois ajustes para comparar",
     lib: "PRESETS", libload: "Carregar", libempty: "— vazio —", libtitle: "Backup", indiv: "Restaurar Presets individuais:",
-    order: "Ordem dos presets", ordhint: "Arraste um preset para a nova posição. Para mover uma sequência, clique no primeiro e Shift+clique no último, e arraste. Salvar no dispositivo grava os 200 nessa ordem (confirme no painel). A categoria de cada um (o filtro do aparelho) continua a da posição antiga.",
+    order: "Ordem dos presets", ordhint: "Arraste um preset para a nova posição. Para mover uma sequência, clique no primeiro e Shift+clique no último, e arraste. Salvar no dispositivo grava os presets nessa ordem (confirme no painel). A categoria de cada um (o filtro do aparelho) continua a da posição antiga.",
     n_site: "Site do AURA Keys", n_don: "", n_back: "Voltar", n_inst: "Instalador", n_man: "Manual", n_dl: "Baixar firmware",
     mng: "Gerenciar Presets", ordbtn: "Alterar ordem", ordclose: "Fechar", orddiscard: "Descartar a nova ordem?",
-    ordsave: "Salvar no dispositivo", ordundo: "Desfazer ordem", askorder: "Gravar os 200 presets nesta ordem no aparelho? Os presets atuais serão substituídos.",
-    busyorder: "Gravando os 200 presets na nova ordem… não desconecte o USB.", orderdone: "Ordem gravada no aparelho.", ordnochange: "A ordem não mudou.", ordren: "Renomear", ordrensel: "Selecione um preset para renomear.", ordrenhint: "Para mudar o nome de um preset, clique duas vezes nele (ou selecione e use Renomear), digite e tecle Enter: de 1 a 12 caracteres, A–Z, 0–9, espaço e hífen. Só o nome muda; o som, os ajustes e a categoria ficam iguais. O novo nome é gravado ao salvar no dispositivo.", renfail: "Não deu para trocar só o nome de um preset: nada foi gravado.", ordverify: "Conferindo os 200 presets gravados…", verfail: "A conferência achou diferença no preset %k: confira esse preset.", orddone2: "Ordem gravada no aparelho e conferida, preset por preset.",
-    ordnone: "Para reordenar é preciso ler os 200 presets do aparelho (firmware mais novo).",
+    ordsave: "Salvar no dispositivo", ordundo: "Desfazer ordem", askorder: "Gravar os presets nesta ordem no aparelho? Os presets atuais serão substituídos.",
+    busyorder: "Gravando os presets na nova ordem… não desconecte o USB.", orderdone: "Ordem gravada no aparelho.", ordnochange: "A ordem não mudou.", ordren: "Renomear", ordrensel: "Selecione um preset para renomear.", ordrenhint: "Para mudar o nome de um preset, clique duas vezes nele (ou selecione e use Renomear), digite e tecle Enter: de 1 a 12 caracteres, A–Z, 0–9, espaço e hífen. Só o nome muda; o som, os ajustes e a categoria ficam iguais. O novo nome é gravado ao salvar no dispositivo.", renfail: "Não deu para trocar só o nome de um preset: nada foi gravado.", ordverify: "Conferindo os 200 presets gravados…", verfail: "A conferência achou diferença no preset %k: confira esse preset.", orddone2: "Ordem gravada no aparelho e conferida, preset por preset.",
+    ordnone: "Para reordenar é preciso ler os presets do aparelho (firmware mais novo).",
     resetall: "Restaurar todos os presets de fábrica", resetone: "Restaurar", askreset: "Restaurar o preset %n para o de fábrica? O que está gravado nele será substituído.",
-    askresetall: "Restaurar os 200 presets de fábrica (000–199)? O que está gravado neles será substituído.", busyreset: "Restaurando os presets de fábrica… não desconecte o USB.",
+    askresetall: "Restaurar os 28 presets de fábrica (000–027)? O que está gravado neles será substituído e os presets criados depois deles serão apagados.", busyreset: "Restaurando os presets de fábrica… não desconecte o USB.",
     resetdone: "Presets de fábrica restaurados.", resetfail: "O aparelho não conseguiu restaurar o preset.",
-    bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os 200 presets…", bakdone: "Backup salvo.",
-    busyrest: "Gravando os 200 presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.",
+    bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os presets…", bakdone: "Backup salvo.",
+    busyrest: "Gravando os presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.",
     restdone: "Presets restaurados.", refused: "Restauração recusada no aparelho (ou sem resposta).", restfail: "Falhou ao gravar no aparelho. Os presets gravados até aqui ficaram; refaça a restauração.",
     badbkp: "Arquivo de backup inválido.", recfail: "O aparelho não devolveu um preset.", busyread: "Lendo…", loaded: "Som carregado no aparelho.", saved: "Som salvo em arquivo." },
   en: { editor: "Editor", connect: "Connect", disconnect: "Disconnect", connecting: "Connecting…", disc: "Disconnected",
@@ -287,17 +287,17 @@ const TX = {
     noeng: "Track 1 is not on the AURA Keys engine.", lost: "The connection to the device was lost.", timeout: "The device did not answer.",
     badfile: "Invalid sound file.", rnd: "Randomize", amt: "Amount", abcopy: "Copy A → B", abcopyb: "Copy B → A", abtip: "Switch between two settings to compare",
     lib: "PRESETS", libload: "Load", libempty: "— empty —", libtitle: "Backup", indiv: "Restore individual presets:",
-    order: "Preset order", ordhint: "Drag a preset to its new place. To move a run, click the first one, Shift+click the last one, and drag. Save to device writes the 200 in that order (confirm on the panel). Each one's category (the device's filter) stays with its old slot.",
+    order: "Preset order", ordhint: "Drag a preset to its new place. To move a run, click the first one, Shift+click the last one, and drag. Save to device writes them in that order (confirm on the panel). Each one's category (the device's filter) stays with its old slot.",
     n_site: "AURA Keys website", n_don: "", n_back: "Back", n_inst: "Installer", n_man: "Manual", n_dl: "Download firmware",
     mng: "Manage presets", ordbtn: "Change order", ordclose: "Close", orddiscard: "Discard the new order?",
-    ordsave: "Save to device", ordundo: "Undo order", askorder: "Write the 200 presets in this order to the device? The current presets will be replaced.",
-    busyorder: "Writing the 200 presets in the new order… do not unplug USB.", orderdone: "Order saved to the device.", ordnochange: "The order has not changed.", ordren: "Rename", ordrensel: "Select a preset to rename.", ordrenhint: "To change a preset's name, double-click it (or select it and press Rename), type and press Enter: 1 to 12 characters, A–Z, 0–9, space and hyphen. Only the name changes; the sound, the settings and the category stay the same. The new name is written when you save to the device.", renfail: "Could not change a preset's name alone: nothing was written.", ordverify: "Checking the 200 written presets…", verfail: "The check found a difference in preset %k: check that preset.", orddone2: "Order saved to the device and checked, preset by preset.",
-    ordnone: "Reordering needs the 200 presets read from the device (newer firmware).",
+    ordsave: "Save to device", ordundo: "Undo order", askorder: "Write the presets in this order to the device? The current presets will be replaced.",
+    busyorder: "Writing the presets in the new order… do not unplug USB.", orderdone: "Order saved to the device.", ordnochange: "The order has not changed.", ordren: "Rename", ordrensel: "Select a preset to rename.", ordrenhint: "To change a preset's name, double-click it (or select it and press Rename), type and press Enter: 1 to 12 characters, A–Z, 0–9, space and hyphen. Only the name changes; the sound, the settings and the category stay the same. The new name is written when you save to the device.", renfail: "Could not change a preset's name alone: nothing was written.", ordverify: "Checking the 200 written presets…", verfail: "The check found a difference in preset %k: check that preset.", orddone2: "Order saved to the device and checked, preset by preset.",
+    ordnone: "Reordering needs the presets read from the device (newer firmware).",
     resetall: "Restore all factory presets", resetone: "Restore", askreset: "Restore preset %n to its factory preset? What is saved in it will be replaced.",
-    askresetall: "Restore the 200 factory presets (000–199)? What is saved in them will be replaced.", busyreset: "Restoring the factory presets… do not unplug USB.",
+    askresetall: "Restore the 28 factory presets (000–027)? What is saved in them will be replaced and the presets made after them will be erased.", busyreset: "Restoring the factory presets… do not unplug USB.",
     resetdone: "Factory presets restored.", resetfail: "The device could not restore the preset.",
-    bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the 200 presets…", bakdone: "Backup saved.",
-    busyrest: "Writing the 200 presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K7) = YES, then BT. Any page button cancels.",
+    bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the presets…", bakdone: "Backup saved.",
+    busyrest: "Writing the presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K7) = YES, then BT. Any page button cancels.",
     restdone: "Presets restored.", refused: "Restore refused on the device (or no answer).", restfail: "The device refused a write. The presets written so far stay; run the restore again.",
     badbkp: "Invalid backup file.", recfail: "The device did not return a preset.", busyread: "Reading…", loaded: "Sound loaded into the device.", saved: "Sound saved to a file." },
 };
@@ -545,7 +545,7 @@ function refreshOne(c) { for (const x of ctl) if (x.c === c || (x.c.k === "glide
 function refreshAll() {
   ctl.forEach((x) => x.upd());
   const pr = document.getElementById("preset");
-  if (S.slot < S.names.length) pr.value = S.slot; else pr.value = "own";
+  if (S.slot < nUse()) pr.value = S.slot; else pr.value = "own";
 }
 function tabs() {
   const nav = document.getElementById("tabs"); nav.textContent = "";
@@ -704,9 +704,16 @@ async function readNames() {
     const got = S.names.filter(Boolean).length;            /* (firmware up to 1.7.1 cut the reply at 664 bytes: about 72 of the 100 names) */
     if (got < n) msg(T("nonames", { n: got })); }
 }
+/* AURA Keys: the presets in use, as on the device (< >, pads): the factory ones (000..027) and every slot up to the last
+ * one saved; an empty slot is named INIT and is not listed */
+function nUse() {
+  let n = S.names.length;
+  while (n > FACTORY_N && (S.names[n - 1] || "INIT") === "INIT") n--;
+  return Math.min(n, S.names.length);
+}
 function fillPreset() {
   const pr = $("preset"); pr.textContent = "";
-  S.names.forEach((n, i) => { const o = document.createElement("option"); o.value = i; o.textContent = String(i).padStart(3, "0") + "  " + n; pr.append(o); });
+  S.names.slice(0, nUse()).forEach((n, i) => { const o = document.createElement("option"); o.value = i; o.textContent = String(i).padStart(3, "0") + "  " + n; pr.append(o); });
   const o = document.createElement("option"); o.value = "own"; o.textContent = "— OWN —"; o.hidden = true; pr.append(o);
 }
 
@@ -721,7 +728,7 @@ async function pull(force) {
   for (let k = 0; k < pc; k++) S.p.push(rv(d, 2 + 2 * k));
   for (let k = 0; k < gc; k++) S.g.push(rv(d, 2 + 2 * pc + 2 * k));
   S.slot = S.p[S.pe0 + 7];
-  if (S.slot < S.names.length && !pending.size) cur = S.slot;
+  if (S.slot < nUse() && !pending.size) cur = S.slot;
   if (S.canPatch) {
     const r = await req(CMD.SYNTH_GET, [0, 0]);
     if (r[2] === 0) { S.patch = r.slice(3, 3 + FG.SIZE); if (S.extras && r.length > 37) S.oct = r[37] - 4; }   /* (protocol 3: the SLOT is two bytes, r[35..36]) */
@@ -742,13 +749,13 @@ function stopPoll() { clearInterval(pollTimer); pollTimer = 0; }
 /* presets */
 let cur = 0;                                   /* the patch the page last asked for (so ◀ ◀ in a row counts twice) */
 async function loadPreset(k) {
-  if (!(k >= 0 && k < S.names.length)) return;
+  if (!(k >= 0 && k < nUse())) return;
   cur = k; touch.until = Date.now() + 800;
   try { await req(CMD.PRESET, [S.synth, k & 127, k >> 7], 1500); await sleep(60); await pull(true); } catch (e) { fail(e); }
 }
 $("preset").addEventListener("change", (e) => loadPreset(+e.target.value));
-$("prev").addEventListener("click", () => loadPreset((cur + S.names.length - 1) % S.names.length));
-$("next").addEventListener("click", () => loadPreset((cur + 1) % S.names.length));
+$("prev").addEventListener("click", () => loadPreset((cur % nUse() + nUse() - 1) % nUse()));
+$("next").addEventListener("click", () => loadPreset((cur % nUse() + 1) % nUse()));
 $("connect").addEventListener("click", () => { if (dev.open) { stopPoll(); closePorts(); setStatus(false, T("disc")); $("connect").textContent = T("connect"); } else connect(); });
 $("port").addEventListener("change", () => { $("port").dataset.user = "1"; });
 
@@ -880,8 +887,8 @@ async function buildLib() {
   g2.append(r1, mk("p", "", T("indiv")), r2);
   panel.append(g0, g1, g2);
 }
-const FACTORY_N = 200;                                 /* the factory presets: 000..199 */
-const FACTORY_NAMES = ["WORSHIP SUB", "SUB BASS", "SUB SINE", "MINI BASS", "FUZZ BASS", "MOOG BASS", "MINIMOOG SB", "SUBPADSYNTH", "SUB DROP", "VIRUSS BASS", "SUB SZA", "FINESS BASS", "PARTY", "PYT BASS", "AINT NOBODY", "LIKE A BOY", "HONEY MARIAH", "PRAYER", "TUBE BASS", "REESE", "WANNA BE S", "WONDER BASS", "WOBBLE", "HONEY SUB", "ROUND 808", "STEP BASS", "I FEEL ARP", "MINI LEAD", "PAD SWELL", "PLUCK ARP", "SINE SOLO", "SPACE DRONE", "CS-80 BRASS", "LUSH STRINGS", "AURA ATMOS", "UFO", "EMERSON", "NUMAN", "HAMMER", "FIFTHS", "RAVE ARP", "ACID LEAD", "PULSE HERO", "TITAN", "GROWL", "MOOG FLUTE", "G-FUNK", "MEGA LEAD", "BANKS", "OBOE", "SOLO VIOLIN", "DREAMER", "WHISTLE", "MELLOW PULSE", "SAX LEAD", "CHAMELEON", "WOBBLE BASS", "OCTAVE PUMP", "SEQ BASS", "RUBBER", "SOLINA", "WARM PAD", "JUNO PWM", "MOOG BRASS", "CHOIR", "SWEEP PAD", "ANGELS", "ECLIPSE", "PULSE PAD", "CELLOS", "AIR PAD", "JUMP BRASS", "TRUMPET", "FRENCH HORN", "BRASS STAB", "BRASS SWELL", "HORN RIFF", "TROMBONE", "FLUGEL", "FANFARE", "PLUCK SAW", "MARIMBA", "KALIMBA", "FUNK ARP", "NYLON", "STEELDRUM", "8-BIT ARP", "PIZZICATO", "POP PLUCK", "HARP", "CLAVINET", "PIPE ORGAN", "SYNTH PIANO", "HARPSICHORD", "VIBES", "WURLY", "TUBULAR", "MUSIC BOX", "ACCORDION", "FARFISA", "DARK DRONE", "STAR DUST", "ALIEN CHOIR", "GLASS HARP", "NORTHERN SKY", "PULSAR", "IRON DRONE", "GHOST SEQ", "HORROR", "SINGING BOWL", "JET SWEEP", "THUNDER", "WIND", "SIREN", "TELEPHONE", "POWER UP", "LASER ZAP", "HELICOPTER", "ROBOT", "CALM SEA", "SUNRISE", "NIGHT SWIM", "GLASS ARP", "VELVET EP", "TIN WHISTLE", "BRASS RISE", "STACCATO", "MONO SYNC", "SOUL KEYS", "OVERDRIVE", "MACHINE", "SAW WALL", "STRIKE", "BIG HOOK", "ANGRY BUZZ", "CRUNCH", "CONTROL", "SIREN LEAD", "MOSQUITO", "MELLOW MAN", "FLUTE SOFT", "HONEY LEAD", "MOONLIGHT", "SOFT CLAR", "VOICE OOH", "WARM SQR", "SILK PAD LD", "BELL LEAD", "DREAM FLUTE", "RUBBER SUB", "OCTAVE PLK", "REED BASS", "DOUBLE SAW", "PLUCK BASS", "VELVET PAD", "AURORA", "MIST STR", "SWELL PAD", "OBOE PAD", "CHOIR SOFT", "HEAVEN", "GLOW PAD", "MIDNIGHT ST", "BREATHE", "BIG BRASS", "MUTE TRP", "SAX BRASS", "STAB 2", "HORN SECT", "SYNTH HORN", "POWER BRS", "MUTED HRN", "OCT BRASS", "BRASS DRONE", "HARP 2", "KOTO", "MARIMBA 2", "CLAV FUNK", "STEEL PLUCK", "ACOUSTIC", "TICK PLK", "BANJO", "PLUCK ARP 2", "CHIME BOX", "CLAV SOFT", "WURLI 2", "HARPSI 2", "DRAWBAR", "E.PIANO", "MELLOTRON", "MALLET KEY", "CHORUS EP", "HAMMOND", "DEEP SWELL 2", "GHOST CHOIR", "PULSE DRONE", "OCEAN", "STARFIELD", "MOTHER", "STATIC"];   /* the 200 factory names, in slot order (tools/aura_bank.py; regenerate when the bank changes) */
+const FACTORY_N = 28;                                  /* AURA Keys: the factory presets, 000..027 (the device keeps 200 slots) */
+const FACTORY_NAMES = ["WORSHIP SUB", "SUB BASS", "SUB SINE", "MINI BASS", "FUZZ BASS", "MOOG BASS", "MINIMOOG SB", "SUBPADSYNTH", "SUB DROP", "VIRUSS BASS", "SUB SZA", "FINESS BASS", "PARTY", "PYT BASS", "AINT NOBODY", "LIKE A BOY", "HONEY MARIAH", "PRAYER", "TUBE BASS", "REESE", "WANNA BE S", "WONDER BASS", "WOBBLE", "HONEY SUB", "ROUND 808", "STEP BASS", "I FEEL ARP", "MINI LEAD"];   /* the 200 factory names, in slot order (tools/aura_bank.py; regenerate when the bank changes) */
 async function fmReset(k) {
   const r = await req(CMD.SYNTH_RESET, [k & 127, k >> 7], 8000);
   if (r[2] !== 0) throw bad("resetfail");
@@ -957,7 +964,7 @@ const recRest = (rec) => (recBlocks(rec) || []).filter(([t]) => t !== 1).map(([t
 function orderOpen() {
   if (!S.canPatch) return;
   if (S.names.length !== 200) { msg(T("ordnone"), true); return; }
-  if (!ord || ord.length !== S.names.length) { ord = S.names.map((_, i) => i); onames = {}; }
+  if (!ord || ord.length !== nUse()) { ord = S.names.slice(0, nUse()).map((_, i) => i); onames = {}; }
   osel.clear(); oanchor = -1;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const mkb = (text, fn, cls) => { const b = el("button", cls || "btn", text); b.addEventListener("click", fn); return b; };
@@ -971,7 +978,7 @@ function orderOpen() {
     grid.append(c);
   }
   const undo = () => {
-    ord = S.names.map((_, i) => i); onames = {}; osel.clear(); oanchor = -1;
+    ord = S.names.slice(0, nUse()).map((_, i) => i); onames = {}; osel.clear(); oanchor = -1;
     for (const c of grid.children) c.lastChild.textContent = S.names[+c.dataset.slot] || "—";
     orderPaint(grid);
   };
@@ -1097,7 +1104,7 @@ async function saveOrder() {
       const r = recWithName(recs[k], onames[k]);
       if (!r || r.length > 128 || recRest(r) !== recRest(recs[k])) throw bad("renfail");
       return r;
-    });
+    }).concat(recs.slice(ord.length));                  /* (AURA Keys: the empty slots after the list stay as they are) */
     await writeAll(out, T("busyorder"));
     /* the check: the 200 records read back from the device are the ones written, byte for byte */
     const back = await withBusy(T("ordverify"), async () => {

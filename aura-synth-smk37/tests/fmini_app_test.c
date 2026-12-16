@@ -122,23 +122,23 @@ int main(int argc, char **argv)
     fa_draw();
     dump(dir, 11);
     {   /* SAVE: a user preset in the first free slot, found again by PRESETS; the bank is mostly mono, its pads, keys and plucks poly */
-        apply_preset_to(TSEL, 5);                       /* SAVE writes the slot being played (150: a factory slot, saved over) */
-        TSEL->p[P_E7] = 150;
+        apply_preset_to(TSEL, 5);                       /* SAVE writes the slot being played (020: a factory slot, saved over) */
+        TSEL->p[P_E7] = 20;
         fmini_poll();
         fa_gl_close(); fa_ar = 0; fa_sc = 0; fa_sq = 0; fmg_fx = 0;   /* the SAVE dialog alone on the screen */
         fa_sv_open();
-        if (!fa_sv || fa_sv_slot != 150) { printf("save: open\n"); return 1; }
+        if (!fa_sv || fa_sv_slot != 20) { printf("save: open\n"); return 1; }
         str_cpy(fa_sv_name, "MY PATCH", 13);
         fa_preset(1);                                   /* 2.5.1: another slot keeps the name being saved */
-        if (fa_sv_slot != 151 || !str_eq(fa_sv_name, "MY PATCH")) { printf("save: another slot changed the name\n"); return 1; }
+        if (fa_sv_slot != 21 || !str_eq(fa_sv_name, "MY PATCH")) { printf("save: another slot changed the name\n"); return 1; }
         fa_preset(-1);
-        if (fa_sv_slot != 150 || !str_eq(fa_sv_name, "MY PATCH")) { printf("save: back to the slot\n"); return 1; }
+        if (fa_sv_slot != 20 || !str_eq(fa_sv_name, "MY PATCH")) { printf("save: back to the slot\n"); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 77);                       /* the name dialog (bigger text) */
         fa_sv_press();                                  /* SAVE: the question, NO by default: nothing written yet */
-        if (!fa_sv || !fa_sv_conf || fa_sv_yes || str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("save: no question\n"); return 1; }
+        if (!fa_sv || !fa_sv_conf || fa_sv_yes || str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH")) { printf("save: no question\n"); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 78);                       /* the question: NO selected */
         fa_sv_press();                                  /* SAVE on NO: back to the name, still open */
-        if (!fa_sv || fa_sv_conf || str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("save: NO did not go back\n"); return 1; }
+        if (!fa_sv || fa_sv_conf || str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH")) { printf("save: NO did not go back\n"); return 1; }
         fa_sv_press();                                  /* SAVE again, then ALGORITHM to YES */
         fa_sv_yes = 1;
         ui.force = 1; fa_draw(); dump(dir, 79);                       /* YES selected */
@@ -160,18 +160,44 @@ int main(int argc, char **argv)
         fb_rs = FB_RS_IDLE;
         fframes(32);
         fa_sv_press();                                  /* SAVE on YES writes the slot */
-        if (fa_sv || TSEL->p[P_E7] != 150 || !str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("save: not stored\n"); return 1; }
-        TSEL->p[P_E7] = (int16_t)(FMINI_NSLOT - 1u);
-        fa_preset(1);                                   /* the last slot (199) -> round to the first (0) */
+        if (fa_sv || TSEL->p[P_E7] != 20 || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH")) { printf("save: not stored\n"); return 1; }
+        TSEL->p[P_E7] = (int16_t)(FMINI_NFACTORY - 1u);
+        fa_preset(1);                                   /* AURA Keys: the last preset (027) -> round to the first (000) */
         if (TSEL->p[P_E7] != 0) { printf("save: no wrap\n"); return 1; }
+        fa_preset(-1);                                  /* and back: 000 -> 027, never an empty slot */
+        if (TSEL->p[P_E7] != 27) { printf("save: the wrap below 000 is not 027 (%d)\n", TSEL->p[P_E7]); return 1; }
+        {   /* AURA Keys: SAVE past the last preset is NEW (no question), and the list grows by one */
+            fa_sv_open();
+            if (fa_sv_slot != 27) { printf("new: open\n"); return 1; }
+            fa_preset(1);
+            if (fa_sv_slot != 28 || fb_count() != 28u) { printf("new: 028 not offered (%u)\n", fa_sv_slot); return 1; }
+            fa_pp_until = 0; ui.force = 1; fa_draw(); dump(dir, 95);   /* the dialog: 028 NEW */
+            fa_preset(1);
+            if (fa_sv_slot != 0) { printf("new: 028 -> 000 round\n"); return 1; }
+            fa_preset(-1);
+            str_cpy(fa_sv_name, "NOVO", 13);
+            fa_sv_press();                              /* SAVE on NEW: written at once */
+            if (fa_sv || fa_sv_conf || fb_count() != 29u || TSEL->p[P_E7] != 28 || !str_eq(ENGINES[ENGI_FMINI]->presets[28].name, "NOVO")) {
+                printf("new: not saved as 028 (%u)\n", fb_count()); return 1; }
+            fa_preset(1);
+            if (TSEL->p[P_E7] != 0) { printf("new: 028 -> 000\n"); return 1; }
+            fa_preset(-1);
+            if (TSEL->p[P_E7] != 28) { printf("new: 000 -> 028\n"); return 1; }
+            fa_sv_open(); fa_preset(1);
+            if (fa_sv_slot != 29) { printf("new: the next NEW is 029\n"); return 1; }
+            fa_sv = 0;
+            fb_forget(28);
+            if (fb_count() != 28u) { printf("new: forget\n"); return 1; }
+            TSEL->p[P_E7] = 0; fmini_poll();
+        }
         /* the PRESETS knob: every detent is a preset, however fast they came (25 in one frame: 25 presets) */
         fa_sv = 0; fa_sv_conf = 0; fb_rs = FB_RS_IDLE;      /* the PRESETS knob, not the SAVE dialog's slot */
-        TSEL->p[P_E7] = 10; fa_preset(25);
-        if (TSEL->p[P_E7] != 35) { printf("knob: 25 detents at once did not move 25 presets (%d)\n", TSEL->p[P_E7]); return 1; }
+        TSEL->p[P_E7] = 10; fa_preset(25);                 /* (AURA Keys: round the 28) */
+        if (TSEL->p[P_E7] != 7) { printf("knob: 25 detents at once did not move 25 presets (%d)\n", TSEL->p[P_E7]); return 1; }
         fa_preset(-30);
         if (TSEL->p[P_E7] != 5) { printf("knob: -30 detents did not move back 30 with the wrap (%d)\n", TSEL->p[P_E7]); return 1; }
         fa_preset(-7);
-        if (TSEL->p[P_E7] != 198) { printf("knob: the wrap below 0 is wrong (%d)\n", TSEL->p[P_E7]); return 1; }
+        if (TSEL->p[P_E7] != 26) { printf("knob: the wrap below 0 is wrong (%d)\n", TSEL->p[P_E7]); return 1; }
         TSEL->p[P_VOICE] = V_LEGATO;
         fa_mono();
         if (TSEL->p[P_VOICE] != V_MONO) { printf("not mono\n"); return 1; }
@@ -181,7 +207,7 @@ int main(int argc, char **argv)
         TSEL->p[P_VOICE] = V_MONO;
         {   /* the bank: 200 patches, a voice mode each (leads, basses and SFX mono; pads, keys, brass chords and plucks poly), names that fit */
             uint32_t k, npoly = 0;
-            if (FMINI_NFACTORY != 200u || strlen(FMINI_CATS) != 200u || NELEM(FMINI_PRESETS) != 200u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
+            if (FMINI_NFACTORY != 28u || strlen(FMINI_CATS) != 28u || NELEM(FMINI_PRESETS) != 28u) { printf("bank size %u\n", (uint32_t)FMINI_NFACTORY); return 1; }
             for (k = 0; k < FMINI_NFACTORY; k++) {
                 apply_preset_to(TSEL, k);
                 fa_mono();
@@ -189,7 +215,7 @@ int main(int argc, char **argv)
                 if (strlen(ENGINES[ENGI_FMINI]->presets[k].name) > 12u) { printf("preset %u: name too long\n", k); return 1; }
                 npoly += !ENGINES[ENGI_FMINI]->presets[k].mono;
             }
-            if (npoly < 50u || npoly > 150u) { printf("bank: %u poly patches\n", npoly); return 1; }   /* (of 200: the first hundred had 58) */
+            if (npoly != 0u) { printf("bank: %u poly patches\n", npoly); return 1; }   /* (AURA Keys: the 28 of the library, all mono) */
             TSEL->p[P_VOICE] = V_MONO;
         }
     }
@@ -306,7 +332,7 @@ int main(int argc, char **argv)
              * the slot's own octave, level, FX and arpeggiator are checked against its record above and below) */
             if (song.octave != x->oct) { printf("patch %u: octave %d\n", k, song.octave); bad++; }
         }
-        if (on < 44u || on > 56u) { printf("bank: ARP on in %u of 200 patches\n", on); bad++; }
+        if (on != 4u) { printf("bank: ARP on in %u of the 28 patches (the library: 4)\n", on); bad++; }
         if (bad) return 1;
         song.g[G_BPM] = bpm0;                            /* (a Program Change brings the same: ui.c midi_pc_load) */
         ui.mpc[0] = (uint8_t)(0x80u | 14u);              /* 14 RAVE ARP */
@@ -314,9 +340,12 @@ int main(int argc, char **argv)
         if (TSEL->p[P_E7] != 14 || TSEL->p[P_AMODE] != FMINI_X[14].arp[1] || song.g[G_RSIZE] != FMINI_X[14].fx[1] || song.octave != FMINI_X[14].oct) {
             printf("Program Change 14: slot %d arp %d\n", TSEL->p[P_E7], TSEL->p[P_AMODE]); return 1;
         }
-        ui.mpc[0] = (uint8_t)(0x80u | 35u);              /* 35 a bass: OCT-1 (the brass 50-59 are OCT 0 since 1.14.1) */
+        ui.mpc[0] = (uint8_t)(0x80u | 25u);              /* 25: its own octave and arpeggiator */
         midi_pc_poll();
-        if (TSEL->p[P_E7] != 35 || song.octave != FMINI_X[35].oct || TSEL->p[P_AMODE] != FMINI_X[35].arp[1] * FMINI_X[35].arp[0]) { printf("Program Change 35: octave %d\n", song.octave); return 1; }
+        if (TSEL->p[P_E7] != 25 || song.octave != FMINI_X[25].oct || TSEL->p[P_AMODE] != FMINI_X[25].arp[1] * FMINI_X[25].arp[0]) { printf("Program Change 25: octave %d\n", song.octave); return 1; }
+        ui.mpc[0] = (uint8_t)(0x80u | 35u);              /* AURA Keys: 35 is an empty slot: ignored, 25 stays */
+        midi_pc_poll();
+        if (TSEL->p[P_E7] != 25) { printf("Program Change 35 (empty): slot %d\n", TSEL->p[P_E7]); return 1; }
         song.octave = 0;
         TSEL->p[P_AMODE] = 0;
         TSEL->user = 0;
@@ -340,9 +369,9 @@ int main(int argc, char **argv)
         }
         fa_page = 4;
         fmg_force_page = 4;
-        ui.mpc[0] = (uint8_t)(0x80u | 33u);
+        ui.mpc[0] = (uint8_t)(0x80u | 23u);
         fframes(48);
-        if (TSEL->p[P_E7] != 33 || fa_page != 4) { printf("PRESET: Program Change -> slot %d page %d\n", TSEL->p[P_E7], fa_page); return 1; }
+        if (TSEL->p[P_E7] != 23 || fa_page != 4) { printf("PRESET: Program Change -> slot %d page %d\n", TSEL->p[P_E7], fa_page); return 1; }
         fa_page = 2;
         fmg_force_page = 2;
         fframes(48);
@@ -359,9 +388,9 @@ int main(int argc, char **argv)
         song.octave = 0;
         fa_init();
         if (song.octave != FMINI_X[0].oct) { printf("power-on: patch 00 octave %d\n", song.octave); return 1; }
-        TSEL->p[P_E7] = 35;
+        TSEL->p[P_E7] = 25;
         fa_init();
-        if (song.octave != FMINI_X[35].oct) { printf("power-on: patch 35 octave %d\n", song.octave); return 1; }
+        if (song.octave != FMINI_X[25].oct) { printf("power-on: patch 25 octave %d\n", song.octave); return 1; }
         song.octave = 0;
     }
     {   /* a CTRL / OSC / MIX knob edits the patch (SLOT becomes OWN): PRESETS still goes on from the patch it came from (13 -> 14, then 14 -> 13) */
@@ -1270,7 +1299,8 @@ int main(int argc, char **argv)
     {   /* 2.5.3: GLOBAL > FACTORY RESET: its line opens the question (NO first); SAVE on NO goes back and changes nothing;
          * SAVE on YES forgets every saved preset and puts GLOBAL's settings back */
         uint32_t save = 1u << panel.btn[B_SAVE];
-        if (fa_save_slot(150, "MY PATCH") != 0 || !str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("reset: no saved preset to forget\n"); return 1; }
+        if (fa_save_slot(20, "MY PATCH") != 0 || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH")) { printf("reset: no saved preset to forget\n"); return 1; }
+        if (fa_save_slot(28, "MY NEW") != 0 || fb_count() < 29u) { printf("reset: no NEW preset to forget\n"); return 1; }
         fa_gl_close(); fa_sv = 0; fa_ar = 0; fa_sq = 0; fa_sc = 0; fmg_fx = 0;
         fa_tune_hz = 445; glo_transpose = 3; glo_note_prio = 2; fm_midi_ch = 5;
         fa_gl = 1; fa_gl_row = 4;
@@ -1278,12 +1308,13 @@ int main(int argc, char **argv)
         fa_gl = 8; fa_fr_yes = 0;                          /* (ALGORITHM on the line: fa_input) */
         ui.force = 1; fa_draw(); dump(dir, 941);           /* the question, NO */
         fa_buttons(save);
-        if (fa_gl != 1 || fa_gl_row != 4 || fa_tune_hz != 445 || !str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH")) { printf("reset: NO did something\n"); return 1; }
+        if (fa_gl != 1 || fa_gl_row != 4 || fa_tune_hz != 445 || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH") || fb_count() < 29u) { printf("reset: NO did something\n"); return 1; }
         fa_gl = 8; fa_fr_yes = 1;
         ui.force = 1; fa_draw(); dump(dir, 942);           /* YES */
         fa_buttons(save);
         if (fa_gl) { printf("reset: GLOBAL still open\n"); return 1; }
-        if (str_eq(ENGINES[ENGI_FMINI]->presets[150].name, "MY PATCH") || !str_eq(ENGINES[ENGI_FMINI]->presets[150].name, FMINI_PRESETS[150].name)) { printf("reset: preset 150 not the factory's\n"); return 1; }
+        if (str_eq(ENGINES[ENGI_FMINI]->presets[20].name, "MY PATCH") || !str_eq(ENGINES[ENGI_FMINI]->presets[20].name, FMINI_PRESETS[20].name)) { printf("reset: preset 020 not the factory's\n"); return 1; }
+        if (fb_count() != 28u || !str_eq(ENGINES[ENGI_FMINI]->presets[28].name, "INIT")) { printf("reset: the list is not the 28 presets again\n"); return 1; }
         if (fa_tune_hz != 440 || glo_transpose != 0 || glo_note_prio != 0 || fm_midi_ch != 0) { printf("reset: GLOBAL's settings kept\n"); return 1; }
         ui.force = 1; fa_draw(); dump(dir, 943);           /* RESET DONE */
     }
@@ -1323,7 +1354,7 @@ int main(int argc, char **argv)
             }
         }
         if (bad) return 1;
-        printf("rename: 200 slots renamed, each loads exactly as before (track, patch, song, preset)\n");
+        printf("rename: %u slots renamed, each loads exactly as before (track, patch, song, preset)\n", (unsigned)FMINI_NFACTORY);
         fb_reset_all();
     }
     {   /* AURA: < / > held speed up (fa_lr_rate): the repeats of the SMK-37 loop (from 0.66 s, 16 ms frames) run 10, 20,

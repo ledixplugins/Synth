@@ -64,8 +64,22 @@ int main(void)
 
     /* the RAM names: every slot named by its factory patch (1.14.1: 200 factory patches, no INIT slot) */
     fb_names_init();
-    fbchk(!strcmp(fb_name[0], FMINI_PRESETS[0].name) && !strcmp(fb_name[100], FMINI_PRESETS[100].name) && !strcmp(fb_name[FB_NSLOT - 1], FMINI_PRESETS[FB_NSLOT - 1].name),
-          "the RAM name list: slot 0 and the last slots");
+    fbchk(!strcmp(fb_name[0], FMINI_PRESETS[0].name) && !strcmp(fb_name[FMINI_NFACTORY - 1u], FMINI_PRESETS[FMINI_NFACTORY - 1u].name) &&
+          !strcmp(fb_name[FMINI_NFACTORY], "INIT") && !strcmp(fb_name[FB_NSLOT - 1], "INIT"),
+          "the RAM name list: the factory slots, then the empty ones (INIT)");
+    /* AURA Keys: the list is the factory presets; a slot saved past them grows it, forgetting it shrinks it */
+    fbchk(FMINI_NFACTORY == 28u && fb_count() == 28u, "AURA Keys: 28 presets in the list");
+    {
+        uint8_t r2[FB_SLOT];
+        uint32_t n2 = fb_factory_rec(3, r2);
+        fbchk(fb_write(28, r2, n2) == 0 && fb_count() == 29u, "AURA Keys: a preset saved in 028 makes 29");
+        fbchk(fb_write(40, r2, n2) == 0 && fb_count() == 41u, "AURA Keys: one saved in 040 makes the list run to 040");
+        fbchk(fb_forget(40) == 0 && fb_count() == 29u, "AURA Keys: forgotten, the list ends at 028 again");
+        fbchk(fb_forget(28) == 0 && fb_count() == 28u, "AURA Keys: and back to 28");
+        n2 = fb_factory_rec(30, r2);
+        fbchk(fb_write(30, r2, n2) == 0 && fb_count() == 28u, "AURA Keys: an empty INIT record saved is no preset");
+        fb_forget(30);
+    }
 
     /* the load waits: a SLOT loads once it has been still for 50 ms; each turn starts the count again */
     {

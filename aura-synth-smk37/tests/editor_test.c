@@ -515,10 +515,10 @@ static int fmini_patches(void)
     a[0] = ED_FMINI_FACTORY; a[1] = FMINI_NFACTORY & 127; a[2] = FMINI_NFACTORY >> 7;     /* 1.14.1: the index in two bytes */
     request(ED_FMINI_GET, a, 3);
     bad += check("FMINI_GET of factory patch 200: rc 1", host_wire[8] == 1u);
-    a[1] = 150 & 127; a[2] = 150 >> 7;
+    a[1] = 27 & 127; a[2] = 27 >> 7;                     /* (AURA Keys: 28 factory patches, 000..027) */
     request(ED_FMINI_GET, a, 3);
-    bad += check("FMINI_GET factory 150 (two bytes): the 32 bytes after lo, hi, rc", host_wire[8] == 0 &&
-                 host_wire[5] == ED_FMINI_FACTORY && host_wire[6] == (150 & 127) && host_wire[7] == 1 && !memcmp(host_wire + 9, FMINI_FACTORY[150], FG_SIZE));
+    bad += check("FMINI_GET factory 027 (two bytes): the 32 bytes after lo, hi, rc", host_wire[8] == 0 &&
+                 host_wire[5] == ED_FMINI_FACTORY && host_wire[6] == (27 & 127) && host_wire[7] == 0 && !memcmp(host_wire + 9, FMINI_FACTORY[27], FG_SIZE));
     /* a user preset: stored from an FMINI track, read without loading it */
     reset();
     trk[0].eng_req = ENGI_FMINI; trk[0].engine = ENGI_FMINI;
@@ -1496,15 +1496,21 @@ static int restore_protocol(void)
     bad += check("  .. no answer for 60 s: NO (state 3)", restore_op(1) == 3u);
     restore_op(2);
     bad += check("RESTORE: arguments checked (rc 1)", (request(ED_FMINI_RESTORE, (const uint8_t[]){5}, 1), host_wire[6] == 1u));
-    {   /* 1.14.1: every slot resets, the factory ones too: 150 back to its factory record, the name read back from it */
-        uint8_t kk[2] = {150 & 127, 150 >> 7}, rec[FB_SLOT];
+    {   /* 1.14.1: every slot resets, the factory ones too: 015 back to its factory record, the name read back from it;
+         * AURA Keys: 150 (an empty slot) back to INIT */
+        uint8_t kk[2] = {15 & 127, 15 >> 7}, rec[FB_SLOT];
         const uint8_t *d = 0;
         uint32_t l = 0, nn;
         request(ED_FMINI_RESET, kk, 2);
-        bad += check("FACTORY RESET 150: rc 0", host_wire[7] == 0u);
-        nn = fb_read(150, rec);
+        bad += check("FACTORY RESET 015: rc 0", host_wire[7] == 0u);
+        nn = fb_read(15, rec);
         bad += check("  .. the record is the factory's name", nn > 0u && fr_find(rec, nn, FR_NAME, &d, &l) &&
-                     l == strlen(FMINI_PRESETS[150].name) && !memcmp(d, FMINI_PRESETS[150].name, l));
+                     l == strlen(FMINI_PRESETS[15].name) && !memcmp(d, FMINI_PRESETS[15].name, l));
+        kk[0] = 150 & 127; kk[1] = 150 >> 7;
+        request(ED_FMINI_RESET, kk, 2);
+        nn = fb_read(150, rec);
+        bad += check("FACTORY RESET 150 (empty): INIT, and not in the list", host_wire[7] == 0u && fr_find(rec, nn, FR_NAME, &d, &l) &&
+                     l == 4u && !memcmp(d, "INIT", 4) && fb_count() == FMINI_NFACTORY);
     }
     {   /* 1.14.1: the reset is asked on the device: RESTORE 0 with a slot, RESTORE 3 with every factory preset, then 2 ends */
         uint8_t q1[3] = {0, 150 & 127, 150 >> 7}, q3[1] = {3}, bad1[3] = {0, 200 & 127, 200 >> 7};
