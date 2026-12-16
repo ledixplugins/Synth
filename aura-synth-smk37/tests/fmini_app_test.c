@@ -827,7 +827,7 @@ int main(int argc, char **argv)
         fturn(EN_ALGO, -1); fturn(EN_ALGO, -1); fturn(EN_ALGO, -1);
         if (fm_midi_src != 0) { printf("src min\n"); return 1; }
         fturn(EN_SELECT, -1);
-        if (fa_gl_row != 4) { printf("rows wrap\n"); return 1; }
+        if (fa_gl_row != FA_MS_N - 1u) { printf("rows wrap\n"); return 1; }
         /* FX: SELECT goes through its four knobs and on to the next page (the EDIT slots 4..7 are not on the face) */
         fa_gl = 0; fa_page = 6; fmg_cur[6] = 3; fturn(EN_SELECT, 1);
         if (fa_page != 0) { printf("FX select leaves at the fourth knob (%u)\n", (unsigned)fa_page); return 1; }
@@ -1345,6 +1345,32 @@ int main(int argc, char **argv)
             printf("hold: %d slots to 2 s, %d from 2 to 4 s, 200 after %u ms\n", (int)n1, (int)n2, (unsigned)ms); return 1;
         }
         printf("hold < / >: %d slots to 2 s, %d from 2 to 4 s, 200 slots at %.1f s\n", (int)n1, (int)n2, ms / 1000.0);
+    }
+    {   /* AURA: MIDI ONLY (GLOBAL > MIDI SETTINGS): track 1's MUTE. ON: a key goes to MIDI OUT and starts no voice;
+         * OFF: the key plays as before (and MIDI OUT too); fa_init (power-on) turns it OFF */
+        uint32_t w0, v, any;
+        track_t *t = &trk[0];
+        usb.config = 1;
+        fa_gl = 4u; fa_gl_row = (uint8_t)FA_MS_MID; fturn(EN_ALGO, 1);
+        if (!t->p[P_MUTE]) { printf("MIDI ONLY: ON does not mute track 1\n"); return 1; }
+        fa_gl = 0; fframes(3000); ui.force = 1; fa_draw(); dump(dir, 90);
+        fa_gl = 4u; ui.force = 1; fa_draw(); dump(dir, 91);
+        for (v = 0; v < NVOICE; v++) t->v[v].gate = 0;
+        w0 = mo_w; key_on(12u, t); any = 0;
+        for (v = 0; v < NVOICE; v++) any |= t->v[v].gate;
+        if (mo_w != w0 + 1u || any) { printf("MIDI ONLY ON: MIDI OUT %u, a voice %u\n", mo_w - w0, any); return 1; }
+        key_off(12u, t);
+        fa_gl = 4u; fa_gl_row = (uint8_t)FA_MS_MID; fturn(EN_ALGO, -1);
+        if (t->p[P_MUTE]) { printf("MIDI ONLY: OFF leaves track 1 muted\n"); return 1; }
+        fframes(400);
+        w0 = mo_w; key_on(12u, t); any = 0;
+        for (v = 0; v < NVOICE; v++) any |= t->v[v].gate;
+        if (mo_w != w0 + 1u || !any) { printf("MIDI ONLY OFF: MIDI OUT %u, a voice %u\n", mo_w - w0, any); return 1; }
+        key_off(12u, t);
+        t->p[P_MUTE] = 1; fa_init();
+        if (t->p[P_MUTE]) { printf("MIDI ONLY: power-on leaves it ON\n"); return 1; }
+        fa_gl = 0; usb.config = 0;
+        printf("MIDI ONLY: ON sends MIDI and sounds no voice; OFF plays as before; power-on turns it OFF\n");
     }
     printf("fmini_app_test: ok\n");
     {   /* the CUTOFF / EMPH / CNTR knobs glide (200 ms): a click is a ramp of tiny steps, silence snaps */
