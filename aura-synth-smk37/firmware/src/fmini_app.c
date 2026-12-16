@@ -1076,17 +1076,20 @@ static uint8_t fa_clk;                                    /* MIDI CLOCK: 0 OFF (
 static const char *const FA_CLK[3] = {"OFF", "USB", "TRS"};
 #if BOARD_SMK37
 #define FA_NCLK 2u                                        /* SMK-37: OFF, USB (no MIDI IN on its jack) */
-#define FA_MS_N 6u                                        /* MIDI SETTINGS' lines */
+#define FA_MS_N 7u                                        /* MIDI SETTINGS' lines */
 #define FA_MS_CC 3u                                       /* MIDI IN CC */
 #define FA_MS_CLK 4u
 #define FA_MS_MON 5u                                      /* MIDI IN MONITOR */
+#define FA_MS_MID 6u                                      /* AURA: MIDI ONLY (track 1's own MUTE: the keys play MIDI OUT alone;
+                                                           * OFF again at every power-on, fa_init) */
 static const char *const FA_OUT[3] = {"ALL", "USB", "TRS"};   /* MIDI OUT: smk_midi_out.c smk_out_mode */
 #else
 #define FA_NCLK 3u
-#define FA_MS_N 5u
+#define FA_MS_N 6u
 #define FA_MS_CC 2u
 #define FA_MS_CLK 3u
 #define FA_MS_MON 4u
+#define FA_MS_MID 5u                                      /* AURA: MIDI ONLY (as on the SMK-37) */
 #endif
 static uint8_t fa_cc_i;                                   /* the control highlighted in MIDI CC */
 static uint8_t fa_cc[FA_NCC];                             /* its CC, 0 = none */
@@ -1600,6 +1603,7 @@ static void fa_gl_dialog(void)
         fa_line(113, "MIDI IN CC", ">", fa_gl_row == 3u);
         fa_line(130, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 4u);
         fa_line(147, "MIDI IN MONITOR", ">", fa_gl_row == 5u);
+        fa_line(164, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
 #else
         fa_line(62, "MIDI IN", FA_SRC[fm_midi_src == 3u ? 2u : fm_midi_src & 1u], fa_gl_row == 0u);
         if (fm_midi_ch)
@@ -1610,6 +1614,7 @@ static void fa_gl_dialog(void)
         fa_line(96, "MIDI CC", ">", fa_gl_row == 2u);
         fa_line(113, "MIDI CLOCK", FA_CLK[fa_clk], fa_gl_row == 3u);
         fa_line(130, "MIDI MONITOR", ">", fa_gl_row == 4u);
+        fa_line(147, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
 #endif
         fa_ctext(120, 199, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
     } else {                                              /* MIDI CC: a window of six lines on the list, a scroll bar */
@@ -1800,9 +1805,13 @@ static void fa_scene(void)
     cv_rect(8, 0, 224, 22, FA_RGB(0x0E, 0x0D, 0x0C));        /* the header: the name and the seven tabs */
     {                                                    /* the logo as on the splash: AURA (the splash's amber and cream) */
         int32_t lx = 12;
-        cv_text_on(lx, 3, &AF_S, "AUR", FA_CR, FA_RGB(0x0E, 0x0D, 0x0C));
-        lx += text_w(&AF_S, "AUR");
-        cv_text_on(lx, 3, &AF_S, "A", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
+        if (trk[0].p[P_MUTE])                            /* MIDI ONLY: the header says so on every page */
+            cv_text_on(lx, 3, &AF_S, "MIDI", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
+        else {
+            cv_text_on(lx, 3, &AF_S, "AUR", FA_CR, FA_RGB(0x0E, 0x0D, 0x0C));
+            lx += text_w(&AF_S, "AUR");
+            cv_text_on(lx, 3, &AF_S, "A", FA_OR, FA_RGB(0x0E, 0x0D, 0x0C));
+        }
     }
     {
         static const uint8_t TW[FA_NPAGE] = {24, 22, 20, 22, 30, 30, 18};
@@ -2999,6 +3008,10 @@ static void fa_input(void)
                 } else if (fa_gl_row == FA_MS_MON) {
                     fa_gl = 5u;                            /* MIDI MONITOR: its window at the newest */
                     fa_mon_off = 0;
+                }
+                else if (fa_gl_row == FA_MS_MID) {          /* MIDI ONLY: OFF, ON (track 1's MUTE, voice.c trk_note_on) */
+                    trk[0].p[P_MUTE] = (int16_t)(s > 0 ? 1 : 0);
+                    panic_req |= 1u;                       /* the notes sounding end */
                 }
             }
         } else if (fa_gl == 2u) {

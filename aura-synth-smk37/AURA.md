@@ -16,7 +16,9 @@ Decisão do Thiago (15/12/2026): o que é do AURA são só estas partes. Nada ma
    dos knobs.
 3. **Tela CREDITS** (GLOBAL): AURA SYNTH, Ledix Plugins, ledixplugins.com.br, GPL-3.0 e a versão.
 4. **Segurar `<` `>` acelera**: 10 presets por segundo, 20 depois de 2 s, 50 (de 5 em 5) depois de 4 s (`fa_lr_rate`).
-5. **Editor** (`web/editor_aura.html`): identidade visual do AURA e renomear preset dentro de "Alterar ordem" (só o nome
+5. **MIDI ONLY** (GLOBAL > MIDI SETTINGS): ligado, a faixa 1 fica muda (o mesmo MUTE que o firmware já usa nas faixas 2-4)
+   e o teclado vira só controlador MIDI USB; o cabeçalho mostra "MIDI". Volta a OFF a cada vez que o teclado liga.
+6. **Editor** (`web/editor_aura.html`): identidade visual do AURA e renomear preset dentro de "Alterar ordem" (só o nome
    muda; a gravação é conferida byte a byte, preset por preset).
 
 Presets: 200, 000 a 199. Trocar de preset: botões `<` `>` e os 16 pads.
