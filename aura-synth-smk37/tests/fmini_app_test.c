@@ -1357,25 +1357,24 @@ int main(int argc, char **argv)
         printf("rename: %u slots renamed, each loads exactly as before (track, patch, song, preset)\n", (unsigned)FMINI_NFACTORY);
         fb_reset_all();
     }
-    {   /* AURA: < / > held speed up (fa_lr_rate): the repeats of the SMK-37 loop (from 0.66 s, 16 ms frames) run 10, 20,
-         * then 50 slots a second, and 000..199 is covered in under 8 s of holding */
-        uint32_t ms = 0, next = 660, t2 = 0, t4 = 0;
+    {   /* AURA: < / > held speed up (fa_lr_rate): the repeats of the SMK-37 loop (from 0.66 s, 16 ms frames) run 10, then
+         * 20 slots a second, one slot each (no preset is skipped): the 28 factory presets in under 3 s of holding */
+        uint32_t ms = 0, next = 660;
         int32_t st, moved = 0, n1 = 0, n2 = 0;
-        if (fa_lr_rate(700, &st) != 100u || st != 1 || fa_lr_rate(2500, &st) != 50u || st != 1 || fa_lr_rate(4000, &st) != 100u || st != 5) {
+        if (fa_lr_rate(700, &st) != 100u || st != 1 || fa_lr_rate(2500, &st) != 50u || st != 1 || fa_lr_rate(9000, &st) != 50u || st != 1) {
             printf("hold: the rate table\n"); return 1;
         }
-        for (ms = 0; ms < 12000u && moved < 200; ms += 16u)
+        for (ms = 0; ms < 12000u && moved < 28; ms += 16u)
             while ((int32_t)(ms - next) >= 0) {
                 next += fa_lr_rate(ms, &st);
+                if (st != 1) { printf("hold: a repeat moves %d slots\n", (int)st); return 1; }
                 moved += st;
                 if (ms < 2000u) n1 += st; else if (ms < 4000u) n2 += st;
-                if (!t2 && ms >= 2000u) t2 = ms;
-                if (!t4 && ms >= 4000u) t4 = ms;
             }
-        if (n1 < 12 || n1 > 15 || n2 < 35 || n2 > 42 || ms > 8000u) {
-            printf("hold: %d slots to 2 s, %d from 2 to 4 s, 200 after %u ms\n", (int)n1, (int)n2, (unsigned)ms); return 1;
+        if (n1 < 12 || n1 > 15 || ms > 3000u) {
+            printf("hold: %d slots to 2 s, 28 after %u ms\n", (int)n1, (unsigned)ms); return 1;
         }
-        printf("hold < / >: %d slots to 2 s, %d from 2 to 4 s, 200 slots at %.1f s\n", (int)n1, (int)n2, ms / 1000.0);
+        printf("hold < / >: %d slots to 2 s, then 20 a second, 28 slots at %.1f s\n", (int)n1, ms / 1000.0);
     }
     {   /* AURA: MIDI ONLY (GLOBAL > MIDI SETTINGS): track 1's MUTE. ON: a key goes to MIDI OUT and starts no voice;
          * OFF: the key plays as before (and MIDI OUT too); fa_init (power-on) turns it OFF */
