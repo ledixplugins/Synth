@@ -1487,13 +1487,18 @@ static void fa_fr_dialog(void)
 
 static void fa_support_dialog(void)                      /* GLOBAL > CREDITS: the product's own screen (no QR code) */
 {
-    const char *l1 = "AURA KEYS", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br", *l4 = "Free software, GPL-3.0";
+    const char *l1 = "AURA KEYS", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br";
     cv_rect(0, 0, 240, 240, FA_RGB(0, 0, 0));
-    fa_ctext(120, 40, fa_fit(l1), l1, FA_OR);
-    fa_ctext(120, 88, fa_fit(l2), l2, FA_RGB(255, 255, 255));
-    fa_ctext(120, 124, fa_fit(l3), l3, FA_RGB(255, 255, 255));
-    fa_ctext(120, 176, &AF_S, l4, FA_MU);
-    fa_ctext(120, 200, &AF_S, FMINI_VERSION, FA_CR);
+    fa_ctext(120, 24, fa_fit(l1), l1, FA_OR);
+    fa_ctext(120, 64, fa_fit(l2), l2, FA_RGB(255, 255, 255));
+    fa_ctext(120, 96, fa_fit(l3), l3, FA_RGB(255, 255, 255));
+    /* the GPL-3.0's Appropriate Legal Notices (section 0, 5 d): the copyright, no warranty, the licence */
+    fa_ctext(120, 134, &AF_X, "\xA9 2026 Leo Kuroshita, H\xFCgelton Instruments", FA_CR);
+    fa_ctext(120, 147, &AF_X, "\xA9 2026 Thiago R. Galv\xE3o, Ledix Plugins", FA_CR);
+    fa_ctext(120, 166, &AF_X, "Free software under the GNU GPL-3.0,", FA_MU);
+    fa_ctext(120, 179, &AF_X, "WITHOUT ANY WARRANTY. Source and licence:", FA_MU);
+    fa_ctext(120, 192, &AF_X, "github.com/ledixplugins/Synth", FA_MU);
+    fa_ctext(120, 214, &AF_S, FMINI_VERSION, FA_CR);
 }
 
 static void fa_pset_rows(void)                           /* PRESET SETTINGS: its four options as a list, GLOBAL's style */
@@ -1620,13 +1625,13 @@ static uint32_t fa_pp_until;                              /* the preset pop-up s
 #if BOARD_SMK37
 static int16_t fa_pp_pend = -1;                           /* < / > held: the slot they have run to, loaded on release (-1 none) */
 #endif
-/* < / > held (AURA, the owner's): the longer the hold, the faster, as FMini-1's PRESETS knob was. held = ms since the
- * press; *step = the slots one repeat moves; returns the ms until the next repeat. Held 0.66 s .. 2 s: 1 slot every
- * 100 ms (10 a second); 2 s .. 4 s: 1 every 50 ms (20 a second); from 4 s: 5 every 100 ms (50 a second): 000..199 in ~7 s */
+/* < / > held (AURA, the owner's): the longer the hold, the faster. held = ms since the press; *step = the slots one
+ * repeat moves (always 1: no preset is skipped); returns the ms until the next repeat. Held 0.66 s .. 2 s: 10 a second;
+ * from 2 s: 20 a second (the 28 factory presets in ~1.4 s). (unused: the FM-1 build, no < / >) */
 static __attribute__((unused)) uint32_t fa_lr_rate(uint32_t held, int32_t *step)
 {
-    *step = held >= 4000u ? 5 : 1;
-    return held >= 2000u && held < 4000u ? 50u : 100u;
+    *step = 1;
+    return held >= 2000u ? 50u : 100u;
 }
 static void fa_preset_label(char *num, char *name)
 {
@@ -2630,7 +2635,7 @@ static void fa_smk_input(uint32_t pressed)
         fa_kbank = (uint8_t)((fa_kbank + 1u) % 4u);
         fa_bp_show("Knobs K2-K5:", FA_KB_NAME[fa_kbank], fa_kbank == FA_BANK_SCREEN);
     }
-    /* < / >: the previous / next preset; held 0.66 s, they run on and speed up (fa_lr_rate: 10, 20, then 50 a second). They only choose: the
+    /* < / >: the previous / next preset; held 0.66 s, they run on and speed up (fa_lr_rate: 10, then 20 a second). They only choose: the
      * pop-up shows the slot they have reached and it is loaded when the button is let go (in the SAVE dialog they move
      * its slot at once, as PRESETS does) */
     if (fa_gl || fa_sq || fa_ar || fa_sc) {               /* (a pop-up opened meanwhile: the run is dropped) */
