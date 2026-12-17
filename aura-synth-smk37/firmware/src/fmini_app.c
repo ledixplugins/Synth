@@ -706,6 +706,13 @@ static void fa_restore_dialog(void)
     fa_pc_text(120, 176, &AF_S, FA_ALG ": YES / NO   " FA_SAV ": OK", FA_MU, bgd);
 }
 
+/* AURA KEYS: the tempo goes one BPM per click of ALGORITHM (the original's slowest turn was two, so 171 could not be
+ * reached from 170). A faster turn keeps the original's acceleration. Only the tempo's step: nothing of the sound */
+static int32_t fa_bpm_step(int32_t s)
+{
+    int32_t a = fmg_acc(EN_ALGO, s, 200), m = a < 0 ? -a : a, n = s < 0 ? -s : s;
+    return m <= 2 * n ? s : a;
+}
 /* ARP: a pop-up like SAVE's. KNOB 1..4 are MODE, RATE, OCT, GATE; SELECT picks a line (the fifth is the tempo) and
  * ALGORITHM changes it; ARP again, HOME or a page button closes it. The arpeggio goes on after closing */
 static uint8_t fa_ar;                                     /* 1: the pop-up is open */
@@ -724,7 +731,7 @@ static void fa_ar_turn(uint32_t row, int32_t s)
         motion_capture(t, FA_AR_ID[row], *vp);
         ml_knob(t, FA_AR_ID[row]);
     } else {
-        song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + fmg_acc(EN_ALGO, s, 200), GP[G_BPM].min, GP[G_BPM].max);
+        song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + fa_bpm_step(s), GP[G_BPM].min, GP[G_BPM].max);
         fmg_tempo_sync();
     }
 }
@@ -812,7 +819,7 @@ static void fa_tp_begin(void)
 }
 static void fa_tp_turn(int32_t s)
 {
-    song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + fmg_acc(EN_ALGO, s, 200), GP[G_BPM].min, GP[G_BPM].max);
+    song.g[G_BPM] = (int16_t)clamp(song.g[G_BPM] + fa_bpm_step(s), GP[G_BPM].min, GP[G_BPM].max);
     fmg_tempo_sync();
 }
 /* the tempo is the mean beat of the taps of this measurement: from the first two taps on, the span of the last five
