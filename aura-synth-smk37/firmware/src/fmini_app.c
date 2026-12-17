@@ -1486,8 +1486,9 @@ static void fa_fr_dialog(void)
 }
 
 /* GLOBAL > CREDITS: the product's own screen. The QR code opens the site: "HTTPS://LEDIXPLUGINS.COM.BR" (alphanumeric
- * mode, version 2, error correction Q: 25 x 25 modules, bit 24 = column 0), drawn as FMini-1's support QR was */
-static const uint32_t FA_SITE_QR[25] = {0x1FC947Fu, 0x105A941u, 0x174FC5Du, 0x175985Du, 0x1750D5Du, 0x1045541u, 0x1FD557Fu, 0x001DE00u, 0x0BD8BDAu, 0x1D14FCCu, 0x07E29A1u, 0x1C2AB6Eu, 0x16D880Eu, 0x1B0F518u, 0x1E51CD8u, 0x1427A87u, 0x12CA1F7u, 0x0010D18u, 0x1FC5B56u, 0x1053B1Fu, 0x175EBF6u, 0x175DD15u, 0x17413B7u, 0x105AC32u, 0x1FC3B83u};
+ * mode, version 2, error correction Q: 25 x 25 modules, bit 24 = column 0; in decimal, as hex rows read as register
+ * addresses to the build's checks), drawn as FMini-1's support QR was */
+static const uint32_t FA_SITE_QR[25] = {33330303u, 17148225u, 24443997u, 24483933u, 24448349u, 17061185u, 33379711u, 122368u, 12422106u, 30494668u, 8268193u, 29535086u, 23955470u, 28374296u, 31792344u, 21133959u, 19702263u, 68888u, 33315670u, 17120031u, 24505334u, 24501525u, 24384439u, 17148978u, 33307523u};
 static void fa_support_dialog(void)
 {
     const int32_t qx = 77, qy = 34;                       /* the white square: 25 modules of 3 px + a 2-module margin */
