@@ -1485,20 +1485,38 @@ static void fa_fr_dialog(void)
     fa_pc_text(120, 176, &AF_S, FA_ALG ": YES / NO   " FA_SAV ": OK", FA_MU, bgd);
 }
 
-static void fa_support_dialog(void)                      /* GLOBAL > CREDITS: the product's own screen (no QR code) */
+/* GLOBAL > CREDITS: the product's own screen. The QR code opens the site: "HTTPS://LEDIXPLUGINS.COM.BR" (alphanumeric
+ * mode, version 2, error correction Q: 25 x 25 modules, bit 24 = column 0), drawn as FMini-1's support QR was */
+static const uint32_t FA_SITE_QR[25] = {0x1FC947Fu, 0x105A941u, 0x174FC5Du, 0x175985Du, 0x1750D5Du, 0x1045541u, 0x1FD557Fu, 0x001DE00u, 0x0BD8BDAu, 0x1D14FCCu, 0x07E29A1u, 0x1C2AB6Eu, 0x16D880Eu, 0x1B0F518u, 0x1E51CD8u, 0x1427A87u, 0x12CA1F7u, 0x0010D18u, 0x1FC5B56u, 0x1053B1Fu, 0x175EBF6u, 0x175DD15u, 0x17413B7u, 0x105AC32u, 0x1FC3B83u};
+static void fa_support_dialog(void)
 {
-    const char *l1 = "AURA KEYS", *l2 = "Ledix Plugins", *l3 = "ledixplugins.com.br";
+    const int32_t qx = 77, qy = 34;                       /* the white square: 25 modules of 3 px + a 2-module margin */
+    int32_t r, c;
     cv_rect(0, 0, 240, 240, FA_RGB(0, 0, 0));
-    fa_ctext(120, 24, fa_fit(l1), l1, FA_OR);
-    fa_ctext(120, 64, fa_fit(l2), l2, FA_RGB(255, 255, 255));
-    fa_ctext(120, 96, fa_fit(l3), l3, FA_RGB(255, 255, 255));
+    fa_ctext(120, 6, &AF_N, "AURA KEYS", FA_OR);
+    fa_ctext(120, 25, &AF_X, "Ledix Plugins", FA_RGB(255, 255, 255));
+    cv_rect(qx, qy, 87, 87, FA_RGB(255, 255, 255));
+    for (r = 0; r < 25; r++) {
+        c = 0;
+        while (c < 25) {                                  /* one rectangle per run of dark modules */
+            int32_t st = c;
+            if (!((FA_SITE_QR[r] >> (24 - c)) & 1u)) {
+                c++;
+                continue;
+            }
+            while (c < 25 && ((FA_SITE_QR[r] >> (24 - c)) & 1u))
+                c++;
+            cv_rect(qx + 6 + st * 3, qy + 6 + r * 3, (c - st) * 3, 3, FA_RGB(0, 0, 0));
+        }
+    }
+    fa_ctext(120, 127, &AF_S, "ledixplugins.com.br", FA_RGB(255, 255, 255));
     /* the GPL-3.0's Appropriate Legal Notices (section 0, 5 d): the copyright, no warranty, the licence */
-    fa_ctext(120, 134, &AF_X, "\xA9 2026 Leo Kuroshita, H\xFCgelton Instruments", FA_CR);
-    fa_ctext(120, 147, &AF_X, "\xA9 2026 Thiago R. Galv\xE3o, Ledix Plugins", FA_CR);
-    fa_ctext(120, 166, &AF_X, "Free software under the GNU GPL-3.0,", FA_MU);
-    fa_ctext(120, 179, &AF_X, "WITHOUT ANY WARRANTY. Source and licence:", FA_MU);
-    fa_ctext(120, 192, &AF_X, "github.com/ledixplugins/Synth", FA_MU);
-    fa_ctext(120, 214, &AF_S, FMINI_VERSION, FA_CR);
+    fa_ctext(120, 146, &AF_X, "\xA9 2026 Leo Kuroshita, H\xFCgelton Instruments", FA_CR);
+    fa_ctext(120, 158, &AF_X, "\xA9 2026 Thiago R. Galv\xE3o, Ledix Plugins", FA_CR);
+    fa_ctext(120, 174, &AF_X, "Free software under the GNU GPL-3.0,", FA_MU);
+    fa_ctext(120, 186, &AF_X, "WITHOUT ANY WARRANTY. Source and licence:", FA_MU);
+    fa_ctext(120, 198, &AF_X, "github.com/ledixplugins/Synth", FA_MU);
+    fa_ctext(120, 220, &AF_S, FMINI_VERSION, FA_CR);
 }
 
 static void fa_pset_rows(void)                           /* PRESET SETTINGS: its four options as a list, GLOBAL's style */
@@ -2908,7 +2926,7 @@ static void fa_input(void)
                     fa_gl = 8u;                            /* FACTORY RESET: its question, NO first */
                     fa_fr_yes = 0;
                 } else if (fa_gl_row == FA_GL_SUP)
-                    fa_gl = 6u;                            /* SUPPORT: the QR code screen */
+                    fa_gl = 6u;                            /* CREDITS (with the site's QR code) */
                 else
                     fa_gl = 3u;                            /* ABOUT */
             }
