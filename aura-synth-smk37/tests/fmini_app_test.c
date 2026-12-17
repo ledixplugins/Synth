@@ -672,6 +672,18 @@ int main(int argc, char **argv)
             if (fa_tp || !fa_ar || song.octave != oc) { printf("tempo pop-up closes (%d)\n", fa_tp); return 1; }
             fturn(EN_ALGO, 1);
             if (!fa_tp) { printf("tempo pop-up again\n"); return 1; }
+            song.g[G_BPM] = 170;                         /* AURA KEYS: a slow click is one BPM (171 is reachable) */
+            fframes(300);
+            fturn(EN_ALGO, 1);
+            if (song.g[G_BPM] != 171) { printf("tempo +1 gave %d\n", song.g[G_BPM]); return 1; }
+            fframes(300);
+            fturn(EN_ALGO, -1);
+            fframes(300);
+            fturn(EN_ALGO, -1);
+            if (song.g[G_BPM] != 169) { printf("tempo -2 gave %d\n", song.g[G_BPM]); return 1; }
+            fframes(300);
+            fturn(EN_ALGO, 1);
+            if (song.g[G_BPM] != 170) { printf("tempo back gave %d\n", song.g[G_BPM]); return 1; }
             fturn(EN_SELECT, 1);                         /* SELECT closes it too */
             if (fa_tp || !fa_ar) { printf("tempo pop-up select\n"); return 1; }
             fa_ar_row = 0;
