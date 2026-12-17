@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.3.5",
+    "date": "2026-12-16",
+    "titulo": "Os timbres do AURA Keys",
+    "itens": [
+      "Os presets de fábrica agora são os 28 do AURA Keys, o firmware do SMK-37 Pro: WORSHIP SUB, SUB BASS, REESE, WOBBLE, ROUND 808, MINI LEAD e os outros, na mesma ordem.",
+      "Os presets de fábrica antigos saíram da lista. Os presets que você salvou continuam.",
+      "Os motores de som são diferentes: os timbres foram ajustados para ficar o mais perto possível do teclado, mas não são idênticos."
+    ]
+  },
+  {
     "version": "1.3.4",
     "date": "2026-11-29",
     "titulo": "Knobs do teclado respondem na hora",
