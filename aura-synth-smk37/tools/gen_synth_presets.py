@@ -196,6 +196,12 @@ def emit(bank, path):
     for i, x in enumerate(P):
         ps = x.get("ps") or [0, 0, x["e"][4] & 127, x["amp"][1] & 127, 0]
         out.append("    {%s},   /* %02d */" % (", ".join(str(v) for v in ps), i))
+    out.append("};\n")
+    out.append("/* the names the bank's stamp hashes (fmini_bank.c fb_stamp): a patch renamed keeps its old name here (the library's")
+    out.append(" * \"stamp\"), so a new name alone does not clear the presets saved on the keyboard or the backups made before it */")
+    out.append("static const char *const FMINI_STAMP_NAMES[FMINI_NFACTORY] = {")
+    for i, x in enumerate(P):
+        out.append('    "%s",   /* %02d %s */' % (x.get("stamp", x["name"]), i, x["name"]))
     out.append("};")
     pathlib.Path(path).write_text("\n".join(out) + "\n")
 
@@ -212,7 +218,8 @@ def library_bank():
         e[7] = i                                    # the slot's own number (what the factory bank always held)
         b.p.append(dict(name=x["name"], cat=CATNAME[x["cat"]], g=list(x["g"]), e=e, amp=list(x["amp"]), send=list(x["fx"]),
                         poly=not x["mono"], fxg=list(x["fxg"]), arp=list(x["arp"]), lfo=list(x["lfo"]), mod=list(x["mod"]),
-                        oct=x["oct"], pat=x["pat"], note="", level=x["level"], ps=list(x["ps"]), fenv=x["fenv"]))
+                        oct=x["oct"], pat=x["pat"], note="", level=x["level"], ps=list(x["ps"]), fenv=x["fenv"],
+                        stamp=x.get("stamp", x["name"])))
     return b
 
 

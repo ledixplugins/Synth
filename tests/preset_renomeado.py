@@ -1,8 +1,9 @@
-# CHURCH SYNTH BASS virou WORSHIP SYNTH BASS: favoritos e setlist salvos com o nome antigo passam para o nome novo.
+# CHURCH SYNTH BASS virou WORSHIP SYNTH BASS, e os presets do AURA Keys foram renomeados (PYT BASS virou POP BASS...):
+# favoritos e setlist salvos com o nome antigo passam para o nome novo.
 from playwright.sync_api import sync_playwright
 INIT="""try{ if(!sessionStorage.getItem('ren')){ localStorage.clear();
-  localStorage.setItem('aura_favs_v1',JSON.stringify(['CHURCH SYNTH BASS','DEEP SUB BASS']));
-  localStorage.setItem('aura_setlist_v1',JSON.stringify(['DEEP SUB BASS','CHURCH SYNTH BASS']));
+  localStorage.setItem('aura_favs_v1',JSON.stringify(['CHURCH SYNTH BASS','DEEP SUB BASS','PYT BASS']));
+  localStorage.setItem('aura_setlist_v1',JSON.stringify(['I FEEL ARP','DEEP SUB BASS','CHURCH SYNTH BASS']));
   sessionStorage.setItem('ren','1'); } }catch(e){}"""
 ruins=[]
 def conf(ok,msg):
@@ -13,8 +14,8 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(800)
     fav=pg.evaluate("JSON.parse(localStorage.getItem('aura_favs_v1'))"); sl=pg.evaluate("JSON.parse(localStorage.getItem('aura_setlist_v1'))")
-    conf(fav==['WORSHIP SYNTH BASS','DEEP SUB BASS'],f'favoritos migrados {fav}')
-    conf(sl==['DEEP SUB BASS','WORSHIP SYNTH BASS'],f'setlist migrada {sl}')
+    conf(fav==['WORSHIP SYNTH BASS','DEEP SUB BASS','POP BASS'],f'favoritos migrados {fav}')
+    conf(sl==['DISCO ARP','DEEP SUB BASS','WORSHIP SYNTH BASS'],f'setlist migrada {sl}')
     pg.click('.brand'); pg.wait_for_timeout(500)
     t=pg.inner_text('#oBig'); conf(t.startswith('01') and 'WORSHIP SUB' in t, f'preset nº 1 é o WORSHIP SUB do AURA Keys ({t})')
     conf(not errs, f'sem erros na página {errs}')

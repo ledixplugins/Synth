@@ -45,8 +45,10 @@ def nivel(v):                                      # mixer do firmware: curva qu
 
 
 def fonte(x):
-    """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste)"""
-    return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()[:16]
+    """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste); o nome não
+    entra no som: renomear um preset só troca o nome (keys_presets.json e index.html), sem novo ajuste"""
+    y = {k: v for k, v in x.items() if k not in ("name", "stamp")}
+    return hashlib.sha256(json.dumps(y, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def traduz(x):

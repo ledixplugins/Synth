@@ -257,9 +257,9 @@ static uint32_t fb_stamp(void)
         return fb_stamp_v;
     for (i = 0; i < FMINI_NFACTORY * FG_SIZE; i++)
         h = (h ^ ((const uint8_t *)FMINI_FACTORY)[i]) * 16777619u;
-    for (k = 0; k < FMINI_NFACTORY; k++)
-        for (i = 0; FMINI_PRESETS[k].name[i]; i++)
-            h = (h ^ (uint8_t)FMINI_PRESETS[k].name[i]) * 16777619u;
+    for (k = 0; k < FMINI_NFACTORY; k++)                /* AURA Keys: the names as they were stamped (FMINI_STAMP_NAMES): */
+        for (i = 0; FMINI_STAMP_NAMES[k][i]; i++)       /* renaming a preset keeps what the keyboard saved */
+            h = (h ^ (uint8_t)FMINI_STAMP_NAMES[k][i]) * 16777619u;
     fb_stamp_v = h | 1u;
     return fb_stamp_v;
 }

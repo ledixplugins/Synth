@@ -889,7 +889,7 @@
   const $ = id => document.getElementById(id);
   const LS = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
   // Presets de fábrica renomeados: favoritos, setlist e backups antigos passam a usar o nome novo
-  const RENOMEADOS={'CHURCH SYNTH BASS':'WORSHIP SYNTH BASS'}, novoNome=n=>RENOMEADOS[n]||n;
+  const RENOMEADOS={'CHURCH SYNTH BASS':'WORSHIP SYNTH BASS', 'SUB BASS':'DEEP SUB', 'SUB SINE':'SINE SUB', 'MINI BASS':'WARM BASS', 'MOOG BASS':'MOOG SYNTH', 'MINIMOOG SB':'MINI MOOG', 'SUBPADSYNTH':'SUB PAD', 'SUB DROP':'DROP SUB', 'VIRUSS BASS':'HYPER BASS', 'SUB SZA':'SILK SUB', 'FINESS BASS':'FUNK BASS', 'PARTY':'PARTY BASS', 'PYT BASS':'POP BASS', 'AINT NOBODY':'SOUL BASS', 'LIKE A BOY':'RNB BASS', 'HONEY MARIAH':'HONEY BASS', 'PRAYER':'PRAYER BASS', 'REESE':'REESE BASS', 'WANNA BE S':'DISCO BASS', 'WONDER BASS':'GROOVE BASS', 'WOBBLE':'WOBBLE BASS', 'I FEEL ARP':'DISCO ARP', 'MINI LEAD':'WARM LEAD'}, novoNome=n=>RENOMEADOS[n]||n;
   ['aura_favs_v1','aura_setlist_v1'].forEach(k=>{ const v=LS.get(k,null); if(Array.isArray(v) && v.some(x=>RENOMEADOS[x])) LS.set(k, v.map(novoNome)); });
 
   // ---- ajustes globais (não fazem parte do preset): afinação, faixa da roda, curva de toque, MIDI, entrada externa
@@ -961,49 +961,49 @@
     // 000
     F({name:'WORSHIP SUB', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'triangle', pw2:0.5, l2:0.431, o2:1, d2:0, w3:'sawtooth', l3:0.135, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.158, res:0.213, fenv:0.745, fa:0.002, fd:0.22, fs:1, fr:0.534, a:0.002, d:0.318, s:1, r:0.02, glide:0.019, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.02, dp:0.47, dl:0.935}, vol:3}),
     // 001
-    F({name:'SUB BASS', oct:-3, wave:'triangle', pw1:0.5, lvl:0.739, w2:'triangle', pw2:0.5, l2:0.61, o2:1, d2:0, w3:'sawtooth', l3:0, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.365, res:0.004, fenv:1.495, fa:0.002, fd:0.22, fs:0.472, fr:0.22, a:0.0079, d:0.318, s:0.929, r:0.318, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.02, dp:0.31, dl:0.961}, vol:3}),
+    F({name:'DEEP SUB', oct:-3, wave:'triangle', pw1:0.5, lvl:0.739, w2:'triangle', pw2:0.5, l2:0.61, o2:1, d2:0, w3:'sawtooth', l3:0, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.365, res:0.004, fenv:1.495, fa:0.002, fd:0.22, fs:0.472, fr:0.22, a:0.0079, d:0.318, s:0.929, r:0.318, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.02, dp:0.31, dl:0.961}, vol:3}),
     // 002
-    F({name:'SUB SINE', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'triangle', pw2:0.5, l2:0.22, o2:-1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.394, cut:0.286, res:0.107, fenv:0, fa:0.002, fd:0.131, fs:0, fr:0.131, a:0.002, d:0.369, s:0.709, r:0.369, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:0}, vol:3}),
+    F({name:'SINE SUB', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'triangle', pw2:0.5, l2:0.22, o2:-1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.394, cut:0.286, res:0.107, fenv:0, fa:0.002, fd:0.131, fs:0, fr:0.131, a:0.002, d:0.369, s:0.709, r:0.369, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:0}, vol:3}),
     // 003
-    F({name:'MINI BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0.61, o2:0, d2:-0.11, w3:'triangle', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.313, res:0.187, fenv:2.046, fa:0.002, fd:0.619, fs:0.276, fr:0.619, a:0.003, d:0.428, s:0.929, r:0.428, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.47, dl:0.944, rm:0.06, rt:0.88}, vol:3}),
+    F({name:'WARM BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0.61, o2:0, d2:-0.11, w3:'triangle', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.313, res:0.187, fenv:2.046, fa:0.002, fd:0.619, fs:0.276, fr:0.619, a:0.003, d:0.428, s:0.929, r:0.428, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.47, dl:0.944, rm:0.06, rt:0.88}, vol:3}),
     // 004
     F({name:'FUZZ BASS', oct:-2, wave:'square', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.61, o2:1, d2:0.11, w3:'square', l3:0.299, o3:0, d3:-0.11, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.551, cut:0.492, res:0.127, fenv:1.111, fa:0.002, fd:0.22, fs:0.472, fr:0.22, a:0.002, d:0.274, s:0.906, r:0.274, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.43, dl:1, rm:0.08, rt:2.34}, arp:{on:1, pat:0, div:1, oct:1, bpm:120, gate:0.6, sw:0}, vol:3}),
     // 005
-    F({name:'MOOG BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.61, o2:0, d2:0.11, w3:'square', l3:0.984, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.326, res:0.553, fenv:2.796, fa:0.002, fd:0.19, fs:0.236, fr:0.19, a:0.002, d:0.255, s:0.472, r:0.255, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.02, dp:0.55, dl:0.969, rm:0.36, rt:1.17}, vol:1.5, drv:0.1}),
+    F({name:'MOOG SYNTH', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.61, o2:0, d2:0.11, w3:'square', l3:0.984, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.326, res:0.553, fenv:2.796, fa:0.002, fd:0.19, fs:0.236, fr:0.19, a:0.002, d:0.255, s:0.472, r:0.255, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.02, dp:0.55, dl:0.969, rm:0.36, rt:1.17}, vol:1.5, drv:0.1}),
     // 006
-    F({name:'MINIMOOG SB', oct:0, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.505, res:0.31, fenv:1.756, fa:0.002, fd:0.369, fs:0.787, fr:2, a:0.003, d:0.428, s:0.866, r:0.19, glide:0.005, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:1, dr:0.24, dp:0.47, dl:0.78, rm:0.31, rt:0.88}, vol:3}),
+    F({name:'MINI MOOG', oct:0, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.505, res:0.31, fenv:1.756, fa:0.002, fd:0.369, fs:0.787, fr:2, a:0.003, d:0.428, s:0.866, r:0.19, glide:0.005, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:1, dr:0.24, dp:0.47, dl:0.78, rm:0.31, rt:0.88}, vol:3}),
     // 007
-    F({name:'SUBPADSYNTH', oct:0, wave:'triangle', pw1:0.5, lvl:0.494, w2:'square', pw2:0.5, l2:0.098, o2:0, d2:0, w3:'triangle', l3:0.075, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.709, cut:0.414, res:0.067, fenv:2.256, fa:0.002, fd:0.318, fs:0.118, fr:0.318, a:1, d:1.743, s:0.244, r:1.619, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:1, rv:1, mb:0.39, md:0.47, mr:0.49, rm:0.38, rt:0.88}, vol:2.996}),
+    F({name:'SUB PAD', oct:0, wave:'triangle', pw1:0.5, lvl:0.494, w2:'square', pw2:0.5, l2:0.098, o2:0, d2:0, w3:'triangle', l3:0.075, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.709, cut:0.414, res:0.067, fenv:2.256, fa:0.002, fd:0.318, fs:0.118, fr:0.318, a:1, d:1.743, s:0.244, r:1.619, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:1, rv:1, mb:0.39, md:0.47, mr:0.49, rm:0.38, rt:0.88}, vol:2.996}),
     // 008
-    F({name:'SUB DROP', oct:-1, wave:'square', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0, o2:1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.482, res:0.03, fenv:1.876, fa:0.002, fd:1.619, fs:0, fr:1.619, a:0.002, d:2, s:0, r:2, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.5, dl:1, rm:0.39, rt:2.63}, vol:1.562}),
+    F({name:'DROP SUB', oct:-1, wave:'square', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0, o2:1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.482, res:0.03, fenv:1.876, fa:0.002, fd:1.619, fs:0, fr:1.619, a:0.002, d:2, s:0, r:2, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.5, dl:1, rm:0.39, rt:2.63}, vol:1.562}),
     // 009
-    F({name:'VIRUSS BASS', oct:-2, wave:'tsaw', pw1:0.5, lvl:0.793, w2:'sawtooth', pw2:0.5, l2:0.673, o2:0, d2:-0.22, w3:'triangle', l3:0.062, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.811, cut:0.279, res:0.597, fenv:0, fa:0.002, fd:0.22, fs:0.472, fr:0.084, a:0.0024, d:0.035, s:1, r:0.02, glide:0.007, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.18, dp:0.47, dl:1, mb:0.36, md:0.47, mr:0.49, rm:0.02, rt:0.88}, vol:3}),
+    F({name:'HYPER BASS', oct:-2, wave:'tsaw', pw1:0.5, lvl:0.793, w2:'sawtooth', pw2:0.5, l2:0.673, o2:0, d2:-0.22, w3:'triangle', l3:0.062, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.811, cut:0.279, res:0.597, fenv:0, fa:0.002, fd:0.22, fs:0.472, fr:0.084, a:0.0024, d:0.035, s:1, r:0.02, glide:0.007, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.18, dp:0.47, dl:1, mb:0.36, md:0.47, mr:0.49, rm:0.02, rt:0.88}, vol:3}),
     // 010
-    F({name:'SUB SZA', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'tsaw', pw2:0.5, l2:0.954, o2:1, d2:0, w3:'sawtooth', l3:0.041, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.26, res:0.004, fenv:0.495, fa:0.002, fd:0.097, fs:0.472, fr:0.534, a:0.0041, d:0.318, s:1, r:0.09, glide:0.011, lr:1.12, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:0, dr:0.18, dp:0.55, dl:1, mb:0.7, md:0.31, mr:0.49}, vol:3}),
+    F({name:'SILK SUB', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'tsaw', pw2:0.5, l2:0.954, o2:1, d2:0, w3:'sawtooth', l3:0.041, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.26, res:0.004, fenv:0.495, fa:0.002, fd:0.097, fs:0.472, fr:0.534, a:0.0041, d:0.318, s:1, r:0.09, glide:0.011, lr:1.12, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:0, dr:0.18, dp:0.55, dl:1, mb:0.7, md:0.31, mr:0.49}, vol:3}),
     // 011
-    F({name:'FINESS BASS', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.353, res:0.187, fenv:1.197, fa:0.002, fd:0.369, fs:0.787, fr:2, a:0.003, d:0.428, s:0.866, r:0.04, glide:0.009, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.47, dl:0.976, rm:0.11, rt:0.88}, vol:3}),
+    F({name:'FUNK BASS', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.353, res:0.187, fenv:1.197, fa:0.002, fd:0.369, fs:0.787, fr:2, a:0.003, d:0.428, s:0.866, r:0.04, glide:0.009, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.47, dl:0.976, rm:0.11, rt:0.88}, vol:3}),
     // 012
-    F({name:'PARTY', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.623, w2:'square', pw2:0.33, l2:0.088, o2:0, d2:0.11, w3:'tsaw', l3:0.623, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.701, cut:0.521, res:0.037, fenv:1.029, fa:0.002, fd:0.047, fs:0.205, fr:2, a:0.002, d:0.22, s:0.299, r:0.274, glide:0, lr:0.1, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:0, dr:0.1, dp:0.5, dl:1, mb:0.39, md:0.47, mr:0.49}, vol:0.867, drv:0.7}),
+    F({name:'PARTY BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.623, w2:'square', pw2:0.33, l2:0.088, o2:0, d2:0.11, w3:'tsaw', l3:0.623, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.701, cut:0.521, res:0.037, fenv:1.029, fa:0.002, fd:0.047, fs:0.205, fr:2, a:0.002, d:0.22, s:0.299, r:0.274, glide:0, lr:0.1, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:0, dr:0.1, dp:0.5, dl:1, mb:0.39, md:0.47, mr:0.49}, vol:0.867, drv:0.7}),
     // 013
-    F({name:'PYT BASS', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0.61, o2:0, d2:-0.11, w3:'triangle', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.268, res:0.49, fenv:2.426, fa:0.002, fd:0.619, fs:0.276, fr:0.619, a:0.003, d:0.428, s:0.929, r:0.152, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.47, dl:0.929}, vol:3}),
+    F({name:'POP BASS', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.739, w2:'sawtooth', pw2:0.5, l2:0.61, o2:0, d2:-0.11, w3:'triangle', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.268, res:0.49, fenv:2.426, fa:0.002, fd:0.619, fs:0.276, fr:0.619, a:0.003, d:0.428, s:0.929, r:0.152, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.47, dl:0.929}, vol:3}),
     // 014
-    F({name:'AINT NOBODY', oct:-2, wave:'square', pw1:0.33, lvl:0.483, w2:'sawtooth', pw2:0.5, l2:0.25, o2:0, d2:0, w3:'triangle', l3:0.088, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.471, res:0.098, fenv:1.756, fa:0.002, fd:1.619, fs:0, fr:2, a:0.002, d:0.04, s:0.409, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.02, dp:0.47, dl:1, mb:0.17, md:0.47, mr:0.49, rm:0.18, rt:0.88}, vol:3}),
+    F({name:'SOUL BASS', oct:-2, wave:'square', pw1:0.33, lvl:0.483, w2:'sawtooth', pw2:0.5, l2:0.25, o2:0, d2:0, w3:'triangle', l3:0.088, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.471, res:0.098, fenv:1.756, fa:0.002, fd:1.619, fs:0, fr:2, a:0.002, d:0.04, s:0.409, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.02, dp:0.47, dl:1, mb:0.17, md:0.47, mr:0.49, rm:0.18, rt:0.88}, vol:3}),
     // 015
-    F({name:'LIKE A BOY', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.483, w2:'square', pw2:0.33, l2:0.353, o2:0, d2:0, w3:'triangle', l3:0.159, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.496, cut:0.581, res:0.037, fenv:2.155, fa:0.002, fd:0.047, fs:0.299, fr:2, a:0.002, d:0.047, s:0.598, r:0.141, glide:0, lr:0.1, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.4, dl:1}, vol:3}),
+    F({name:'RNB BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.483, w2:'square', pw2:0.33, l2:0.353, o2:0, d2:0, w3:'triangle', l3:0.159, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.496, cut:0.581, res:0.037, fenv:2.155, fa:0.002, fd:0.047, fs:0.299, fr:2, a:0.002, d:0.047, s:0.598, r:0.141, glide:0, lr:0.1, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.4, dl:1}, vol:3}),
     // 016
-    F({name:'HONEY MARIAH', oct:-3, wave:'square', pw1:0.33, lvl:0.635, w2:'triangle', pw2:0.5, l2:0.159, o2:1, d2:0.33, w3:'triangle', l3:0, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.252, cut:0.638, res:0.187, fenv:2.285, fa:0.002, fd:0.02, fs:0.228, fr:2, a:0.002, d:0.105, s:0.488, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.47, dl:1}, vol:0.771}),
+    F({name:'HONEY BASS', oct:-3, wave:'square', pw1:0.33, lvl:0.635, w2:'triangle', pw2:0.5, l2:0.159, o2:1, d2:0.33, w3:'triangle', l3:0, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.252, cut:0.638, res:0.187, fenv:2.285, fa:0.002, fd:0.02, fs:0.228, fr:2, a:0.002, d:0.105, s:0.488, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.1, dp:0.47, dl:1}, vol:0.771}),
     // 017
-    F({name:'PRAYER', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.61, w2:'sawtooth', pw2:0.5, l2:0.494, o2:0, d2:0.11, w3:'triangle', l3:0.22, o3:-1, d3:-0.11, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.457, cut:0.299, res:0.614, fenv:2.36, fa:0.002, fd:0.255, fs:0.126, fr:2, a:0.002, d:0.343, s:0.559, r:0.19, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.02, dp:0.47, dl:1, mb:0.31, md:0.47, mr:0.49, rm:0.09, rt:0.88}, vol:2.872}),
+    F({name:'PRAYER BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.61, w2:'sawtooth', pw2:0.5, l2:0.494, o2:0, d2:0.11, w3:'triangle', l3:0.22, o3:-1, d3:-0.11, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.457, cut:0.299, res:0.614, fenv:2.36, fa:0.002, fd:0.255, fs:0.126, fr:2, a:0.002, d:0.343, s:0.559, r:0.19, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:1, rv:1, dr:0.02, dp:0.47, dl:1, mb:0.31, md:0.47, mr:0.49, rm:0.09, rt:0.88}, vol:2.872}),
     // 018
     F({name:'TUBE BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.673, w2:'triangle', pw2:0.5, l2:0.22, o2:1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.394, cut:0.413, res:0.29, fenv:1.676, fa:0.002, fd:0.274, fs:0.236, fr:0.274, a:0.003, d:0.369, s:0.551, r:0.369, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.63, dl:1, rm:0.12, rt:0.88}, vol:2.828}),
     // 019
-    F({name:'REESE', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.673, w2:'sawtooth', pw2:0.5, l2:0.673, o2:0, d2:0.22, w3:'sawtooth', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.386, res:0.098, fenv:1.284, fa:0.002, fd:0.534, fs:0.472, fr:0.534, a:0.0079, d:0.428, s:0.945, r:0.428, glide:0, lr:0.26, lwv:'triangle', lp:0, lf:0.71, efx:{d:1, m:1, rv:1, dr:0.05, dp:0.39, dl:1, mb:0.79, md:0.79, mr:0.32, rm:0.28, rt:2.34}, vol:3}),
+    F({name:'REESE BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.673, w2:'sawtooth', pw2:0.5, l2:0.673, o2:0, d2:0.22, w3:'sawtooth', l3:0.22, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.386, res:0.098, fenv:1.284, fa:0.002, fd:0.534, fs:0.472, fr:0.534, a:0.0079, d:0.428, s:0.945, r:0.428, glide:0, lr:0.26, lwv:'triangle', lp:0, lf:0.71, efx:{d:1, m:1, rv:1, dr:0.05, dp:0.39, dl:1, mb:0.79, md:0.79, mr:0.32, rm:0.28, rt:2.34}, vol:3}),
     // 020
-    F({name:'WANNA BE S', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.483, w2:'sawtooth', pw2:0.5, l2:0.483, o2:0, d2:0, w3:'square', l3:0.129, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.26, res:0.431, fenv:3.424, fa:0.002, fd:0.113, fs:0, fr:2, a:0.002, d:0.032, s:0.598, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.47, dl:1, rm:0.14, rt:0.88}, vol:1.256}),
+    F({name:'DISCO BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.483, w2:'sawtooth', pw2:0.5, l2:0.483, o2:0, d2:0, w3:'square', l3:0.129, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.26, res:0.431, fenv:3.424, fa:0.002, fd:0.113, fs:0, fr:2, a:0.002, d:0.032, s:0.598, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.47, dl:1, rm:0.14, rt:0.88}, vol:1.256}),
     // 021
-    F({name:'WONDER BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.61, w2:'square', pw2:0.5, l2:0.551, o2:1, d2:0, w3:'triangle', l3:0.299, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.472, cut:0.324, res:0.352, fenv:2.556, fa:0.002, fd:0.274, fs:0.236, fr:0.274, a:0.003, d:0.428, s:0.787, r:0.428, glide:0.035, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.5, dl:1, rm:0.16, rt:2.34}, dt:0.252, df:0.24, dm:0.16, vol:2.338}),
+    F({name:'GROOVE BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.61, w2:'square', pw2:0.5, l2:0.551, o2:1, d2:0, w3:'triangle', l3:0.299, o3:0, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.472, cut:0.324, res:0.352, fenv:2.556, fa:0.002, fd:0.274, fs:0.236, fr:0.274, a:0.003, d:0.428, s:0.787, r:0.428, glide:0.035, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.5, dl:1, rm:0.16, rt:2.34}, dt:0.252, df:0.24, dm:0.16, vol:2.338}),
     // 022
-    F({name:'WOBBLE', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.807, w2:'square', pw2:0.5, l2:0.391, o2:0, d2:0.11, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.356, res:0.786, fenv:2.285, fa:0.002, fd:0.428, fs:0.315, fr:0.428, a:0.002, d:0.369, s:0.787, r:0.369, glide:0, lr:3.55, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.55, dl:1, rm:0.16, rt:0.88}, vol:2.12}),
+    F({name:'WOBBLE BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.807, w2:'square', pw2:0.5, l2:0.391, o2:0, d2:0.11, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.356, res:0.786, fenv:2.285, fa:0.002, fd:0.428, fs:0.315, fr:0.428, a:0.002, d:0.369, s:0.787, r:0.369, glide:0, lr:3.55, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.55, dl:1, rm:0.16, rt:0.88}, vol:2.12}),
     // 023
     F({name:'HONEY SUB', oct:-3, wave:'triangle', pw1:0.5, lvl:0.635, w2:'triangle', pw2:0.5, l2:0.159, o2:1, d2:0, w3:'sawtooth', l3:0, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.402, cut:0.628, res:0.007, fenv:1.032, fa:0.002, fd:0.02, fs:0.402, fr:2, a:0.002, d:0.047, s:0.299, r:0.02, glide:0, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:0, dr:0.2, dp:0.47, dl:0.78}, vol:2.108, drv:0.45}),
     // 024
@@ -1011,11 +1011,11 @@
     // 025
     F({name:'STEP BASS', oct:-2, wave:'sawtooth', pw1:0.5, lvl:0.807, w2:'sawtooth', pw2:0.5, l2:0.807, o2:0, d2:-0.11, w3:'square', l3:0.098, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.394, cut:0.322, res:0.435, fenv:2.981, fa:0.002, fd:0.237, fs:0.157, fr:0.237, a:0.002, d:0.274, s:0.472, r:0.274, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.05, dp:0.5, dl:1, rm:0.08, rt:0.88}, arp:{on:1, pat:0, div:3, oct:1, bpm:120, gate:0.6, sw:0}, vol:2.038}),
     // 026
-    F({name:'I FEEL ARP', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.739, o2:0, d2:0.11, w3:'triangle', l3:0.494, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.371, res:0.752, fenv:1.22, fa:0.002, fd:0.131, fs:0.157, fr:0.131, a:0.002, d:0.19, s:0.315, r:0.19, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.5, dl:1, rm:0.08, rt:1.47}, dt:0.185, df:0.28, dm:0.16, arp:{on:1, pat:0, div:3, oct:2, bpm:120, gate:0.45, sw:0}, vol:1.368}),
+    F({name:'DISCO ARP', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.739, o2:0, d2:0.11, w3:'triangle', l3:0.494, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.371, res:0.752, fenv:1.22, fa:0.002, fd:0.131, fs:0.157, fr:0.131, a:0.002, d:0.19, s:0.315, r:0.19, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.5, dl:1, rm:0.08, rt:1.47}, dt:0.185, df:0.28, dm:0.16, arp:{on:1, pat:0, div:3, oct:2, bpm:120, gate:0.45, sw:0}, vol:1.368}),
     // 027
-    F({name:'MINI LEAD', oct:1, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.505, res:0.31, fenv:1.756, fa:0.002, fd:0.369, fs:0.787, fr:0.369, a:0.003, d:0.428, s:0.866, r:0.428, glide:0.04, lr:5.41, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:1, dr:0.24, dp:0.55, dl:0.78, rm:0.31, rt:2.05}, dt:0.374, df:0.35, dm:0.43, vol:3}),
+    F({name:'WARM LEAD', oct:1, wave:'sawtooth', pw1:0.5, lvl:0.494, w2:'sawtooth', pw2:0.5, l2:0.494, o2:-1, d2:0.08, w3:'square', l3:0.299, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.504, cut:0.505, res:0.31, fenv:1.756, fa:0.002, fd:0.369, fs:0.787, fr:0.369, a:0.003, d:0.428, s:0.866, r:0.428, glide:0.04, lr:5.41, lwv:'triangle', lp:0, lf:0, efx:{d:0, m:0, rv:1, dr:0.24, dp:0.55, dl:0.78, rm:0.31, rt:2.05}, dt:0.374, df:0.35, dm:0.43, vol:3}),
   ];
-  const FAMILIAS = [["AURA KEYS", ["WORSHIP SUB", "SUB BASS", "SUB SINE", "MINI BASS", "FUZZ BASS", "MOOG BASS", "MINIMOOG SB", "SUBPADSYNTH", "SUB DROP", "VIRUSS BASS", "SUB SZA", "FINESS BASS", "PARTY", "PYT BASS", "AINT NOBODY", "LIKE A BOY", "HONEY MARIAH", "PRAYER", "TUBE BASS", "REESE", "WANNA BE S", "WONDER BASS", "WOBBLE", "HONEY SUB", "ROUND 808", "STEP BASS", "I FEEL ARP", "MINI LEAD"]]];   // título de cada grupo na lista de presets
+  const FAMILIAS = [["AURA KEYS", ["WORSHIP SUB", "DEEP SUB", "SINE SUB", "WARM BASS", "FUZZ BASS", "MOOG SYNTH", "MINI MOOG", "SUB PAD", "DROP SUB", "HYPER BASS", "SILK SUB", "FUNK BASS", "PARTY BASS", "POP BASS", "SOUL BASS", "RNB BASS", "HONEY BASS", "PRAYER BASS", "TUBE BASS", "REESE BASS", "DISCO BASS", "GROOVE BASS", "WOBBLE BASS", "HONEY SUB", "ROUND 808", "STEP BASS", "DISCO ARP", "WARM LEAD"]]];   // título de cada grupo na lista de presets
   const FAMILIA_DE = {}; FAMILIAS.forEach(([f,l])=>l.forEach(n=>FAMILIA_DE[n]=f));
   const UKEY='aura_user_presets_v1', LKEY='aura_last_preset_v1', FKEY='aura_favs_v1', FOKEY='aura_fav_only_v1';
   const asList = v => Array.isArray(v) ? v : [];
@@ -2536,137 +2536,30 @@
 })();
 </script>
 <script>
-/* AURA SYNTH — licenciamento (somente no app desktop). © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
-   Fluxo: teste grátis de 15 dias -> chave de ativação (limite de aparelhos no servidor) -> revalidação periódica com tolerância offline. */
+/* AURA SYNTH — gratuito. © 2026 Thiago R. Galvão. Todos os direitos reservados.
+   Sem teste, chave de ativação, cadastro nem servidor de licenças: o app abre direto, com todos os recursos.
+   Só resta o botão "APOIE", que abre a página de apoio do site (opcional, o valor é livre).
+   window.AuraLic continua existindo para o restante do app, sempre como "liberado". */
 (function(){
-  const dbg=function(e){ try{ if(window.auraDbg) window.auraDbg(e); }catch(_){ /* só registro */ } };
-  const D=window.auraDesktop; if(!D) return;           // app web: sem licenciamento
-  const CFG=Object.assign({ api:'https://api.lemonsqueezy.com/v1/licenses', trialDays:15, graceDays:30, buyUrl:'https://ledixplugins.com.br/aurasynthbass/', trialApi:'https://aura-trial.ledixplugins.workers.dev' }, D.config||{});
-  const DAY=86400000, $=id=>document.getElementById(id);
-  let st={ t0:0, seen:0, key:'', inst:'', val:0, name:'', email:'', reused:false, owner:'', ownval:0, gift:'', giftMail:'', giftId:'' }, status='trial', info='', keyMode=false, ownerOpen=false, ownerMode=false;
-  const css=document.createElement('style'); css.textContent=`
-  #licOv{position:fixed;inset:0;z-index:100000;background:rgba(6,6,7,.92);display:none;align-items:center;justify-content:center;font-family:"Avenir Next",Futura,"Helvetica Neue",Arial,sans-serif;color:#e2e5ea}
-  #licOv.on{display:flex}
-  #licOv .lb{width:min(520px,92vw);background:linear-gradient(180deg,#26282c,#17191c);border:1px solid #3a3d42;border-top:6px solid #7a4c2a;border-radius:14px;padding:26px 28px;box-shadow:0 24px 60px #000}
-  #licOv .ldx{height:26px;display:block;margin:0 0 14px;opacity:.95} #licOv h2{margin:0 0 4px;font-size:15px;letter-spacing:.3em;color:#fff} #licOv .sb{font-size:11px;letter-spacing:.35em;color:#E8890C;margin-bottom:16px}
-  #licOv p{font-size:13px;line-height:1.5;color:#b5bac2;margin:0 0 12px} #licOv b{color:#fff}
-  #licOv input{width:100%;padding:12px 14px;background:#0e0f11;border:1px solid #454a52;border-radius:8px;color:#fff;font:15px "SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em;margin:4px 0 12px}
-  #licOv .bt{display:flex;gap:10px;flex-wrap:wrap} #licOv button{flex:1;min-width:130px;padding:12px;border-radius:8px;border:1px solid #555;background:#2a2d31;color:#fff;font-weight:700;letter-spacing:.12em;font-size:12px;cursor:pointer}
-  #licOv button.pr{background:linear-gradient(#ffab2e,#E8890C);color:#1a0d00;border-color:#ffcf8a} #licOv .er{color:#ff6a3d;font-size:12px;min-height:16px;margin-bottom:6px}
-  #licOv .fn{font-size:10.5px;color:#7d838c;margin-top:12px;line-height:1.4}
-  #licChip{position:fixed;right:12px;bottom:10px;z-index:9000;font:700 10px/1 "Avenir Next",Arial,sans-serif;letter-spacing:.18em;color:#ffcf8a;background:rgba(20,12,4,.85);border:1px solid #7a4c2a;border-radius:20px;padding:6px 12px;cursor:pointer}`;
+  const D=window.auraDesktop; if(!D) return;           // app web: sem botão de apoio
+  const URL='https://ledixplugins.com.br/apoiar/';
+  const css=document.createElement('style'); css.textContent='#apoieChip{position:fixed;right:12px;bottom:10px;z-index:9000;font:700 10px/1 "Avenir Next",Arial,sans-serif;letter-spacing:.18em;color:#ffcf8a;background:rgba(20,12,4,.85);border:1px solid #7a4c2a;border-radius:20px;padding:6px 12px;cursor:pointer}#apoieChip:hover{background:rgba(40,24,8,.95)}';
   document.head.appendChild(css);
-  const ov=document.createElement('div'); ov.id='licOv'; ov.innerHTML=`<div class="lb"><i class="ldx" role="img" aria-label="Ledix Plugins"></i><h2>AURA</h2><div class="sb">SYNTH</div><div id="licMsg"></div>
-   <input id="licMail" type="email" placeholder="SEU E-MAIL" autocomplete="email" spellcheck="false" hidden>
-   <input id="licOwner" type="password" placeholder="CÓDIGO DE DESENVOLVEDOR" autocomplete="off" spellcheck="false" hidden>
-   <input id="licKey" placeholder="CHAVE DE ATIVAÇÃO" autocomplete="off" spellcheck="false"><div class="er" id="licErr"></div>
-   <div class="bt"><button class="pr" id="licGo">ATIVAR</button><button id="licBuy">COMPRAR</button><button id="licHave" hidden>JÁ TENHO UMA CHAVE</button><button id="licTry" hidden>CONTINUAR TESTE</button></div>
-   <div class="fn" id="licFn"></div><div class="fn"><a id="licOwnerLnk" href="#" hidden style="color:#7d838c">acesso do desenvolvedor</a></div></div>`; document.body.appendChild(ov);
-  const chip=document.createElement('div'); chip.id='licChip'; chip.hidden=true; document.body.appendChild(chip);
-
-  async function load(){ try{ const s=await D.store.get('lic'); if(s) st=Object.assign(st,JSON.parse(s)); }catch(e){ dbg(e); }
-    try{ const b=JSON.parse(localStorage.getItem('aura_lic_b')||'null'); if(b&&b.t0&&(!st.t0||b.t0<st.t0)) st.t0=b.t0; if(b&&b.seen>st.seen) st.seen=b.seen; }catch(e){ dbg(e); } }
-  // Chaves de cortesia (presente): conferidas pelo app (assinatura), sem servidor. Para cancelar uma, ponha o id aqui.
-  const REVOGADAS=[];
-  async function confereCortesia(chave){ try{ if(!D.cortesia) return null; const r=await D.cortesia(chave); return r && REVOGADAS.indexOf(r.id)<0 ? r : null; }catch(e){ dbg(e); return null; } }
-  async function save(){ const j=JSON.stringify(st); try{ await D.store.set('lic',j); }catch(e){ dbg(e); } try{ localStorage.setItem('aura_lic_b',JSON.stringify({t0:st.t0,seen:st.seen})); }catch(e){ dbg(e); } }
-  async function call(path,body){ if(D.http) return D.http(CFG.api+path,body); const r=await fetch(CFG.api+path,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)}); let j={}; try{ j=await r.json(); }catch(e){ dbg(e); } j._http=r.status; return j; }
-  const devName=()=> (D.deviceName||'Aparelho')+' · '+(D.deviceId||'').slice(0,8);
-
-  function evalStatus(){
-    const now=Date.now();
-    if(st.gift){ status='licensed'; return; }
-    if(st.seen && now < st.seen - DAY){ status='clock'; return; }       // relógio atrasado: trata como expirado
-    if(st.gift){ status='licensed'; return; }                                            // chave de cortesia (conferida ao abrir)
-    if(st.owner){ status = (now-(st.ownval||0)) <= CFG.graceDays*DAY ? 'licensed' : 'recheck'; return; }     // acesso total do dono (revalidado no servidor)
-    if(st.key && st.inst){ status = (now-st.val) <= CFG.graceDays*DAY ? 'licensed' : 'recheck'; return; }
-    if(CFG.trialApi && (!st.t0 || !st.email)){ status='email'; return; }        // teste só começa depois de informar o e-mail
-    const left=CFG.trialDays - Math.floor((now-st.t0)/DAY);
-    status = left>0 ? 'trial' : 'expired'; info=left;
-  }
-  function paint(){
-    chip.hidden = status!=='trial' && status!=='licensed'; 
-    if(status==='trial'){ chip.textContent='TESTE GRÁTIS · '+info+(info===1?' DIA':' DIAS'); chip.onclick=()=>show(true); }
-    else if(status==='licensed'){ chip.textContent=st.owner?'ACESSO TOTAL':'LICENCIADO'; chip.onclick=()=>show(true); }
-    ok._s=status;
-  }
-  function ok(){ return status==='trial'||status==='licensed'; }
-  function show(optional){
-    const m=$('licMsg'), tryB=$('licTry'), mail=$('licMail'), have=$('licHave'); $('licErr').textContent='';
-    tryB.hidden = !(optional && status==='trial'); mail.hidden=true; have.hidden=true; $('licOwner').hidden=true; $('licOwnerLnk').hidden=true;
-    let h='';
-    if(ownerMode && status!=='licensed'){ $('licKey').hidden=true; mail.hidden=false; $('licOwner').hidden=false; have.hidden=false; have.textContent='VOLTAR'; $('licGo').textContent='ENTRAR COMO DONO';
-      h='<p><b>Acesso do desenvolvedor.</b> Informe o e-mail e o código secreto.</p>'; }
-    else if(status==='email' && !keyMode){ $('licKey').hidden=true; mail.hidden=false; have.hidden=false; have.textContent='JÁ TENHO UMA CHAVE'; $('licGo').textContent='INICIAR TESTE GRÁTIS'; $('licOwnerLnk').hidden=false; $('licOwner').hidden=!ownerOpen;
-      h='<p><b>Teste grátis de '+CFG.trialDays+' dias</b> com todos os recursos. Informe seu e-mail para começar.</p><p>Cada e-mail só pode usar o teste uma vez. É preciso estar conectado à internet neste primeiro passo.</p>'; }
-    else if(status==='licensed' && st.gift){ h='<p><b>Licença de cortesia</b> ativa neste aparelho.</p><p>Presente para <b>'+String(st.giftMail).replace(/[<>&"]/g,'')+'</b>. Aproveite!</p>'; $('licKey').hidden=true; $('licGo').textContent='REMOVER DESTE APARELHO'; }
-    else if(status==='licensed' && st.owner){ h='<p><b>Acesso total</b> do desenvolvedor neste aparelho.</p>'; $('licKey').hidden=true; $('licGo').textContent='SAIR DO ACESSO TOTAL'; }
-    else if(status==='licensed'){ h='<p><b>Licença ativa</b> neste aparelho ('+(st.name||devName())+').</p><p>Chave: <b>'+st.key.slice(0,8)+'••••••••</b></p>'; $('licKey').hidden=true; $('licGo').textContent='DESATIVAR ESTE APARELHO'; }
-    else{ $('licKey').hidden=false; $('licGo').textContent='ATIVAR';
-      if(status==='email'){ have.hidden=false; have.textContent='VOLTAR AO TESTE GRÁTIS'; }
-      h = status==='email' ? '<p>Cole abaixo a chave de ativação que você recebeu na compra.</p>'
-        : status==='trial' ? '<p><b>Teste grátis:</b> restam '+info+' dia(s) com todos os recursos.</p><p>Já comprou? Cole a chave abaixo.</p>'
-        : status==='clock' ? '<p><b>O relógio do sistema parece ter sido alterado.</b> Corrija a data e hora, ou ative uma chave.</p>'
-        : status==='recheck' ? '<p><b>Precisamos revalidar sua licença.</b> Conecte-se à internet e toque em ATIVAR.</p>'
-        : (st.reused ? '<p><b>Este e-mail já usou o teste grátis.</b> Para usar o AURA, insira sua chave de ativação.</p>'
-          : '<p><b>Seu teste de '+CFG.trialDays+' dias terminou.</b> Para continuar usando o AURA, insira sua chave de ativação.</p>'); }
-    $('licOwnerLnk').hidden = status==='licensed' || ownerMode || (status==='email' && keyMode);
-    m.innerHTML=h; $('licFn').textContent='Cada chave vale para até 3 aparelhos seus. Aparelho: '+devName()+' · v'+(D.version||'');
-    ov.classList.add('on'); }
-  function hide(){ ov.classList.remove('on'); }
-  $('licOwnerLnk').onclick=e=>{ e.preventDefault(); if(status==='email'){ ownerOpen=!ownerOpen; $('licOwner').hidden=!ownerOpen; if(ownerOpen) $('licOwner').focus(); } else { ownerMode=true; show(); } };
-  $('licHave').onclick=()=>{ if(ownerMode){ ownerMode=false; show(); return; } keyMode=!keyMode; show(); };
-  async function postTrial(body){ if(D.http) return D.http(CFG.trialApi+'/trial',body); const r=await fetch(CFG.trialApi+'/trial',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)}); let j={}; try{ j=await r.json(); }catch(e){ dbg(e); } j._http=r.status; return j; }
-  async function startTrial(){ const er=$('licErr'), email=($('licMail').value||'').trim().toLowerCase();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ er.textContent='Digite um e-mail válido.'; return; }
-    const body={email:email,device:D.deviceId||''}, oc=(ownerOpen||ownerMode)?($('licOwner').value||'').trim():''; if(oc) body.owner_code=oc; else if(ownerMode){ er.textContent='Digite o código do desenvolvedor.'; return; }
-    let j; try{ j=await postTrial(body); }catch(e){ er.textContent='Sem conexão com o servidor. O primeiro acesso precisa de internet para registrar o teste.'; return; }
-    if(!j||!j.ok||!j.started_at){ er.textContent=(j&&j.error)||'Não foi possível iniciar o teste agora. Tente de novo.'; return; }
-    if(j.owner&&j.owner_token){ ownerMode=false; st.email=email; st.owner=j.owner_token; st.ownval=Date.now(); const n0=Date.now(); if(n0>st.seen) st.seen=n0; await save(); evalStatus(); paint(); hide(); try{ window.dispatchEvent(new Event('aura-licensed')); }catch(e){ dbg(e); } return; }
-    st.email=email; st.t0=st.t0?Math.min(st.t0,j.started_at):j.started_at; st.reused=(j.new===false); const now=Date.now(); if(now>st.seen) st.seen=now; await save(); evalStatus(); paint(); if(ok()) hide(); else show(); }
-  $('licTry').onclick=hide; ov.addEventListener('keydown',e=>{ if(e.key==='Enter') $('licGo').click(); if(e.key==='Escape'&&ok()) hide(); });
-  $('licBuy').onclick=()=>D.openExternal?D.openExternal(CFG.buyUrl):window.open(CFG.buyUrl);
-  $('licGo').onclick=async()=>{ const er=$('licErr'), b=$('licGo'); er.textContent=''; b.disabled=true;
-    try{
-      if(ownerMode && status!=='licensed'){ await startTrial(); return; }
-      if(status==='email' && !keyMode){ await startTrial(); return; }
-      if(status==='licensed' && st.gift){ st.gift=st.giftMail=st.giftId=''; await save(); evalStatus(); paint(); show(); return; }
-      if(status==='licensed' && st.owner){ st.owner=''; st.ownval=0; await save(); evalStatus(); paint(); show(); return; }
-      if(status==='licensed'){ const j=await call('/deactivate',{license_key:st.key,instance_id:st.inst}); if(j.deactivated||j._http===404){ st.key=st.inst=''; st.val=0; await save(); evalStatus(); paint(); show(); } else er.textContent=j.error||'Não foi possível desativar agora.'; return; }
-      const key=($('licKey').value||'').trim(); if(!key){ er.textContent='Cole a chave de ativação.'; return; }
-      if(/^AURA1\./.test(key.replace(/\s+/g,''))){                                       // chave de cortesia: conferida aqui mesmo, sem internet
-        if(!D.cortesia){ er.textContent='Esta chave precisa da versão mais nova do AURA Synth. Baixe o instalador em ledixplugins.com.br e tente de novo.'; return; }
-        const g=await confereCortesia(key.replace(/\s+/g,''));
-        if(!g){ er.textContent='Chave de cortesia inválida. Confira se copiou a chave inteira.'; return; }
-        st.gift=key.replace(/\s+/g,''); st.giftMail=g.email; st.giftId=g.id; await save(); evalStatus(); paint(); hide(); try{ window.dispatchEvent(new Event('aura-licensed')); }catch(e){ dbg(e); } return; }
-      const j=await call('/activate',{license_key:key,instance_name:devName()});
-      if(j.activated){ st.key=key; st.inst=j.instance&&j.instance.id; st.name=devName(); st.val=Date.now(); await save(); evalStatus(); paint(); hide(); try{ window.dispatchEvent(new Event('aura-licensed')); }catch(e){ dbg(e); } }
-      else if(/limit/i.test(j.error||'')) er.textContent='Esta chave já está ativa em 3 aparelhos. Desative um deles (no AURA do outro aparelho: Ativação → Desativar) ou fale com o suporte.';
-      else er.textContent=(j.error||'Chave inválida.')+(j._http===0?'':''); }
-    catch(e){ er.textContent='Sem conexão com o servidor de licenças. Verifique a internet e tente de novo.'; }
-    finally{ b.disabled=false; } };
-  async function revalidate(){
-    if(st.gift) return;
-    if(st.owner){ try{ const j=await postTrial({email:st.email,device:D.deviceId||'',owner_token:st.owner});
-        if(j&&j.owner){ st.ownval=Date.now(); await save(); } else if(j&&j._http===403){ st.owner=''; st.ownval=0; await save(); } }catch(e){ dbg(e); } evalStatus(); paint(); if(!ok()) show(); return; }
-    if(!(st.key&&st.inst)) return; try{ const j=await call('/validate',{license_key:st.key,instance_id:st.inst});
-      if(j.valid){ st.val=Date.now(); await save(); } else if(j._http && j._http<500 && j.valid===false){ st.key=st.inst=''; st.val=0; await save(); } }catch(e){ dbg(e); } evalStatus(); paint(); if(!ok()) show(); }
-
-  const api={ ok, show:()=>{ if(!ov.classList.contains('on')) show(false); }, status:()=>status, _st:()=>st, _reload:async()=>{ await load(); evalStatus(); paint(); } };
-  window.AuraLic=api;
-  (async()=>{ await load(); if(st.gift && !(await confereCortesia(st.gift))){ st.gift=st.giftMail=st.giftId=''; }
-    const now=Date.now(); if(!st.t0 && !CFG.trialApi) st.t0=now; if(now>st.seen) st.seen=now; await save(); evalStatus(); paint(); if(!ok()) show(); else await revalidate(); window.__licReady=true; })();
-  setInterval(()=>{ const now=Date.now(); if(now>st.seen){ st.seen=now; save(); } evalStatus(); paint(); if(!ok()){ show(); try{ if(window.panicAll) window.panicAll(); }catch(e){ dbg(e); } } },60000);
+  const chip=document.createElement('button'); chip.id='apoieChip'; chip.type='button'; chip.textContent='APOIE'; chip.title='O AURA é grátis. Apoie com o valor que quiser';
+  chip.onclick=()=>{ try{ D.openExternal ? D.openExternal(URL) : window.open(URL); }catch(e){ try{ if(window.auraDbg) window.auraDbg(e); }catch(_){ /* só registro */ } } };
+  document.body.appendChild(chip);
+  window.AuraLic={ ok:()=>true, show:()=>{}, status:()=>'licensed', _st:()=>({}), _reload:async()=>{} };
+  window.__licReady=true;
 })();
 </script>
 <script>document.querySelectorAll(".seg.lever").forEach(function(g){if(g.querySelectorAll("button").length===2)g.classList.add("rk")});</script>
 <script>
 /* AURA Synth — modo demonstração (só quando a página é aberta com ?demo=1, como no site de vendas).
-   © 2026 Thiago R. Galvão. 5 minutos de áudio por navegador a cada 12 horas; depois, convite para baixar o teste de 15 dias. */
+   © 2026 Thiago R. Galvão. Sem limite de tempo: o AURA é gratuito; a demonstração só convida a baixar o app. */
 (function(){
   const dbg=function(e){ try{ if(window.auraDbg) window.auraDbg(e); }catch(_){ /* só registro */ } };
   if(window.auraDesktop || !/[?&]demo=1(&|$)/.test(location.search)) return;
-  var LIM=300, KEY='aura_demo_v1', JANELA=12*3600*1000, BUY='https://ledixplugins.com.br/aurasynthbass/#baixar';
+  var LIM=300, KEY='aura_demo_v1', JANELA=12*3600*1000, BUY='https://ledixplugins.com.br/aurasynth/#baixar';
   function ld(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && Date.now()-o.t0<JANELA) return o; }catch(e){ dbg(e); } return {t0:Date.now(),used:0}; }
   function sv(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){ dbg(e); } }
   var st=ld(), ctxD=null, ended=false, chip=null, ov=null;
@@ -2680,21 +2573,10 @@
   document.head.appendChild(css);
   function fmt(n){ n=Math.max(0,n); return Math.floor(n/60)+':'+('0'+(n%60)).slice(-2); }
   function showChip(){ if(chip||ended) return; chip=document.createElement('div'); chip.id='demoChip';
-    chip.innerHTML='DEMO · <b id="demoT">'+fmt(LIM-st.used)+'</b><a href="'+BUY+'" target="_top">BAIXAR TESTE DE 15 DIAS</a>'; document.body.appendChild(chip); }
-  function showEnd(){ if(ov) return; ended=true; if(chip){ chip.remove(); chip=null; }
-    ov=document.createElement('div'); ov.id='demoOv';
-    ov.innerHTML='<div><h2>Fim da demonstração</h2><p>Foram 5 minutos de teste. Gostou? Baixe o AURA e use por 15 dias com todos os recursos, sem cartão. Para tocar de novo aqui, volte em algumas horas.</p><a href="'+BUY+'" target="_top">Baixar teste grátis</a><button id="demoX" type="button">Fechar</button></div>';
-    document.body.appendChild(ov);
-    document.getElementById('demoX').onclick=function(){ try{ if(parent!==window) parent.postMessage({aura:'close'},'*'); }catch(e){ dbg(e); } };
-    if(ctxD && ctxD.state==='running'){ try{ ctxD.suspend(); }catch(e){ dbg(e); } } }
+    chip.innerHTML='DEMO · <a href="'+BUY+'" target="_top">BAIXAR GRÁTIS</a>'; document.body.appendChild(chip); }
   window.AuraDemo={
-    allow:function(){ if(st.used>=LIM){ showEnd(); return false; } return true; },
-    start:function(c){ ctxD=c; showChip();
-      setInterval(function(){
-        if(ended){ if(ctxD && ctxD.state==='running'){ try{ ctxD.suspend(); }catch(e){ dbg(e); } } return; }
-        if(ctxD.state==='running' && !document.hidden){ st.used++; sv(st); var t=document.getElementById('demoT'); if(t) t.textContent=fmt(LIM-st.used); }
-        if(st.used>=LIM) showEnd();
-      },1000); }
+    allow:function(){ return true; },
+    start:function(c){ ctxD=c; showChip(); }
   };
 })();
 </script>

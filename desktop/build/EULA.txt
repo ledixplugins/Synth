@@ -1,30 +1,24 @@
-CONTRATO DE LICENÇA DE USUÁRIO FINAL (EULA) — AURA SYNTH
-Versão 1.0 · © 2026 Thiago R. Galvão. Todos os direitos reservados.
+TERMOS DE USO — AURA SYNTH
+Versão 2.0 · © 2026 Thiago R. Galvão (Ledix Plugins). Todos os direitos reservados.
 
-[MINUTA — revisar com advogado antes de publicar.]
+1. O AURA Synth é gratuito. Não há teste, prazo, chave de ativação nem cadastro, e todos os recursos ficam liberados.
 
-1. TITULAR. O AURA Synth (o "Software"), incluindo código, design, logotipo, textos, sons de fábrica e documentação, é obra de Thiago R. Galvão ("Autor"), protegida pela Lei 9.609/98 (Lei do Software) e pela Lei 9.610/98 (Direitos Autorais). O Software é licenciado, não vendido.
+2. Você pode usar o programa e o plugin (VST3 e AU) para fins pessoais e profissionais, inclusive em cultos, shows, gravações e produções comerciais, em quantos aparelhos quiser. Os sons e as músicas que você criar com ele são seus.
 
-2. LICENÇA. Mediante chave de ativação válida, o Autor concede ao comprador uma licença pessoal, não exclusiva e intransferível para instalar e usar o Software em até 3 (três) aparelhos de sua propriedade e uso pessoal, para produzir e apresentar música, inclusive comercialmente. As músicas e gravações criadas com o Software pertencem ao usuário.
+3. Apoio voluntário. Se o AURA ajudar o seu trabalho, você pode contribuir com o valor que quiser em https://ledixplugins.com.br/apoiar/. É opcional: nada fica bloqueado para quem não contribui.
 
-3. TESTE GRATUITO. O Software pode ser usado gratuitamente, com todos os recursos, por 15 (quinze) dias a partir do primeiro uso. Após esse prazo é necessária uma chave de ativação.
+4. Você pode compartilhar o instalador original, sem alterações. Não é permitido vender o programa, modificá-lo, desmontá-lo ou distribuir versões alteradas, nem revender os sons de fábrica como biblioteca própria.
 
-4. ATIVAÇÃO. A chave é única e pessoal. Para ativá-la, o Software envia ao servidor de licenças a chave, o nome do aparelho e um identificador anônimo (resumo criptográfico) do aparelho. O usuário pode desativar um aparelho a qualquer momento para liberar a vaga em outro. É proibido compartilhar, vender ou publicar a chave. O uso da mesma chave acima do limite pode levar ao bloqueio da licença.
+5. Nomes de fabricantes e produtos eventualmente citados pertencem a seus donos e são usados apenas para identificar compatibilidade. O AURA não é afiliado a eles nem por eles endossado.
 
-5. RESTRIÇÕES. É proibido: copiar ou redistribuir o Software; fazer engenharia reversa, descompilar ou modificar o código, exceto quando a lei expressamente permitir; remover avisos de autoria ou o mecanismo de licença; sublicenciar, alugar ou revender o Software ou seus sons de fábrica como biblioteca própria.
+6. O programa é fornecido "como está", sem garantia de qualquer tipo. O autor não responde por perdas indiretas, perda de dados ou danos decorrentes do uso em apresentações ou gravações, na extensão permitida em lei.
 
-6. MARCAS DE TERCEIROS. Nomes de fabricantes e produtos eventualmente citados pertencem a seus respectivos donos e são usados apenas para identificar compatibilidade. O AURA não é afiliado a eles nem por eles endossado.
+7. Dados pessoais. O programa não envia o seu áudio nem os seus presets ao autor, salvo se você optar por usar a sincronização na nuvem. Não há cadastro nem coleta de e-mail para usar o programa.
 
-7. DIREITO DE ARREPENDIMENTO. Em compras feitas pela internet, o consumidor pode desistir em até 7 (sete) dias do recebimento, com reembolso integral (art. 49 do Código de Defesa do Consumidor). A licença reembolsada é desativada.
+8. Atualizações. O autor pode lançar versões novas, que serão oferecidas dentro do programa.
 
-8. GARANTIA E RESPONSABILIDADE. O Software é fornecido no estado em que se encontra. O Autor não responde por perdas indiretas, perda de dados ou danos decorrentes do uso em apresentações ou gravações, na extensão permitida em lei. Nada neste contrato limita direitos do consumidor garantidos por lei.
+9. Foro: lei brasileira.
 
-9. DADOS PESSOAIS (LGPD). Para vender e licenciar o Software são tratados: e-mail e dados de pagamento (pelo processador de pagamentos), chave de licença, nome e identificador do aparelho. Finalidade: cumprir o contrato, ativar a licença e dar suporte. O áudio e os presets do usuário não são enviados ao Autor, salvo se o usuário optar por usar a sincronização na nuvem. Contato do titular dos dados: [e-mail de suporte].
+O nome AURA, o logotipo e o código continuam sendo do autor.
 
-10. ATUALIZAÇÕES. O Autor pode lançar atualizações; atualizações da mesma versão principal estão incluídas na licença.
-
-11. RESCISÃO. A licença termina se o usuário descumprir este contrato; nesse caso deve apagar o Software.
-
-12. FORO. Lei brasileira. Foro do domicílio do consumidor.
-
-Contato: [e-mail de suporte] · https://ledixplugins.com.br/aurasynthbass/
+Contato: contato@ledixplugins.com.br · https://ledixplugins.com.br/aurasynth/
