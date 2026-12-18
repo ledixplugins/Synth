@@ -239,13 +239,41 @@ static void fa_num(char *s, int32_t ratio)               /* 0..1000 -> "0.0" .. 
     *s = 0;
 }
 
-/* a knob's number: its ratio as 0.0 .. 10.0, except the FILTER's CUTOFF and EMPHASIS, which keep their dial text (param_format:
- * the cutoff -5.0 .. +5.0, 0 in the middle; the emphasis 0.0 .. 10.0) */
+/* a knob's number. AURA Keys (the owner's): a control that holds 0..127 shows that value itself, one more a detent or a
+ * fader step, from 0 to 127 (the cutoff and the emphasis too); the others keep what they showed (TUNE's 0.0 .. 10.0, DET's
+ * semitones) */
+static int fa_is_raw(const fmgf_t *f)
+{
+    const param_desc_t *d;
+    switch (f->kind) {
+    case FK_VOL:
+    case FK_WHEEL:
+        return 1;
+    case FK_FREL:
+        d = track_desc(TSEL, P_E4);
+        return d->fmt != F_ENUM && d->max - d->min == 127;
+    case FK_BYTE:
+    case FK_GLIDE:
+        return f->a != FG_TUNE && f->a != FG_F2 && f->a != FG_F3;
+    case FK_PAR:
+        d = track_desc(TSEL, f->a);
+        return d->fmt != F_ENUM && d->min == 0 && d->max == 127;
+    case FK_GLB:
+        d = &GP[f->a];
+        return d->fmt == F_PCT && d->min == 0 && d->max == 127;
+    default:
+        return 0;
+    }
+}
 static void fa_val(char *s, int32_t ratio, const fmgf_t *f)
 {
-    if (f->kind == FK_PAR && (f->a == P_E0 || f->a == P_E1))
-        return;
     if (f->kind == FK_BYTE && (f->a == FG_F2 || f->a == FG_F3))    /* DET 2 / 3: the signed semitones (fmg_card_at) */
+        return;
+    if (ratio >= 0 && fa_is_raw(f)) {
+        fmt_int(s, (ratio * 127 + 999) / 1000);               /* (the ratio is v * 1000 / 127, rounded down: this gives v back) */
+        return;
+    }
+    if (f->kind == FK_PAR && (f->a == P_E0 || f->a == P_E1))
         return;
     fa_num(s, ratio);
 }
@@ -291,6 +319,8 @@ static void fa_knob_ring(uint32_t pg, uint32_t i, int hot)
             int32_t ai = (-135 + 270 * k / (n - 1) + 360) % 360 * 1024 / 360, sn = SINE[ai & 1023], cs = SINE[(ai + 256) & 1023];
             if (n == 6)
                 str_cpy(t, FMG_RANGE[k], 8);
+            else if (fa_is_raw(f))                         /* AURA Keys: the numbers are 0..127 now: the ends and the middle */
+                fmt_int(t, k == 0 ? 0 : k == 5 ? 64 : 127);
             else if (f->kind == FK_PAR && f->a == P_E0) {
                 t[0] = k == 10 ? '+' : 0;
                 fmt_int(t + (k == 10), k - 5);
