@@ -233,6 +233,10 @@ static int32_t fmg_acc(uint32_t role, int32_t s, int32_t range)
     int32_t m = 2;
     if (fmg_force_page < 0 || range <= 32 || !s)
         return s;
+#if BOARD_SMK37
+    if (range <= 127)                                 /* AURA Keys (the owner's): a 0..127 knob moves one value a detent, always */
+        return s;
+#endif
     dt = (now - (last & 0x7FFFFFFFu)) & 0x7FFFFFFFu;
     fmg_tl[role & 15u] = (now & 0x7FFFFFFFu) | (s > 0 ? 0x80000000u : 0u);
     if (!last || ((last >> 31) != (s > 0 ? 1u : 0u)) || dt > 150u)
