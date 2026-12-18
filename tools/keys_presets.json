@@ -276,7 +276,7 @@
    "vol": 3
   },
   {
-   "name": "MOOG SYNTH",
+   "name": "MOOGSYNTH",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -326,7 +326,7 @@
    "drv": 0.1
   },
   {
-   "name": "MINI MOOG",
+   "name": "MOOGMINI",
    "oct": 0,
    "wave": "sawtooth",
    "pw1": 0.5,
