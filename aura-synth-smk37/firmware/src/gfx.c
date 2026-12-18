@@ -299,6 +299,22 @@ static uint32_t rr_cov(int32_t r, int32_t i, int32_t j)
         }
     return (uint32_t)n;
 }
+/* rr_cov, remembered for the radii 1..8 (the same corners are drawn every frame): 0xFF = not worked out yet */
+static uint8_t rr_tab[8][64];
+static uint8_t rr_tab_ok;
+static uint32_t rr_cov_c(int32_t r, int32_t i, int32_t j)
+{
+    if (r < 1 || r > 8)
+        return rr_cov(r, i, j);
+    if (!(rr_tab_ok >> (r - 1) & 1u)) {
+        int32_t a, b;
+        for (b = 0; b < r; b++)
+            for (a = 0; a < r; a++)
+                rr_tab[r - 1][b * 8 + a] = (uint8_t)rr_cov(r, a, b);
+        rr_tab_ok |= (uint8_t)(1u << (r - 1));
+    }
+    return rr_tab[r - 1][j * 8 + i];
+}
 /* a filled rectangle with rounded corners (r <= 8), the corners anti-aliased against `under` (what lies
  * behind it): the flat look's cards, panels, rows, bars and buttons */
 static void cv_rrect(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c, uint16_t under)
@@ -318,7 +334,7 @@ static void cv_rrect(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint
     cv_rect(x + w - r, y + r, r, h - 2 * r, c);
     for (j = 0; j < r; j++)
         for (i = 0; i < r; i++) {
-            uint32_t a = rr_cov(r, i, j);
+            uint32_t a = rr_cov_c(r, i, j);
             uint16_t px = a >= 16u ? c : a == 0u ? under : ux_mix(under, c, (int32_t)(a * 100u / 16u));
             cv_pset(x + i, y + j, px);
             cv_pset(x + w - 1 - i, y + j, px);
