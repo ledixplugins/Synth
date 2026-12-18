@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.4.2",
+    "date": "2026-12-18",
+    "titulo": "Dois nomes de preset",
+    "itens": [
+      "Os presets 005 e 006 passam a se chamar MOOGSYNTH e MOOGMINI, os mesmos nomes do AURA Keys.",
+      "Só os nomes mudaram: o som, a ordem e os números continuam iguais. Favoritos e setlists com os nomes antigos passam sozinhos para os novos."
+    ]
+  },
+  {
     "version": "1.4.1",
     "date": "2026-12-16",
     "titulo": "Novos nomes dos presets",
