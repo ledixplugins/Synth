@@ -71,17 +71,45 @@ def to_fm1(page):
     return page
 
 
+MODELS = {"elite": ("SMK-37 Elite", "SMK-37 ELITE"), "mke": ("MKE-P37", "MKE-P37")}
+
+
+def to_model(page, model):
+    """the SMK-37 Pro page for the Elite or the MKE-P37 (the same hardware under another name): its model, its identity;
+    the firmware downloads from this page (these packages are not on the site)"""
+    name, big = MODELS[model]
+    a = page.index('<nav class="lnav"')
+    b = page.index('</nav>', a) + len('</nav>')
+    page = page[:a] + ('<nav class="lnav" aria-label="AURA Keys"><span class="lbrand"><img src="/*@@LOGO@@*/" width="46" height="24" alt=""><b>LEDIX</b>'
+                       '<i aria-hidden="true"></i><span>AURA Keys Instalador</span></span>'
+                       '<a class="ldl" id="dl" href="#" download="aura-keys-/*@@VER@@*/-' + model + '.fwsc">Baixar firmware</a></nav>') + page[b:]
+    page = must(page, 'loadAura().then(refresh, (e) => say("st", e.message, "bad"));',
+                'loadAura().then(() => { $("dl").href = URL.createObjectURL(new Blob([Uint8Array.from(atob(PKG_B64), (c) => c.charCodeAt(0))], { type: "application/octet-stream" })); refresh(); }, (e) => say("st", e.message, "bad"));')
+    page = must(page, r'/^SMK-37 Pro_9\d\d$/', r'/^' + name + r'_9\d\d$/', 2)
+    page = must(page, 'const MODEL = "SMK-37 Pro";', 'const MODEL = "' + name + '";')
+    page = must(page, 'a.download = "AURA-SMK37-registro.txt"', 'a.download = "AURA-' + model.upper() + '-registro.txt"')
+    page = must(page, 'Este aparelho é ${device.text}: este firmware é só para o SMK-37 Pro.', 'Este aparelho é ${device.text}: este firmware é só para o ' + name + '.')
+    page = page.replace("SMK-37 PRO", big).replace("SMK-37 Pro", name)
+    page = must(page, 'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">',
+                'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">')
+    return page
+
+
 def main():
     args = sys.argv[1:]
-    fm1 = False
+    fm1, model = False, None
     if len(args) == 5 and args[3] == "--board" and args[4] in ("fm1", "smk37"):
         fm1, args = args[4] == "fm1", args[:3]
+    elif len(args) == 5 and args[3] == "--model" and args[4] in MODELS:
+        model, args = args[4], args[:3]
     if len(args) != 3:
-        raise SystemExit("usage: tools/make_aura_installer.py PACKAGE.fwsc VERSION OUT.html [--board fm1|smk37]")
+        raise SystemExit("usage: tools/make_aura_installer.py PACKAGE.fwsc VERSION OUT.html [--board fm1|smk37 | --model elite|mke]")
     pkg, ver, out = Path(args[0]).read_bytes(), args[1], Path(args[2])
     page = (SRC / "web" / "instalar_aura.html").read_text(encoding="utf-8")
     if fm1:
         page = to_fm1(page)
+    if model:
+        page = to_model(page, model)
     subs = {
         "/*@@CSS@@*/": (SRC / "web/ledix-fonts.css").read_text(encoding="utf-8") + (SRC / "web/aura.css").read_text(encoding="utf-8"),
         "/*@@LOGO@@*/": "data:image/png;base64," + base64.b64encode((SRC / "web/ledix-logo.png").read_bytes()).decode(),
