@@ -51,7 +51,7 @@ def to_fm1(page):
     page = must(page, '<span>Entendo que instalar firmware alternativo é por minha conta e risco, e que conferir o pacote não garante que tudo vai funcionar.</span>',
                 '<span>Entendo que instalar firmware alternativo é por minha conta e risco, que conferir o pacote não garante que tudo vai funcionar e que esta versão para o FM-1 ainda não foi testada em um FM-1 de verdade.</span>')
     page = must(page, 'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">',
-                'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/aura-fm1/aura-synth-smk37">')
+                'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">')
     # the firmware's download from this very page
     page = must(page, 'loadAura().then(refresh, (e) => say("st", e.message, "bad"));',
                 'loadAura().then(() => { $("dl").href = URL.createObjectURL(new Blob([Uint8Array.from(atob(PKG_B64), (c) => c.charCodeAt(0))], { type: "application/octet-stream" })); refresh(); }, (e) => say("st", e.message, "bad"));')
