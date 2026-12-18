@@ -38,7 +38,7 @@ def to_fm1(page):
     page = must(page, 'Instalador do firmware AURA Keys para o M-Vave SMK-37 Pro.', 'Instalador do firmware AURA Keys para o M-Vave FM-1.')
     page = must(page, 'Gerado por smk37/tools/make_aura_installer.py', 'Gerado por tools/make_aura_installer.py --board fm1')
     # the identity: the FM-1's packages are FM-1_9XY
-    page = must(page, r'/^SMK-37 Pro_9\d\d$/', r'/^FM-1_9\d\d$/', 3)
+    page = must(page, r'/^SMK-37 Pro_9\d\d$/', r'/^FM-1_9\d\d$/', 2)
     page = must(page, 'const MODEL = "SMK-37 Pro";', 'const MODEL = "FM-1";')
     page = must(page, 'a.download = "AURA-SMK37-registro.txt"', 'a.download = "AURA-FM1-registro.txt"')
     # what the FM-1 owner needs to know about going back and about this build
@@ -63,7 +63,7 @@ def to_fm1(page):
             raise SystemExit(f"make_aura_installer (fm1): {old!r} not found")
         page = page.replace(old, new)
     for old, new in (("NENHUM TECLADO CONECTADO", "NENHUM FM-1 CONECTADO"), ("Nenhum teclado conectado", "Nenhum FM-1 conectado"), ("Conectar ao teclado", "Conectar ao FM-1"),
-                     ("o teclado", "o FM-1"), ("O teclado", "O FM-1"), ("do teclado", "do FM-1"), ("no teclado", "no FM-1"), ("ao teclado", "ao FM-1"), ("um teclado", "um FM-1")):
+                     ("o teclado", "o FM-1"), ("O teclado", "O FM-1"), ("do teclado", "do FM-1"), ("no teclado", "no FM-1"), ("ao teclado", "ao FM-1"), ("um teclado", "um FM-1"), ("teclado", "FM-1")):
         page = page.replace(old, new)
     left = [w for w in ("SMK", "teclado", "Teclado", "OCTAVE") if w in page.replace("/*@@LIBS@@*/", "")]
     if left:
