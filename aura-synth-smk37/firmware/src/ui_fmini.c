@@ -233,12 +233,20 @@ static int32_t fmg_acc(uint32_t role, int32_t s, int32_t range)
     int32_t m = 2;
     if (fmg_force_page < 0 || range <= 32 || !s)
         return s;
-#if BOARD_SMK37
-    if (range <= 127)                                 /* AURA Keys (the owner's): a 0..127 knob moves one value a detent, always */
-        return s;
-#endif
     dt = (now - (last & 0x7FFFFFFFu)) & 0x7FFFFFFFu;
     fmg_tl[role & 15u] = (now & 0x7FFFFFFFu) | (s > 0 ? 0x80000000u : 0u);
+#if BOARD_SMK37
+    /* AURA Keys (the owner's): a 0..127 knob starts at ONE value a detent and, as the turn speeds up, goes 2, 4, 8, 12, 18
+     * (the fast end is the FMini-1's): slow, the numbers go one by one; fast, a sweep is as quick as before. TEMPO (200) and
+     * the cents (1400) keep the FMini-1's law */
+    if (range <= 127) {
+        if (!last || ((last >> 31) != (s > 0 ? 1u : 0u)) || dt > 150u)
+            return s;
+        dt /= a;
+        m = dt >= 80u ? 1 : dt >= 50u ? 2 : dt >= 30u ? 4 : dt >= 18u ? 8 : dt >= 9u ? 12 : 18;
+        return s * m;
+    }
+#endif
     if (!last || ((last >> 31) != (s > 0 ? 1u : 0u)) || dt > 150u)
         return s * 2;
     dt /= a;
