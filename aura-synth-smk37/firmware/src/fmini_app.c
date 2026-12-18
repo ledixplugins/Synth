@@ -2854,12 +2854,14 @@ static void fa_input(void)
 #endif
 #if BOARD_SMK37
     if ((s = panel_enc(EN_PRESET)) != 0 && !fa_gl) {
-        /* AURA (the owner's): K8 is fixed to the FILTER's CUTOFF (page FILT, control 0), straight: the screen and the
-         * cursor stay where they are (the cutoff moves on FILT when that page is up). In the SAVE dialog it still
+        /* AURA (the owner's): K8 is fixed to the FILTER's CUTOFF (page FILT, control 0); turned, it shows FILT for 1 s like
+         * a fader and the page before comes back; the cursor stays where it is. In the SAVE dialog it still
          * moves the slot (< / > do as well) */
         if (fa_sv)
             fa_preset(s);
         else {
+            if (!fa_sq && !fa_ar && !fa_sc && !fmg_fx)
+                fa_tmp_show(FA_HOME_PAGE);                 /* as a fader: the FILT page for 1 s, then the page before */
             fmg_force_page = (int8_t)FA_HOME_PAGE;
             fmg_turn(FA_HOME_PAGE, 0u, s, EN_PRESET);
             fmg_force_page = (int8_t)fa_page;
