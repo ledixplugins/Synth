@@ -283,16 +283,30 @@ static void fa_knob_ring(uint32_t pg, uint32_t i, int hot)
     int32_t ratio, cx = FA_KX(i);
     uint32_t ic;
     const fmgf_t *f = fmg_field(pg, i);
+    int32_t n = f->kind == FK_NAME && f->b == FN_RANGE ? 6 : 11, k;
     fmg_card_at(pg, i, -1, &lb, val, &un, &ratio, &ic);
+    for (k = 0; k < n; k++)                                /* the dial's scale as it was: 0 5 10 (the cutoff -5 0 +5, the ranges' ends) */
+        if (n == 6 ? (k == 0 || k == 5) : (k == 0 || k == 5 || k == 10)) {
+            char t[8];
+            int32_t ai = (-135 + 270 * k / (n - 1) + 360) % 360 * 1024 / 360, sn = SINE[ai & 1023], cs = SINE[(ai + 256) & 1023];
+            if (n == 6)
+                str_cpy(t, FMG_RANGE[k], 8);
+            else if (f->kind == FK_PAR && f->a == P_E0) {
+                t[0] = k == 10 ? '+' : 0;
+                fmt_int(t + (k == 10), k - 5);
+            } else
+                fmt_int(t, k);
+            fa_pc_text(cx + sn * 29 / 32768, FA_KY - cs * 29 / 32768 - 3, &AF_X, t, FA_DIM, FA_BGF);
+        }
     fa_ring(cx, FA_KY, 21, hot ? 4 : 3, ratio < 0 ? 0 : ratio, hot ? FA_OR : FA_DIM, FA_BGF);
     if (f->kind == FK_NAME && f->b == FN_RANGE)
         str_cpy(val, FMG_RANGE[clamp((int32_t)fmg_byte(f->a), 0, 5)], 16);
     else
         fa_val(val, ratio, f);
     fa_pc_text(cx, FA_KY - AF_S_CAP_H / 2, &AF_S, val, hot ? FA_OR : FA_WH, FA_BGF);
-    fa_pc_text(cx, 108, &AF_X, f->lb, hot ? FA_WH : FA_MU, FA_BGF);
+    fa_pc_text(cx, 110, &AF_X, f->lb, hot ? FA_WH : FA_MU, FA_BGF);
     if (pg == 6u)                                          /* FX: the parameter each knob sets (the effect is the name above) */
-        fa_pc_text(cx, 120, &AF_X, i == 3u ? "GAIN" : "MIX", FA_DIM, FA_BGF);
+        fa_pc_text(cx, 122, &AF_X, i == 3u ? "GAIN" : "MIX", FA_DIM, FA_BGF);
 }
 
 /* CTRL: the four switches in a panel, two by two, their names at the left; VOICES (MONO | POLY) under it */
@@ -362,9 +376,9 @@ static void fa_osc_boxes(uint32_t cur)
 static void fa_filt_row(uint32_t cur)
 {
     const fmgf_t *f = fmg_field(3u, 5u);
-    fa_seg(12, 124, 86, 21, "LP", "HP", (fmg_byte(FG_SW2) & FT_HP) != 0u, cur == 4u, FA_BGF);
-    fa_pl_text(116, 131, &AF_X, f->lb, cur == 5u ? FA_WH : FA_MU, FA_BGF);
-    fa_pill(196, 125, fmg_sw_on(f), cur == 5u, FA_BGF);
+    fa_seg(12, 122, 86, 21, "LP", "HP", (fmg_byte(FG_SW2) & FT_HP) != 0u, cur == 4u, FA_BGF);
+    fa_pl_text(116, 129, &AF_X, f->lb, cur == 5u ? FA_WH : FA_MU, FA_BGF);
+    fa_pill(196, 123, fmg_sw_on(f), cur == 5u, FA_BGF);
 }
 
 static void fa_graph(uint32_t pg)
@@ -384,13 +398,13 @@ static void fa_graph(uint32_t pg)
         const int16_t (*T)[73] = (fmg_byte(FG_SW2) & FT_HP) ? FMINI_GRAPH_HP : FMINI_GRAPH;
         const int32_t gx = 24, gw = 192;                    /* the drawing's left edge and width */
         int32_t fo = FMINI_CUT[clamp((int32_t)TSEL->p[P_E0], 0, 127)], e = clamp((int32_t)TSEL->p[P_E1], 0, 127), er, ef, px = 0, py = 0, xs;
-        cv_rrect(12, 152, 216, 52, -8, FA_PAN, FA_BGF);
+        cv_rrect(12, 144, 216, 61, -8, FA_PAN, FA_BGF);
         er = e >= 120 ? 15 : e >> 3;                        /* between two of the table's 17 emphasis rows (0, 8 .. 120, 127) */
         ef = e >= 120 ? (e - 120) * 256 / 7 : (e & 7) * 32;
         xs = gx + (fo - 24 * 16) * gw / (112 * 16);         /* the singing pitch: a dotted line (the screen: MIDI 24 .. 136) */
         if (xs >= gx && xs <= gx + gw)
-            for (i = 0; i < 32; i += 4)
-                cv_pset(xs, 169 + i, FA_DIM);
+            for (i = 0; i < 52; i += 4)
+                cv_pset(xs, 151 + i, FA_DIM);
         for (i = 0; i <= gw; i += 2) {
             int32_t c = (((24 * 16 + i * (112 * 16) / gw) - fo) * 256 / 24) + 48 * 256, ix, fr, a, b, db, y;
             c = clamp(c, 0, 71 * 256);
@@ -399,16 +413,16 @@ static void fa_graph(uint32_t pg)
             a = T[er][ix] + (((T[er][ix + 1] - T[er][ix]) * fr) >> 8);
             b = T[er + 1][ix] + (((T[er + 1][ix + 1] - T[er + 1][ix]) * fr) >> 8);
             db = (a + (((b - a) * ef) >> 8)) / 8;
-            y = 199 - (clamp(db, -50, 30) + 50) * 30 / 80;  /* -50 .. +30 dB over 30 rows (169 .. 199) */
+            y = 202 - (clamp(db, -50, 30) + 50) * 5 / 8;    /* -50 .. +30 dB over 50 rows (152 .. 202), as the original */
             x = gx + i;
-            if (y + 2 < 201)
-                cv_rect(x, y + 2, 2, 201 - y - 2, FA_FILL); /* the area under the response */
+            if (y + 2 < 203)
+                cv_rect(x, y + 2, 2, 203 - y - 2, FA_FILL); /* the area under the response */
             if (i)
                 cv_line_t(px, py, x, y, FA_OR, 2);
             px = x;
             py = y;
         }
-        fa_pl_text(22, 158, &AF_X, (fmg_byte(FG_SW2) & FT_HP) ? "24 DB/OCT LADDER HIGH PASS" : "24 DB/OCT LADDER LOW PASS", FA_MU, FA_PAN);
+        fa_pl_text(22, 148, &AF_X, (fmg_byte(FG_SW2) & FT_HP) ? "24 DB/OCT LADDER HIGH PASS" : "24 DB/OCT LADDER LOW PASS", FA_MU, FA_PAN);
     } else {                                                /* a contour: attack, decay, sustain, release */
         /* the RELEASE (k[3]) is the release's length: 5..27 of the 100 units (the same scale as the DECAY's 5..35) */
         int32_t a = 5 + k[0] * 25 / 1000, dd = 5 + k[1] * 30 / 1000, su = k[2] * 2 / 10 - 100, rl = 5 + k[3] * 22 / 1000;
