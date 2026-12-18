@@ -1274,12 +1274,12 @@ int main(int argc, char **argv)
             fa_page = 3;
             ui.force = 1;
             fa_draw();
-            for (b = 0; b < 4u; b++) {                       /* the bar's centre pixel: 4 bars of 4 x 6 px from x 203, y 229..234 */
-                uint16_t c = swap16(host_screen[231u * 240u + 203u + 5u * b + 1u]);
+            for (b = 0; b < 4u; b++) {                       /* the bar's centre pixel: 4 bars of 4 x 6 px from x 203, y 221..226 (2.7: the foot redesigned) */
+                uint16_t c = swap16(host_screen[223u * 240u + 203u + 5u * b + 1u]);
                 lit += c != swap16(FA_RGB(0x0E, 0x0D, 0x0C)) && c != swap16(FA_RGB(0x1E, 0x1B, 0x19)) && (c >> 11) > 12u;
             }
             for (i = 0; i < 25u * 10u; i++) {
-                uint16_t c = host_screen[(227u + i / 25u) * 240u + 201u + i % 25u];
+                uint16_t c = host_screen[(219u + i / 25u) * 240u + 201u + i % 25u];
                 red += c == swap16(FA_RED);
                 bolt += c == swap16(FA_OR);
             }
