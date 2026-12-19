@@ -1,0 +1,309 @@
+18:05:44 + python3 -m pip install -q Pillow fonttools
+18:05:47 + python3 tools/gen_synth_presets.py
+18:05:47 wrote /home/runner/work/Synth/Synth/aura-synth-smk37/firmware/src/eng_fmini_presets.h 28 patches; 4 with the arpeggiator on
+18:05:47 + git diff --exit-code -- firmware/src/eng_fmini_presets.h web/editor_aura.html
+18:05:47 + python3 -
+18:05:53 face S: InterTight[wght].ttf@400 12px h15 base12  106 glyphs x 4  data 10535 B + table 3392 B + kern 2799 B (933 pairs) = 16737 B   digit adv 7.00px
+18:05:53 face M: InterTight[wght].ttf@500 15px h19 base15  106 glyphs x 4  data 13250 B + table 3392 B + kern 3027 B (1009 pairs) = 19680 B   digit adv 9.00px
+18:05:53 face L: InterTight[wght].ttf@600 28px h35 base28  42 glyphs x 2  data 5900 B + table 672 B + kern 387 B (129 pairs) = 7000 B   digit adv 18.00px
+18:05:53 face X: InterTight[wght].ttf@500 9px h12 base9  106 glyphs x 4  data 6530 B + table 3392 B + kern 2967 B (989 pairs) = 12900 B   digit adv 6.00px
+18:05:53 face N: InterTight[wght].ttf@500 20px h25 base20  106 glyphs x 4  data 27869 B + table 3392 B + kern 3033 B (1011 pairs) = 34305 B   digit adv 12.00px
+18:05:53 face H: InterTight[wght].ttf@600 60px h74 base59  9 glyphs x 2  data 6628 B + table 144 B + kern 3 B (1 pairs) = 6783 B   digit adv 38.00px
+18:05:53 fonts total 97405 B  -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_fonts.h
+18:05:53 2 extra bytes in post.stringData array
+18:05:53 2 extra bytes in post.stringData array
+18:05:53 icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+18:05:53 icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+18:05:53 icons 12px: 105 cells, 4237 B
+18:05:53 icons 16px: 39 cells, 2590 B
+18:05:53 icons 24px: 6 cells, 667 B
+18:05:53 icons code: 57 B
+18:05:53 icons total 7551 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_icons.h   (87 legacy names + 36 new)
+18:05:53 keycaps: 29 pills, data 4948 B + table 232 B; knob arcs 584 B = 5764 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_keycaps.h
+18:05:53 fm6 patches: 8 -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/felucca_fm6.h
+18:05:53 + mkdir -p build/host/fa
+18:05:53 + cc -O1 -w -Ibuild/gen -Ifirmware/src -Itests -o build/host/fmini_app_test tests/fmini_app_test.c -lm
+18:05:58 + build/host/fmini_app_test build/host/fa
+18:05:58 rename: 28 slots renamed, each loads exactly as before (track, patch, song, preset)
+18:05:58 hold < / >: 14 slots to 2 s, then 20 a second, 28 slots at 2.7 s
+18:05:58 MIDI ONLY: ON sends MIDI and sounds no voice; OFF plays as before; power-on turns it OFF
+18:05:58 fmini_app_test: ok
+18:05:58 + cc -O2 -w -Ibuild/gen -Ifirmware/src -o build/host/fmini_filter_test tests/fmini_filter_test.c -lm
+18:06:01 + build/host/fmini_filter_test
+18:06:01 + tail -3
+18:06:02 fmini filter: the mod wheel at 0 leaves the pitch still; at 127 it sways about a semitone (MOD OSC off)            ok
+18:06:02    HP: C2 LP 9999 HP 1003 (-20.0 dB), C7 LP 1122 HP 5760 (+14.2 dB)
+18:06:02 fmini filter: FT_HP: the high-pass output cuts a low note by 14 dB or more and passes a high one more than the low-pass ok
+18:06:02 + cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/editor_test tests/editor_test.c -lm
+18:06:05 + MENU_JSON=build/host/menu.json
+18:06:05 + build/host/editor_test
+18:06:05 + tail -2
+18:06:05 editor:   .. the counters are 0 before any playback (alt 0, not playing)       ok
+18:06:05 editor test passed
+18:06:05 + cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/upreset_test tests/upreset_test.c -lm
+18:06:05 + build/host/upreset_test
+18:06:05 + tail -1
+18:06:05 user preset test passed
+18:06:05 + sh tools/get_toolchain.sh
+18:06:05   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+18:06:05                                  Dload  Upload  Total   Spent   Left   Speed
+18:06:06   0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+18:06:09   0      0   0      0   0      0      0      0                              0  0 24.82M   0  32293   0      0  17205      0   25:12   00:01   25:11  32293  3 24.82M   3 983.5k   0      0 341.9k      0   01:14   00:02   01:12 491.7k 81 24.82M  81 20.15M   0      0  5.19M      0   00:04   00:03   00:01  6.71M100 24.82M 100 24.82M   0      0  6.12M      0   00:04   00:04          6.71M100 24.82M 100 24.82M   0      0  6.12M      0   00:04   00:04          6.71M100 24.82M 100 24.82M   0      0  6.12M      0   00:04   00:04          6.71M
+18:06:09 JIELI_TOOLCHAIN=/home/runner/.jieli/toolchain (jieli-linux-toolchains-20260730.1)
+18:06:09 + for i in 1 2 3
+18:06:09 + git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git /home/runner/fw-AC79_AIoT_SDK
+18:06:48 warning: refs/tags/AC79NN_SDK_V1.2.1_2023-12-13 b02c8c9354c077238ccbf764e36eff53782e1c16 is not a commit!
+18:06:48 Note: switching to 'd179b4484759423312073f5fbb232501aa491047'.
+18:06:48 
+18:06:48 You are in 'detached HEAD' state. You can look around, make experimental
+18:06:48 changes and commit them, and you can discard any commits you make in this
+18:06:48 state without impacting any branches by switching back to a branch.
+18:06:48 
+18:06:48 If you want to create a new branch to retain commits you create, you may
+18:06:48 do so (now or later) by using -c with the switch command. Example:
+18:06:48 
+18:06:48   git switch -c <new-branch-name>
+18:06:48 
+18:06:48 Or undo this operation with:
+18:06:48 
+18:06:48   git switch -
+18:06:48 
+18:06:48 Turn off this advice by setting config variable advice.detachedHead to false
+18:06:48 
+18:06:51 + break
+18:06:51 + test -d /home/runner/fw-AC79_AIoT_SDK
+18:06:51 + BOARD=smk37
+18:06:51 + sh build.sh
+18:06:58 In file included from firmware/src/felucca.c:100:
+18:06:58 In file included from firmware/src/engines.c:35:
+18:06:58 firmware/src/eng_fmini.c:482:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:06:58         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:06:58                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:06:58 firmware/src/eng_fmini.c:482:57: note: place parentheses around the '-' expression to silence this warning
+18:06:58         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:06:58                                                         ^
+18:06:58                (                                              )
+18:06:58 firmware/src/eng_fmini.c:483:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:06:58         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:06:58                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:06:58 firmware/src/eng_fmini.c:483:57: note: place parentheses around the '-' expression to silence this warning
+18:06:58         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:06:58                                                         ^
+18:06:58                (                                              )
+18:06:58 In file included from firmware/src/felucca.c:149:
+18:06:58 firmware/src/fmini_app.c:1289:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+18:06:58         else if (i >= 4u && i < 7u)
+18:06:58         ^
+18:06:58 3 warnings generated.
+18:06:58 size: 402 main-loop functions built for size (509 not in this build; 120 reached from an interrupt kept -Os)
+18:07:02 loader: image 8508 B at 0x1c0a800, bss end 0x1c0f6c4
+18:07:02 loader: ota.bin 7217 B
+18:07:02 face S: InterTight[wght].ttf@400 12px h15 base12  106 glyphs x 4  data 10535 B + table 3392 B + kern 2799 B (933 pairs) = 16737 B   digit adv 7.00px
+18:07:02 face M: InterTight[wght].ttf@500 15px h19 base15  106 glyphs x 4  data 13250 B + table 3392 B + kern 3027 B (1009 pairs) = 19680 B   digit adv 9.00px
+18:07:02 face L: InterTight[wght].ttf@600 28px h35 base28  42 glyphs x 2  data 5900 B + table 672 B + kern 387 B (129 pairs) = 7000 B   digit adv 18.00px
+18:07:02 face X: InterTight[wght].ttf@500 9px h12 base9  106 glyphs x 4  data 6530 B + table 3392 B + kern 2967 B (989 pairs) = 12900 B   digit adv 6.00px
+18:07:02 face N: InterTight[wght].ttf@500 20px h25 base20  106 glyphs x 4  data 27869 B + table 3392 B + kern 3033 B (1011 pairs) = 34305 B   digit adv 12.00px
+18:07:02 face H: InterTight[wght].ttf@600 60px h74 base59  9 glyphs x 2  data 6628 B + table 144 B + kern 3 B (1 pairs) = 6783 B   digit adv 38.00px
+18:07:02 fonts total 97405 B  -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_fonts.h
+18:07:02 2 extra bytes in post.stringData array
+18:07:02 2 extra bytes in post.stringData array
+18:07:02 icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+18:07:02 icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+18:07:02 icons 12px: 105 cells, 4237 B
+18:07:02 icons 16px: 39 cells, 2590 B
+18:07:02 icons 24px: 6 cells, 667 B
+18:07:02 icons code: 57 B
+18:07:02 icons total 7551 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_icons.h   (87 legacy names + 36 new)
+18:07:02 keycaps: 29 pills, data 4948 B + table 232 B; knob arcs 584 B = 5764 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_keycaps.h
+18:07:02 fm6 patches: 8 -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/felucca_fm6.h
+18:07:02   ok    .ram_text: 940 insns, no calls
+18:07:02   ok    .c1_text: 50 insns, only its job called
+18:07:02   ok    image 407724 B; RAM .data+.bss 66664 B of 73728; pool 351800 B of 368640
+18:07:02   ok    register access: hal/ only (src/, engines/src/, loader/ clean)
+18:07:02 app      /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-2.6.8.bin  407724 B
+18:07:02 loader   /home/runner/work/Synth/Synth/aura-synth-smk37/build/loader/ota.bin  7217 B
+18:07:02 package  /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-2.6.8.fwsc  651333 B, identity SMK-37 Pro_900, board smk37
+18:07:02 + ls -l build/synth-smk37-2.6.8.fwsc
+18:07:02 -rw-r--r-- 1 runner runner 651333 Dec 19 18:07 build/synth-smk37-2.6.8.fwsc
+18:07:02 + cp build/synth-smk37-2.6.8.fwsc build/aura-keys-2.6.8-smk37.fwsc
+18:07:02 + python3 tools/make_aura_installer.py build/aura-keys-2.6.8-smk37.fwsc 2.6.8 build/Instalar-AURA-Keys-SMK37.html
+18:07:02 installer build/Instalar-AURA-Keys-SMK37.html (1174471 B)
+18:07:02 + for M in elite mke
+18:07:02 + BOARD=smk37
+18:07:02 + MODEL=elite
+18:07:02 + sh build.sh
+18:07:08 In file included from firmware/src/felucca.c:100:
+18:07:08 In file included from firmware/src/engines.c:35:
+18:07:08 firmware/src/eng_fmini.c:482:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:08         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:08                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:08 firmware/src/eng_fmini.c:482:57: note: place parentheses around the '-' expression to silence this warning
+18:07:08         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:08                                                         ^
+18:07:08                (                                              )
+18:07:08 firmware/src/eng_fmini.c:483:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:08         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:08                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:08 firmware/src/eng_fmini.c:483:57: note: place parentheses around the '-' expression to silence this warning
+18:07:08         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:08                                                         ^
+18:07:08                (                                              )
+18:07:08 In file included from firmware/src/felucca.c:149:
+18:07:08 firmware/src/fmini_app.c:1289:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+18:07:08         else if (i >= 4u && i < 7u)
+18:07:08         ^
+18:07:08 3 warnings generated.
+18:07:08 size: 402 main-loop functions built for size (509 not in this build; 120 reached from an interrupt kept -Os)
+18:07:12 loader: image 8512 B at 0x1c0a800, bss end 0x1c0f6c4
+18:07:12 loader: ota.bin 7221 B
+18:07:12 face S: InterTight[wght].ttf@400 12px h15 base12  106 glyphs x 4  data 10535 B + table 3392 B + kern 2799 B (933 pairs) = 16737 B   digit adv 7.00px
+18:07:12 face M: InterTight[wght].ttf@500 15px h19 base15  106 glyphs x 4  data 13250 B + table 3392 B + kern 3027 B (1009 pairs) = 19680 B   digit adv 9.00px
+18:07:12 face L: InterTight[wght].ttf@600 28px h35 base28  42 glyphs x 2  data 5900 B + table 672 B + kern 387 B (129 pairs) = 7000 B   digit adv 18.00px
+18:07:12 face X: InterTight[wght].ttf@500 9px h12 base9  106 glyphs x 4  data 6530 B + table 3392 B + kern 2967 B (989 pairs) = 12900 B   digit adv 6.00px
+18:07:12 face N: InterTight[wght].ttf@500 20px h25 base20  106 glyphs x 4  data 27869 B + table 3392 B + kern 3033 B (1011 pairs) = 34305 B   digit adv 12.00px
+18:07:12 face H: InterTight[wght].ttf@600 60px h74 base59  9 glyphs x 2  data 6628 B + table 144 B + kern 3 B (1 pairs) = 6783 B   digit adv 38.00px
+18:07:12 fonts total 97405 B  -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_fonts.h
+18:07:12 2 extra bytes in post.stringData array
+18:07:12 2 extra bytes in post.stringData array
+18:07:12 icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+18:07:12 icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+18:07:12 icons 12px: 105 cells, 4237 B
+18:07:12 icons 16px: 39 cells, 2590 B
+18:07:12 icons 24px: 6 cells, 667 B
+18:07:12 icons code: 57 B
+18:07:12 icons total 7551 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_icons.h   (87 legacy names + 36 new)
+18:07:12 keycaps: 29 pills, data 4948 B + table 232 B; knob arcs 584 B = 5764 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_keycaps.h
+18:07:12 fm6 patches: 8 -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/felucca_fm6.h
+18:07:12   ok    .ram_text: 940 insns, no calls
+18:07:12   ok    .c1_text: 50 insns, only its job called
+18:07:12   ok    image 407728 B; RAM .data+.bss 66664 B of 73728; pool 351800 B of 368640
+18:07:12   ok    register access: hal/ only (src/, engines/src/, loader/ clean)
+18:07:12 app      /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-elite-2.6.8.bin  407728 B
+18:07:12 loader   /home/runner/work/Synth/Synth/aura-synth-smk37/build/loader/ota.bin  7221 B
+18:07:12 package  /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-elite-2.6.8.fwsc  651337 B, identity SMK-37 Elite_900, board smk37
+18:07:12 + cp build/synth-smk37-elite-2.6.8.fwsc build/aura-keys-2.6.8-elite.fwsc
+18:07:12 + for M in elite mke
+18:07:12 + BOARD=smk37
+18:07:12 + MODEL=mke
+18:07:12 + sh build.sh
+18:07:19 In file included from firmware/src/felucca.c:100:
+18:07:19 In file included from firmware/src/engines.c:35:
+18:07:19 firmware/src/eng_fmini.c:482:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:19         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:19                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:19 firmware/src/eng_fmini.c:482:57: note: place parentheses around the '-' expression to silence this warning
+18:07:19         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:19                                                         ^
+18:07:19                (                                              )
+18:07:19 firmware/src/eng_fmini.c:483:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:19         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:19                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:19 firmware/src/eng_fmini.c:483:57: note: place parentheses around the '-' expression to silence this warning
+18:07:19         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:19                                                         ^
+18:07:19                (                                              )
+18:07:19 In file included from firmware/src/felucca.c:149:
+18:07:19 firmware/src/fmini_app.c:1289:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+18:07:19         else if (i >= 4u && i < 7u)
+18:07:19         ^
+18:07:19 3 warnings generated.
+18:07:19 size: 402 main-loop functions built for size (509 not in this build; 120 reached from an interrupt kept -Os)
+18:07:23 loader: image 8504 B at 0x1c0a800, bss end 0x1c0f6c4
+18:07:23 loader: ota.bin 7213 B
+18:07:23 face S: InterTight[wght].ttf@400 12px h15 base12  106 glyphs x 4  data 10535 B + table 3392 B + kern 2799 B (933 pairs) = 16737 B   digit adv 7.00px
+18:07:23 face M: InterTight[wght].ttf@500 15px h19 base15  106 glyphs x 4  data 13250 B + table 3392 B + kern 3027 B (1009 pairs) = 19680 B   digit adv 9.00px
+18:07:23 face L: InterTight[wght].ttf@600 28px h35 base28  42 glyphs x 2  data 5900 B + table 672 B + kern 387 B (129 pairs) = 7000 B   digit adv 18.00px
+18:07:23 face X: InterTight[wght].ttf@500 9px h12 base9  106 glyphs x 4  data 6530 B + table 3392 B + kern 2967 B (989 pairs) = 12900 B   digit adv 6.00px
+18:07:23 face N: InterTight[wght].ttf@500 20px h25 base20  106 glyphs x 4  data 27869 B + table 3392 B + kern 3033 B (1011 pairs) = 34305 B   digit adv 12.00px
+18:07:23 face H: InterTight[wght].ttf@600 60px h74 base59  9 glyphs x 2  data 6628 B + table 144 B + kern 3 B (1 pairs) = 6783 B   digit adv 38.00px
+18:07:23 fonts total 97405 B  -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_fonts.h
+18:07:23 2 extra bytes in post.stringData array
+18:07:23 2 extra bytes in post.stringData array
+18:07:23 icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+18:07:23 icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+18:07:23 icons 12px: 105 cells, 4237 B
+18:07:23 icons 16px: 39 cells, 2590 B
+18:07:23 icons 24px: 6 cells, 667 B
+18:07:23 icons code: 57 B
+18:07:23 icons total 7551 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_icons.h   (87 legacy names + 36 new)
+18:07:23 keycaps: 29 pills, data 4948 B + table 232 B; knob arcs 584 B = 5764 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_keycaps.h
+18:07:23 fm6 patches: 8 -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/felucca_fm6.h
+18:07:23   ok    .ram_text: 940 insns, no calls
+18:07:23   ok    .c1_text: 50 insns, only its job called
+18:07:23   ok    image 407720 B; RAM .data+.bss 66664 B of 73728; pool 351800 B of 368640
+18:07:23   ok    register access: hal/ only (src/, engines/src/, loader/ clean)
+18:07:23 app      /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-mke-2.6.8.bin  407720 B
+18:07:23 loader   /home/runner/work/Synth/Synth/aura-synth-smk37/build/loader/ota.bin  7213 B
+18:07:23 package  /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-smk37-mke-2.6.8.fwsc  651329 B, identity MKE-P37_900, board smk37
+18:07:23 + cp build/synth-smk37-mke-2.6.8.fwsc build/aura-keys-2.6.8-mke.fwsc
+18:07:23 + python3 tools/make_aura_installer.py build/aura-keys-2.6.8-elite.fwsc 2.6.8 build/Instalar-AURA-Keys-SMK37-Elite.html --model elite
+18:07:23 installer build/Instalar-AURA-Keys-SMK37-Elite.html (1174313 B)
+18:07:23 + python3 tools/make_aura_installer.py build/aura-keys-2.6.8-mke.fwsc 2.6.8 build/Instalar-AURA-Keys-MKE-P37.html --model mke
+18:07:23 installer build/Instalar-AURA-Keys-MKE-P37.html (1174217 B)
+18:07:23 + BOARD=fm1
+18:07:23 + sh build.sh
+18:07:30 In file included from firmware/src/felucca.c:100:
+18:07:30 In file included from firmware/src/engines.c:35:
+18:07:30 firmware/src/eng_fmini.c:482:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:30         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:30                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:30 firmware/src/eng_fmini.c:482:57: note: place parentheses around the '-' expression to silence this warning
+18:07:30         d1 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d1 >> 11);
+18:07:30                                                         ^
+18:07:30                (                                              )
+18:07:30 firmware/src/eng_fmini.c:483:57: warning: operator '>>' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+18:07:30         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:30                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~ ~~
+18:07:30 firmware/src/eng_fmini.c:483:57: note: place parentheses around the '-' expression to silence this warning
+18:07:30         d2 += ((int32_t)(noise32(&fmini_nst[tr]) >> 20) - 2048 >> 6) - (d2 >> 11);
+18:07:30                                                         ^
+18:07:30                (                                              )
+18:07:30 In file included from firmware/src/felucca.c:149:
+18:07:30 firmware/src/fmini_app.c:1289:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+18:07:30         else if (i >= 4u && i < 7u)
+18:07:30         ^
+18:07:30 3 warnings generated.
+18:07:30 size: 389 main-loop functions built for size (521 not in this build; 121 reached from an interrupt kept -Os)
+18:07:34 loader: image 8356 B at 0x1c0a800, bss end 0x1c0f620
+18:07:34 loader: ota.bin 7064 B
+18:07:34 face S: InterTight[wght].ttf@400 12px h15 base12  106 glyphs x 4  data 10535 B + table 3392 B + kern 2799 B (933 pairs) = 16737 B   digit adv 7.00px
+18:07:34 face M: InterTight[wght].ttf@500 15px h19 base15  106 glyphs x 4  data 13250 B + table 3392 B + kern 3027 B (1009 pairs) = 19680 B   digit adv 9.00px
+18:07:34 face L: InterTight[wght].ttf@600 28px h35 base28  42 glyphs x 2  data 5900 B + table 672 B + kern 387 B (129 pairs) = 7000 B   digit adv 18.00px
+18:07:34 face X: InterTight[wght].ttf@500 9px h12 base9  106 glyphs x 4  data 6530 B + table 3392 B + kern 2967 B (989 pairs) = 12900 B   digit adv 6.00px
+18:07:34 face N: InterTight[wght].ttf@500 20px h25 base20  106 glyphs x 4  data 27869 B + table 3392 B + kern 3033 B (1011 pairs) = 34305 B   digit adv 12.00px
+18:07:34 face H: InterTight[wght].ttf@600 60px h74 base59  9 glyphs x 2  data 6628 B + table 144 B + kern 3 B (1 pairs) = 6783 B   digit adv 38.00px
+18:07:34 fonts total 97405 B  -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_fonts.h
+18:07:34 2 extra bytes in post.stringData array
+18:07:34 2 extra bytes in post.stringData array
+18:07:34 icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+18:07:34 icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+18:07:34 icons 12px: 105 cells, 4237 B
+18:07:34 icons 16px: 39 cells, 2590 B
+18:07:34 icons 24px: 6 cells, 667 B
+18:07:34 icons code: 57 B
+18:07:34 icons total 7551 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_icons.h   (87 legacy names + 36 new)
+18:07:34 keycaps: 29 pills, data 4948 B + table 232 B; knob arcs 584 B = 5764 B -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/ui_keycaps.h
+18:07:34 fm6 patches: 8 -> /home/runner/work/Synth/Synth/aura-synth-smk37/build/gen/felucca_fm6.h
+18:07:34   ok    .ram_text: 916 insns, no calls
+18:07:34   ok    .c1_text: 50 insns, only its job called
+18:07:34   ok    image 403720 B; RAM .data+.bss 64728 B of 73728; pool 351800 B of 368640
+18:07:34   ok    register access: hal/ only (src/, engines/src/, loader/ clean)
+18:07:34 app      /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-fm1-2.6.8.bin  403720 B
+18:07:34 loader   /home/runner/work/Synth/Synth/aura-synth-smk37/build/loader/ota.bin  7064 B
+18:07:34 package  /home/runner/work/Synth/Synth/aura-synth-smk37/build/synth-fm1-2.6.8.fwsc  610220 B, identity FM-1_900, board fm1
+18:07:34 + cp build/synth-fm1-2.6.8.fwsc build/aura-keys-2.6.8-fm1.fwsc
+18:07:34 + python3 tools/make_aura_installer.py build/aura-keys-2.6.8-fm1.fwsc 2.6.8 build/Instalar-AURA-Keys-FM1.html --board fm1
+18:07:34 installer build/Instalar-AURA-Keys-FM1.html (1119409 B)
+18:07:34 + cp web/editor_aura.html build/Editor-AURA-Keys.html
+18:07:34 + cd build
+18:07:34 + sha256sum aura-keys-2.6.8-elite.fwsc aura-keys-2.6.8-fm1.fwsc aura-keys-2.6.8-mke.fwsc aura-keys-2.6.8-smk37.fwsc Instalar-AURA-Keys-FM1.html Instalar-AURA-Keys-MKE-P37.html Instalar-AURA-Keys-SMK37-Elite.html Instalar-AURA-Keys-SMK37.html Editor-AURA-Keys.html
+18:07:34 + cat SHA256SUMS
+18:07:34 5897baace97fc8030eaa2b63a23244e0fa7ff1988b2818b32e7b72c821e50c56  aura-keys-2.6.8-elite.fwsc
+18:07:34 f82ad2902a68892b865fb4c0f3d0ac35077405c92ee720f98dba902215f3073c  aura-keys-2.6.8-fm1.fwsc
+18:07:34 18bd0fdf655e90370e81d26df3e59f5f36adbf266b015d1dad0b61ffc53c6d1b  aura-keys-2.6.8-mke.fwsc
+18:07:34 18b82264a796102683405ae41f9e23e408aa8d6527069e46f979091080e71a49  aura-keys-2.6.8-smk37.fwsc
+18:07:34 773eb335a0f3e855d2b2c76066b270effc75dc07c10b411effeb1855751bfc99  Instalar-AURA-Keys-FM1.html
+18:07:34 687445d1c128672a618698596f905402f5503850dcfbc62b27d093464c9e7e23  Instalar-AURA-Keys-MKE-P37.html
+18:07:34 94c7a364493ad01e94cbd4b652caa3175e1668d1a0cf02924c08f2f065a92947  Instalar-AURA-Keys-SMK37-Elite.html
+18:07:34 8d5a258cc62b0f1fc71297b308a497274adb9a96d6b73391c57ebd0bd8790ee6  Instalar-AURA-Keys-SMK37.html
+18:07:34 88c1ba9db3912a60327b02945c1ae2dae5f297febc2c85391c0dddb2c8cd008a  Editor-AURA-Keys.html
