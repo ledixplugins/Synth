@@ -888,7 +888,7 @@ async function buildLib() {
   panel.append(g0, g1, g2);
 }
 const FACTORY_N = 28;                                  /* AURA Keys: the factory presets, 000..027 (the device keeps 200 slots) */
-const FACTORY_NAMES = ["WORSHIP SUB", "DEEP SUB", "SINE SUB", "WARM BASS", "FUZZ BASS", "MOOGSYNTH", "MOOGMINI", "SUB PAD", "DROP SUB", "HYPER BASS", "SILK SUB", "FUNK BASS", "PARTY BASS", "POP BASS", "SOUL BASS", "RNB BASS", "HONEY BASS", "PRAYER BASS", "TUBE BASS", "REESE BASS", "DISCO BASS", "GROOVE BASS", "WOBBLE BASS", "HONEY SUB", "ROUND 808", "STEP BASS", "DISCO ARP", "WARM LEAD"];   /* the 200 factory names, in slot order (tools/aura_bank.py; regenerate when the bank changes) */
+const FACTORY_NAMES = ["WORSHIP SUB", "DEEP SUB", "SINE SUB", "SILK SUB", "HONEY SUB", "DROP SUB", "ROUND 808", "WARM BASS", "POP BASS", "MOOGSYNTH", "MOOGMINI", "FUNK BASS", "TUBE BASS", "FUZZ BASS", "PARTY BASS", "SOUL BASS", "RNB BASS", "HONEY BASS", "PRAYER BASS", "DISCO BASS", "GROOVE BASS", "STEP BASS", "SUB PAD", "HYPER BASS", "REESE BASS", "WOBBLE BASS", "DISCO ARP", "WARM LEAD"];   /* the 200 factory names, in slot order (tools/aura_bank.py; regenerate when the bank changes) */
 async function fmReset(k) {
   const r = await req(CMD.SYNTH_RESET, [k & 127, k >> 7], 8000);
   if (r[2] !== 0) throw bad("resetfail");
