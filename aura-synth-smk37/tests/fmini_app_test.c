@@ -1392,6 +1392,7 @@ int main(int argc, char **argv)
          * OFF: the key plays as before (and MIDI OUT too); fa_init (power-on) turns it OFF */
         uint32_t w0, v, any;
         track_t *t = &trk[0];
+        t->p[P_AMODE] = 0;                              /* (the patch the tests above ended on may have its ARP on: a key then waits for the arpeggiator's step) */
         usb.config = 1;
         fa_gl = 4u; fa_gl_row = (uint8_t)FA_MS_MID; fturn(EN_ALGO, 1);
         if (!t->p[P_MUTE]) { printf("MIDI ONLY: ON does not mute track 1\n"); return 1; }
