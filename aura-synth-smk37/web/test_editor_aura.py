@@ -275,17 +275,23 @@ with sync_playwright() as pw:
     check("Backup: a .bkp file", dl.value.suggested_filename.endswith(".bkp"))
     bj = json.loads(bk.read_text())
     check("  .. all 200 presets, each as its record", bj.get("aura1bkp") == 1 and len(bj["slots"]) == 200 and all(x["rec"][:2] == "01" for x in bj["slots"]))
+    check("  .. and the banks (5, with their names and presets) are in the file", len(bj.get("banks", {}).get("banks", [])) == 5 and bj["banks"]["banks"][1]["name"] == "LEAD 1")
     orig7 = pg.evaluate("__aura.S.names[7]")
     orig200 = pg.evaluate("__aura.S.names.slice(0, 200)")
     mod = json.loads(bk.read_text())
     mod["slots"][7]["rec"] = "01" + mod["slots"][7]["rec"][2:4] + "5a" + mod["slots"][7]["rec"][6:]     # slot 7's name: starts with Z
+    mod["banks"]["banks"][2] = {"name": "ZETA", "slots": [3, 4]}                                       # bank C: renamed, two presets
     mp = Path("/tmp/claude_aura_mod.bkp"); mp.write_text(json.dumps(mod))
     pg.set_input_files("#file", str(mp))
     pg.wait_for_function("/restaur|restor/i.test(document.getElementById('msg').textContent)", timeout=180000)
     check("Restore: the device's presets are the file's (slot 7 starts with Z)", pg.evaluate("__aura.S.names[7]").startswith("Z"))
+    g = fa(90, [])
+    check("  .. and so are its banks: bank C is ZETA with presets 3 and 4", bytes(g[3 + 50:3 + 54]) == b"ZETA" and g[3 + 58] == 2 and (g[3 + 59] | g[3 + 60] << 7) == 4)
     pg.set_input_files("#file", str(bk))
     pg.wait_for_function("!/Z/.test(__aura.S.names[7] || '')", timeout=180000)
     check("  .. and the original backup puts the name back", pg.evaluate("__aura.S.names[7]") == orig7)
+    g = fa(90, [])
+    check("  .. and the banks of the original file (bank C empty again)", g[3 + 58] == 0 and bytes(g[3 + 25:3 + 31]) == b"LEAD 1")
     pg.wait_for_timeout(300)
 
     # ---- FACTORY RESET: slot 7 (changed by the file) one at a time, then all the factory presets

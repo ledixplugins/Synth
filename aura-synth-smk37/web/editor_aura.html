@@ -1201,11 +1201,25 @@ const readAllSlots = (text) => withBusy(text, async () => {
   }
   return out;
 });
+/* the banks (cmd 90) for a backup: undefined on a firmware that has none */
+async function banksForBackup() {
+  try { await bankLoad(); return { on: S.banks.on, cur: S.banks.cur, banks: S.banks.banks.map((b) => ({ name: b.name, slots: b.slots.slice() })) }; }
+  catch (_) { return undefined; }
+}
+/* a banks object from a file is used only when it is well formed: 5 banks, up to 8 presets 0..199, names of 32..126 characters up to 8 */
+function banksFromBackup(b) {
+  if (!b || !Array.isArray(b.banks) || b.banks.length !== 5) return null;
+  const okb = b.banks.every((x) => x && typeof x.name === "string" && x.name.length <= 8 && /^[\x20-\x7e]*$/.test(x.name) &&
+    Array.isArray(x.slots) && x.slots.length <= 8 && x.slots.every((v) => Number.isInteger(v) && v >= 0 && v < 200));
+  if (!okb) return null;
+  return { on: b.on ? 1 : 0, cur: Math.min(Math.max(+b.cur | 0, 0), 4), banks: b.banks.map((x) => ({ name: x.name, slots: x.slots.slice() })) };
+}
 async function backupAll() {
   if (!S.canPatch) return;
   try {
     const slots = await readAllSlots(T("busybak"));
-    download({ aura1bkp: 1, protocol: 4, slots }, "aura-keys-backup.bkp");
+    const banks = await banksForBackup();
+    download(banks ? { aura1bkp: 1, protocol: 4, slots, banks } : { aura1bkp: 1, protocol: 4, slots }, "aura-keys-backup.bkp");
     msg(T("bakdone"));
   } catch (e) { msg(T(e.code || "lost"), true); }
 }
@@ -1214,10 +1228,15 @@ async function restoreAll(o) {
     o.slots.every((x, i) => x && x.slot === i && typeof x.rec === "string" && /^([0-9a-f]{2}){1,128}$/.test(x.rec));
   if (!ok) throw bad("badbkp");
   /* a safety copy of what is on the device now, saved before it is overwritten (if it cannot be read, the restore goes on) */
-  try { download({ aura1bkp: 1, protocol: 4, slots: await readAllSlots(T("busyprebak")) }, "aura-keys-backup-before-restore.bkp"); } catch (_) { /* (the restore itself reports a lost connection) */ }
+  try {
+    const cur = await readAllSlots(T("busyprebak")), cb = await banksForBackup();
+    download(cb ? { aura1bkp: 1, protocol: 4, slots: cur, banks: cb } : { aura1bkp: 1, protocol: 4, slots: cur }, "aura-keys-backup-before-restore.bkp");
+  } catch (_) { /* (the restore itself reports a lost connection) */ }
   await writeAll(o.slots.map((x) => bytesOf(x.rec)), T("busyrest"));
+  const bk = banksFromBackup(o.banks);                  /* the banks of the file (a file from before the banks has none: the device's stay) */
+  if (bk) { try { await bankLoad(); S.banks = bk; await bankSave(); } catch (_) { /* (a firmware without banks) */ } }
   await readNames(); fillPreset(); await pull(true);
-  if (PAGES[S.page].lib) build();
+  if (PAGES[S.page].lib || PAGES[S.page].banks) build();
   msg(T("restdone"));
 }
 /* the device's question (YES), then the 200 records (recs[k] goes to slot k), then the end: RESTORE and SAVE TO THE DEVICE */
