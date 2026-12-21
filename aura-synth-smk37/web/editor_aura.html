@@ -517,7 +517,7 @@ function mkSel(c) {
   const el = document.createElement("div"); el.className = "sel";
   el.innerHTML = `<div class="t"></div><select></select>`; el.querySelector(".t").textContent = c.lb;
   const s = el.querySelector("select"), d = descOf(c);
-  s.setAttribute("aria-label", c.lb);
+  s.setAttribute("aria-label", c.lb);   /* (the name the label shows) */
   const n = d.names ? d.names.length : d.max - d.min + 1;
   for (let i = 0; i < n; i++) {
     const o = document.createElement("option"); o.value = d.min + i; o.textContent = d.names ? d.names[i] : String(d.min + i);
