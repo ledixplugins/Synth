@@ -1357,7 +1357,7 @@ the presets written before it stay. The question's default is NO, so a restore i
 The test bridge (`tests/editor_bridge.c`) answers the question itself when `FM_RESTORE_ANSWER` is set (`yes` or `no`): it is a
 test hook, not a device behaviour.
 
-## FMINI_BANKS (90, firmware 2.6.9, SMK-37 only)
+## FMINI_BANKS (90, SMK-37 only)
 
 Five preset banks (A to E), each with up to 8 presets and a name of up to 8 characters. GET (no arguments) replies
 `rc, mode, bank in use`, then for each bank: 8 name bytes (0 = unused), the count, and 8 pairs `lo7, hi7` of preset + 1 (0 = empty).

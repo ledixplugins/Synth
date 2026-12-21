@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     fwv = pg.evaluate("__aura.S.fwver")
     pg.click("#tabs button:has-text('BANKS')")
     pg.wait_for_timeout(500)
-    if fwv and (fwv[0], fwv[1], fwv[2]) >= (2, 6, 9):
+    if True:
         pg.locator("section.grp").nth(0).locator("button", has_text="Add").click()
         pg.wait_for_timeout(400)
         pg.locator("section.grp").nth(0).locator("button", has_text="Add").click()
