@@ -36,6 +36,7 @@ jobs:
               (cd $D/aura-synth-smk37 && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh && ls -l build/felucca.dis)
             done
             python3 aura-synth-smk37/tools/fn_diff.py /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis '^(fm_|fmini_(render|voice|filter|eng|osc)|eng_|render|voice|filter|osc|dco|mix|isr|audio)' | tee /tmp/result.txt
+            gzip -c /tmp/base/aura-synth-smk37/build/felucca.dis > /tmp/old.dis.gz; gzip -c aura-synth-smk37/build/felucca.dis > /tmp/new.dis.gz
             sha256sum /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis >> /tmp/result.txt
           ) 2>&1 | tee /tmp/proof.log
       - name: Send result
@@ -45,5 +46,6 @@ jobs:
           cp /tmp/result.txt /tmp/keep.txt 2>/dev/null || echo "no result" > /tmp/keep.txt
           cp /tmp/proof.log /tmp/keep.log 2>/dev/null || true
           git checkout -q --orphan proof-aura-keys && git rm -rf . -q || true
+          cp /tmp/old.dis.gz /tmp/new.dis.gz . 2>/dev/null || true
           cp /tmp/keep.txt result.txt; cp /tmp/keep.log proof.log 2>/dev/null || true
-          git add result.txt proof.log && git commit -m "proof run ${{ github.run_number }}" -q && git push -f origin proof-aura-keys
+          git add result.txt proof.log *.gz && git commit -m "proof run ${{ github.run_number }}" -q && git push -f origin proof-aura-keys
