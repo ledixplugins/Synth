@@ -1,0 +1,49 @@
+# Proof that a firmware change did not touch the sound: builds the SMK-37 firmware of a baseline commit and of the current
+# commit with the JieLi compiler and compares the machine code function by function (aura-synth-smk37/tools/fn_diff.py).
+# Runs when this file changes (push on comercial); the result goes to the branch proof-aura-keys (file result.txt).
+name: aura-keys-audio-proof
+on:
+  push:
+    branches: [comercial]
+    paths: ['.github/workflows/aura-keys-audio-proof.yml']
+env:
+  BASE: b65ef27      # the last build before the banks mode (2.6.8, sound known good)
+permissions:
+  contents: write
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.x' }
+      - name: Build both and compare
+        run: |
+          set -o pipefail
+          (
+            set -ex
+            python3 -m pip install -q Pillow fonttools
+            sh aura-synth-smk37/tools/get_toolchain.sh
+            for i in 1 2 3; do
+              git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+                https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+              rm -rf ~/fw-AC79_AIoT_SDK; sleep 20
+            done
+            git worktree add /tmp/base "$BASE"
+            for D in /tmp/base "$GITHUB_WORKSPACE"; do
+              (cd $D/aura-synth-smk37 && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh && ls -l build/felucca.dis)
+            done
+            python3 aura-synth-smk37/tools/fn_diff.py /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis 'render|voice|filter|osc|eng_|fm_|mix|dsp|audio|isr|sample|env|lfo|dco|fmini_(voice|eng|filt)' | tee /tmp/result.txt
+            sha256sum /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis >> /tmp/result.txt
+          ) 2>&1 | tee /tmp/proof.log
+      - name: Send result
+        if: always()
+        run: |
+          git config user.name ci; git config user.email ci@example.com
+          cp /tmp/result.txt /tmp/keep.txt 2>/dev/null || echo "no result" > /tmp/keep.txt
+          cp /tmp/proof.log /tmp/keep.log 2>/dev/null || true
+          git checkout -q --orphan proof-aura-keys && git rm -rf . -q || true
+          cp /tmp/keep.txt result.txt; cp /tmp/keep.log proof.log 2>/dev/null || true
+          git add result.txt proof.log && git commit -m "proof run ${{ github.run_number }}" -q && git push -f origin proof-aura-keys
