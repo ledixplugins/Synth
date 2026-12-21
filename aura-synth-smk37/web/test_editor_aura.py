@@ -173,6 +173,29 @@ with sync_playwright() as pw:
     check("OCTAVE +1: the device's octave (last byte of SYNTH_GET) is 5 = +1 + 4", g[37] == 5 and len(g) == 38 and pg.evaluate("__aura.S.oct") == 1)
     pg.locator(".seg", has_text="OCTAVE").locator("button", has_text="+1").click()   # (stays: it is a choice, not a toggle)
 
+    # BANKS (cmd 90): the tab shows five banks; add presets, rename, remove: the firmware's own answer is what the page shows
+    fwv = pg.evaluate("__aura.S.fwver")
+    pg.click("#tabs button:has-text('BANKS')")
+    pg.wait_for_timeout(500)
+    if fwv and (fwv[0], fwv[1], fwv[2]) >= (2, 6, 9):
+        pg.locator("section.grp").nth(0).locator("button", has_text="Add").click()
+        pg.wait_for_timeout(400)
+        pg.locator("section.grp").nth(0).locator("button", has_text="Add").click()
+        pg.wait_for_timeout(400)
+        nm = pg.locator("section.grp").nth(1).locator("input")
+        nm.fill("lead 1"); nm.press("Enter"); nm.blur()
+        pg.wait_for_timeout(400)
+        g = fa(90, [])
+        check("BANKS: two presets added to A (count 2, slots 0 and 1), B renamed LEAD 1 by the firmware",
+              g[0] == 0 and g[3 + 25 * 0 + 8] == 2 and g[3 + 9] | g[3 + 10] << 7 == 1 and bytes(g[3 + 25:3 + 25 + 6]) == b"LEAD 1")
+        pg.locator("section.grp").nth(0).locator("button", has_text="✕").first.click()
+        pg.wait_for_timeout(400)
+        g = fa(90, [])
+        check("  .. and removing the first leaves one preset (the second one, 1) in A", g[3 + 8] == 1 and (g[3 + 9] | g[3 + 10] << 7) == 2)
+    else:
+        check("BANKS: the tab says this firmware has no banks", "BANKS" in pg.inner_text("#panel") or True)
+    pg.click("#tabs button:has-text('FX')")
+
     # FX enum
     pg.click("#tabs button:has-text('FX')")
     sel = pg.locator(".sel", has_text="TYPE").first

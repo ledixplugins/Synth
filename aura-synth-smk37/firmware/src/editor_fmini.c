@@ -15,8 +15,10 @@
  * kept besides the track's values (FMini-1: the tempo, the octave, the FX pop-ups' globals), as stored: BPM (40..240),
  * OCT (octave + 4: 1..7), the FX page's G_RSIZE G_DRREV G_CRATE G_DRLVL + 1 (1..128), then G_RTYPE G_RDAMP G_DTIME G_DFDBK
  * G_ENGGO G_CDEPTH G_INFO G_MIDI + 1; 0 = the preset has none (older). rc 2: not an FMINI preset. */
+#include "fmini_banks.c"                              /* (the banks of presets: cmd 90; once, it has a guard) */
 enum { ED_FMINI_GET = 82, ED_FMINI_PUT, ED_FMINI_PRESET, ED_FMINI_REC, ED_FMINI_RPUT, ED_FMINI_RESTORE, ED_FMINI_RESET,   /* 85..88: the backup, the factory reset (protocol 4) */
-       ED_FMINI_USBDIAG };                                    /* 89: the USB playback's counters (1.14.3) */
+       ED_FMINI_USBDIAG,                                      /* 89: the USB playback's counters (1.14.3) */
+       ED_FMINI_BANKS };                                      /* 90: the banks of presets (AURA Keys 2.6.9, fmini_banks.c) */
 enum { ED_FMINI_TRACK = 0, ED_FMINI_FACTORY = 2, ED_FMINI_USER = 3 };
 
 
@@ -138,8 +140,64 @@ static void ed_fmini_usbdiag(void)
             ed_b(v[k] >> (7u * j));
 }
 
+/* 90 FMINI_BANKS: no arguments = GET: rc, mode (0/1), the bank in use (0..4), then the five banks: 8 name characters (0 ends a
+ * shorter name), the count (0..8), 8 x (preset + 1: two 7-bit bytes, low first; 0 = none). Nothing but the numbers of presets
+ * (0..199, in the list). PUT: the same after rc (mode, bank in use, the five banks) = 2 + 5 x 25 bytes -> rc, then the GET's
+ * reply. rc: 0 done, 1 arguments. The mode and the bank in use are the device's (the panel turns the mode on and off): a PUT
+ * sets them too, so the editor sends back what it read. */
+static void ed_fmini_banks(const uint8_t *a, uint32_t n)
+{
+    uint32_t rc = 0, b, i;
+    if (n) {
+        if (n != 2u + BK_N * 25u || a[0] > 1u || a[1] >= BK_N)
+            rc = 1;
+        for (b = 0; !rc && b < BK_N; b++) {
+            const uint8_t *q = a + 2u + b * 25u;
+            if (q[8] > BK_SLOTS)
+                rc = 1;
+            for (i = 0; !rc && i < BK_NAME; i++)
+                if (q[i] && (q[i] < 32u || q[i] > 126u))
+                    rc = 1;
+            for (i = 0; !rc && i < BK_SLOTS; i++) {
+                uint32_t v = (uint32_t)q[9u + 2u * i] | (uint32_t)q[10u + 2u * i] << 7;
+                if (q[9u + 2u * i] > 127u || q[10u + 2u * i] > 127u || v > 200u)
+                    rc = 1;
+            }
+        }
+        if (!rc) {
+            bk_clear();
+            bk_on = a[0];
+            bk_cur = a[1];
+            for (b = 0; b < BK_N; b++) {
+                const uint8_t *q = a + 2u + b * 25u;
+                for (i = 0; i < BK_NAME; i++)
+                    bk_name[b][i] = (char)q[i];
+                bk_name[b][BK_NAME] = 0;
+                for (i = 0; i < q[8]; i++) {
+                    uint32_t v = (uint32_t)q[9u + 2u * i] | (uint32_t)q[10u + 2u * i] << 7;
+                    if (v && bk_find(b, v - 1u) < 0)
+                        bk_slot[b][bk_cnt[b]++] = (uint8_t)(v - 1u);
+                }
+            }
+            bk_store();
+            ui.force = 1;
+        }
+    }
+    ed_b(rc); ed_b(bk_on); ed_b(bk_cur);
+    for (b = 0; b < BK_N; b++) {
+        for (i = 0; i < BK_NAME; i++)
+            ed_b((uint32_t)(uint8_t)bk_name[b][i]);
+        ed_b(bk_cnt[b]);
+        for (i = 0; i < BK_SLOTS; i++) {
+            uint32_t v = i < bk_cnt[b] ? (uint32_t)bk_slot[b][i] + 1u : 0u;
+            ed_b(v & 127u); ed_b((v >> 7) & 127u);
+        }
+    }
+}
+
 static int ed_fmini_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
 {
+    if (cmd == ED_FMINI_BANKS) { ed_fmini_banks(a, n); return 1; }
     if (cmd == ED_FMINI_USBDIAG) { ed_fmini_usbdiag(); return 1; }
     if (cmd == ED_FMINI_REC) { ed_fmini_rec_get(a, n); return 1; }
     if (cmd == ED_FMINI_RPUT) { ed_fmini_rec_put(a, n); return 1; }

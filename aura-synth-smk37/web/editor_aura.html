@@ -259,7 +259,7 @@ const TX = {
     lib: "PRESETS", libload: "Carregar", libempty: "— vazio —", libtitle: "Backup", indiv: "Restaurar Presets individuais:",
     order: "Ordem dos presets", ordhint: "Arraste um preset para a nova posição. Para mover uma sequência, clique no primeiro e Shift+clique no último, e arraste. Salvar no dispositivo grava os presets nessa ordem (confirme no painel). A categoria de cada um (o filtro do aparelho) continua a da posição antiga.",
     n_site: "Site do AURA Keys", n_don: "", n_back: "Voltar", n_inst: "Instalador", n_man: "Manual", n_dl: "Baixar firmware",
-    mng: "Gerenciar Presets", ordbtn: "Alterar ordem", ordclose: "Fechar", orddiscard: "Descartar a nova ordem?",
+    banks: "BANCOS", bkhint: "Até 8 presets em cada banco. No teclado, segure PATCH para ligar ou desligar os bancos; com eles ligados, < e > passam só pelos presets do banco, e tocar PATCH troca de banco. PATCH segurado + > coloca o preset atual no banco, PATCH segurado + < tira.", bkname: "Nome do banco", bkadd: "Adicionar", bkfull: "Banco cheio (8).", bkempty: "Nenhum preset neste banco.", bkdef: "BANCO", bkon: "Modo bancos ligado no teclado", bkold: "Este firmware não tem bancos. Atualize o AURA Keys pelo site para usar.", bkfail: "Não deu para gravar os bancos.", bkup: "Subir", bkdown: "Descer", bkdel: "Tirar", mng: "Gerenciar Presets", ordbtn: "Alterar ordem", ordclose: "Fechar", orddiscard: "Descartar a nova ordem?",
     ordsave: "Salvar no dispositivo", ordundo: "Desfazer ordem", askorder: "Gravar os presets nesta ordem no aparelho? Os presets atuais serão substituídos.",
     busyorder: "Gravando os presets na nova ordem… não desconecte o USB.", orderdone: "Ordem gravada no aparelho.", ordnochange: "A ordem não mudou.", ordren: "Renomear", ordrensel: "Selecione um preset para renomear.", ordrenhint: "Para mudar o nome de um preset, clique duas vezes nele (ou selecione e use Renomear), digite e tecle Enter: de 1 a 12 caracteres, A–Z, 0–9, espaço e hífen. Só o nome muda; o som, os ajustes e a categoria ficam iguais. O novo nome é gravado ao salvar no dispositivo.", renfail: "Não deu para trocar só o nome de um preset: nada foi gravado.", ordverify: "Conferindo os 200 presets gravados…", verfail: "A conferência achou diferença no preset %k: confira esse preset.", orddone2: "Ordem gravada no aparelho e conferida, preset por preset.",
     ordnone: "Para reordenar é preciso ler os presets do aparelho (firmware mais novo).",
@@ -288,7 +288,7 @@ const TX = {
     lib: "PRESETS", libload: "Load", libempty: "— empty —", libtitle: "Backup", indiv: "Restore individual presets:",
     order: "Preset order", ordhint: "Drag a preset to its new place. To move a run, click the first one, Shift+click the last one, and drag. Save to device writes them in that order (confirm on the panel). Each one's category (the device's filter) stays with its old slot.",
     n_site: "AURA Keys website", n_don: "", n_back: "Back", n_inst: "Installer", n_man: "Manual", n_dl: "Download firmware",
-    mng: "Manage presets", ordbtn: "Change order", ordclose: "Close", orddiscard: "Discard the new order?",
+    banks: "BANKS", bkhint: "Up to 8 presets in each bank. On the keyboard, hold PATCH to turn banks on or off; with banks on, < and > only walk the bank's presets, and tapping PATCH changes bank. Hold PATCH + > to put the current preset in the bank, PATCH + < to take it out.", bkname: "Bank name", bkadd: "Add", bkfull: "Bank full (8).", bkempty: "No presets in this bank.", bkdef: "BANK", bkon: "Banks mode is on, on the keyboard", bkold: "This firmware has no banks. Update AURA Keys from the site to use them.", bkfail: "Could not write the banks.", bkup: "Up", bkdown: "Down", bkdel: "Remove", mng: "Manage presets", ordbtn: "Change order", ordclose: "Close", orddiscard: "Discard the new order?",
     ordsave: "Save to device", ordundo: "Undo order", askorder: "Write the presets in this order to the device? The current presets will be replaced.",
     busyorder: "Writing the presets in the new order… do not unplug USB.", orderdone: "Order saved to the device.", ordnochange: "The order has not changed.", ordren: "Rename", ordrensel: "Select a preset to rename.", ordrenhint: "To change a preset's name, double-click it (or select it and press Rename), type and press Enter: 1 to 12 characters, A–Z, 0–9, space and hyphen. Only the name changes; the sound, the settings and the category stay the same. The new name is written when you save to the device.", renfail: "Could not change a preset's name alone: nothing was written.", ordverify: "Checking the 200 written presets…", verfail: "The check found a difference in preset %k: check that preset.", orddone2: "Order saved to the device and checked, preset by preset.",
     ordnone: "Reordering needs the presets read from the device (newer firmware).",
@@ -305,7 +305,7 @@ let LANG = (() => { try { const v = localStorage.getItem("aura-lang"); if (v ===
 const T = (k, o) => { let t = TX[LANG][k] || k; for (const x in o || {}) t = t.replace("%" + x, o[x]); return t; };
 
 /* ---------------------------------------------------------------- protocol --- */
-const CMD = { INFO: 1, GET: 2, SET: 3, DUMP: 4, DESC: 5, PRESET: 8, NAMES: 10, TRACK: 27, SYNTH_GET: 82, SYNTH_PUT: 83, SYNTH_PRESET: 84, SYNTH_REC: 85, SYNTH_RPUT: 86, SYNTH_RESTORE: 87, SYNTH_RESET: 88 };
+const CMD = { BANKS: 90, INFO: 1, GET: 2, SET: 3, DUMP: 4, DESC: 5, PRESET: 8, NAMES: 10, TRACK: 27, SYNTH_GET: 82, SYNTH_PUT: 83, SYNTH_PRESET: 84, SYNTH_REC: 85, SYNTH_RPUT: 86, SYNTH_RESTORE: 87, SYNTH_RESET: 88 };
 const FG = { R1: 0, R2: 1, R3: 2, W1: 3, W2: 4, W3: 5, F2: 6, F3: 7, L1: 8, L2: 9, L3: 10, LN: 11, SW1: 12, SW2: 13, TUNE: 14, MMIX: 15, KBD: 16, GLID: 17, SIZE: 32 };
 const FS = { O1: 1, O2: 2, O3: 4, NZ: 8, PINK: 16, MOSC: 32, MFLT: 64 }, FT = { GLIDE: 1, SQR: 2 };
 /* track parameters (core.h; all but E0..E7 are fixed ids) and globals */
@@ -317,7 +317,7 @@ const rv = (a, i) => (a[i] | (a[i + 1] << 7)) - 8192;
 const cstr = (a, i) => { let s = ""; while (i < a.length && a[i]) s += String.fromCharCode(a[i++]); return [s, i + 1]; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* the newest firmware this page knows: keep it equal to the firmware version in firmware/src/core.h (the device reports its own, tag 0x49) */
-const FW_LATEST = [2, 6, 8], FW_LATEST_TXT = "2.6.8";
+const FW_LATEST = [2, 6, 9], FW_LATEST_TXT = "2.6.9";
 document.getElementById("dlfw").href = "https://ledixplugins.com.br/firmware/aura-keys/aura-keys-" + FW_LATEST_TXT + "-smk37.fwsc";   /* the header's download: the newest firmware on the site */
 
 const dev = { access: null, inp: null, out: null, waiter: null, chain: Promise.resolve(), open: false };
@@ -393,6 +393,7 @@ const PAGES = [
     { t: "Drive", c: [ { k: "par", p: P.DIST, lb: "GAIN" }, { k: "sel", g: G.INFO, lb: "TYPE" }, { k: "glb", g: G.DRLVL, lb: "TONE" }, { k: "glb", g: G.MIDI, lb: "OUTPUT" } ] } ] },
   { id: "ARP", groups: [
     { t: "Arpeggiator", c: [ { k: "sel", p: P.AMODE, lb: "MODE" }, { k: "par", p: P.ARATE, lb: "RATE" }, { k: "par", p: P.AOCT, lb: "OCTAVES" }, { k: "par", p: P.AGATE, lb: "GATE" }, { k: "glb", g: G.BPM, lb: "BPM" } ] } ] },
+  { id: "BANKS", banks: true, groups: [] },
   { id: "LIB", lib: true, groups: [] },
 ];
 
@@ -528,6 +529,7 @@ function mkSel(c) {
 function build() {
   const panel = document.getElementById("panel"); panel.textContent = ""; ctl.length = 0;
   if (PAGES[S.page].lib) { buildLib(); return; }
+  if (PAGES[S.page].banks) { buildBanks(); return; }
   for (const g of PAGES[S.page].groups) {
     const grp = document.createElement("section"); grp.className = "grp";
     const h = document.createElement("h2"); h.textContent = g.t; grp.append(h);
@@ -549,7 +551,7 @@ function refreshAll() {
 function tabs() {
   const nav = document.getElementById("tabs"); nav.textContent = "";
   PAGES.forEach((p, i) => {
-    const b = document.createElement("button"); b.role = "tab"; b.textContent = p.lib ? T("lib") : p.id; b.setAttribute("aria-selected", i === S.page);
+    const b = document.createElement("button"); b.role = "tab"; b.textContent = p.lib ? T("lib") : p.banks ? T("banks") : p.id; b.setAttribute("aria-selected", i === S.page);
     b.addEventListener("click", () => { S.page = i; tabs(); build(); }); nav.append(b);
   });
 }
@@ -885,6 +887,68 @@ async function buildLib() {
   r2.append(sel, btn(T("resetone"), () => resetOne(+sel.value)));
   g2.append(r1, mk("p", "", T("indiv")), r2);
   panel.append(g0, g1, g2);
+}
+/* BANKS (firmware 2.6.9, cmd 90): five banks, A to E, of up to 8 presets and a name of up to 8 characters. The device keeps only the
+ * numbers of the presets; each change is written at once and the page shows what the device answers. */
+const BK_NAME_OK = /^[A-Z0-9 .\-]*$/;
+const bankRead = (r) => {                                   /* rc, mode, bank in use, then 5 x (8 name bytes, count, 8 x 2 bytes: preset + 1) */
+  if (r[0] !== 0) throw bad("bkfail");
+  const out = { on: r[1], cur: r[2], banks: [] };
+  for (let b = 0, j = 3; b < 5; b++) {
+    let name = ""; for (let i = 0; i < 8; i++, j++) if (r[j]) name += String.fromCharCode(r[j]);
+    const n = r[j++], slots = [];
+    for (let i = 0; i < 8; i++, j += 2) { const v = r[j] | r[j + 1] << 7; if (i < n && v) slots.push(v - 1); }
+    out.banks.push({ name, slots });
+  }
+  return out;
+};
+async function bankLoad() { S.banks = bankRead(await req(CMD.BANKS, [], 1500)); }
+async function bankSave() {
+  const a = [S.banks.on, S.banks.cur];
+  for (const b of S.banks.banks) {
+    for (let i = 0; i < 8; i++) a.push(b.name.charCodeAt(i) || 0);
+    a.push(b.slots.length);
+    for (let i = 0; i < 8; i++) { const v = i < b.slots.length ? b.slots[i] + 1 : 0; a.push(v & 127, v >> 7); }
+  }
+  S.banks = bankRead(await req(CMD.BANKS, a, 3000));
+}
+async function buildBanks() {
+  const panel = $("panel"); panel.textContent = "";
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const fw = S.fwver;
+  if (!S.canPatch || !fw || fw[0] < 2 || (fw[0] === 2 && (fw[1] < 6 || (fw[1] === 6 && fw[2] < 9)))) { panel.append(mk("p", "", T("bkold"))); return; }
+  try { await bankLoad(); } catch (e) { panel.append(mk("p", "", T(e.code || "lost"))); return; }
+  if (!PAGES[S.page].banks) return;                         /* (another tab was opened meanwhile) */
+  const run = async (fn) => { try { fn(); await bankSave(); } catch (e) { try { await bankLoad(); } catch (_) {} msg(T(e.code || "bkfail"), true); } buildBanks(); };
+  panel.append(mk("p", "", T("bkhint")));
+  if (S.banks.on) panel.append(mk("p", "", "● " + T("bkon")));
+  const n = nUse();
+  S.banks.banks.forEach((b, bi) => {
+    const g = mk("section", "grp"), h = mk("h2", "", String.fromCharCode(65 + bi) + "  " + (b.name || T("bkdef") + " " + String.fromCharCode(65 + bi)));
+    const nm = mk("input"); nm.type = "text"; nm.maxLength = 8; nm.value = b.name; nm.placeholder = T("bkdef") + " " + String.fromCharCode(65 + bi);
+    nm.setAttribute("aria-label", T("bkname") + " " + String.fromCharCode(65 + bi));
+    nm.addEventListener("input", () => { nm.value = nm.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g, ""); });
+    nm.addEventListener("change", () => run(() => { b.name = nm.value.trimEnd(); }));
+    const rowN = mk("div", "libname"); rowN.append(nm); g.append(h, rowN);
+    if (!b.slots.length) g.append(mk("p", "", T("bkempty")));
+    b.slots.forEach((k, i) => {
+      const r = mk("div", "libname"), label = mk("span", "", (i + 1) + "  " + String(k).padStart(3, "0") + "  " + (S.names[k] || "")); label.style.flex = "1";
+      const bt = (t, fn, off) => { const x = mk("button", "btn", t); x.disabled = !!off; x.addEventListener("click", fn); return x; };
+      r.append(label,
+        bt("↑", () => run(() => { [b.slots[i - 1], b.slots[i]] = [b.slots[i], b.slots[i - 1]]; }), i === 0),
+        bt("↓", () => run(() => { [b.slots[i + 1], b.slots[i]] = [b.slots[i], b.slots[i + 1]]; }), i === b.slots.length - 1),
+        bt("✕", () => run(() => { b.slots.splice(i, 1); })));
+      r.children[1].title = T("bkup"); r.children[2].title = T("bkdown"); r.children[3].title = T("bkdel");
+      g.append(r);
+    });
+    const ra = mk("div", "libname"), sel = mk("select"); sel.setAttribute("aria-label", T("bkadd") + " " + String.fromCharCode(65 + bi));
+    for (let k = 0; k < n; k++) if (!b.slots.includes(k)) { const o = mk("option", "", String(k).padStart(3, "0") + "  " + (S.names[k] || "")); o.value = k; sel.append(o); }
+    const add = mk("button", "btn", T("bkadd")); add.disabled = b.slots.length >= 8 || !sel.options.length;
+    add.addEventListener("click", () => run(() => { b.slots.push(+sel.value); }));
+    ra.append(sel, add); g.append(ra);
+    if (b.slots.length >= 8) g.append(mk("p", "", T("bkfull")));
+    panel.append(g);
+  });
 }
 const FACTORY_N = 28;                                  /* AURA Keys: the factory presets, 000..027 (the device keeps 200 slots) */
 const FACTORY_NAMES = ["WORSHIP SUB", "DEEP SUB", "SINE SUB", "SILK SUB", "WARM BASS", "DROP SUB", "HONEY SUB", "WARM LEAD", "POP BASS", "MOOGSYNTH", "MOOGMINI", "FUNK BASS", "TUBE BASS", "FUZZ BASS", "PARTY BASS", "SOUL BASS", "RNB BASS", "HONEY BASS", "PRAYER BASS", "DISCO BASS", "GROOVE BASS", "STEP BASS", "SUB PAD", "HYPER BASS", "REESE BASS", "WOBBLE BASS", "DISCO ARP", "ROUND 808"];   /* the 200 factory names, in slot order (tools/aura_bank.py; regenerate when the bank changes) */

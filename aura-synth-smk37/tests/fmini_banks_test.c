@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * AURA Keys banks (firmware/src/fmini_banks.c, the editor's cmd 90 in editor_fmini.c, PATCH in fmini_app.c fa_bk_patch):
+ * the data module and the editor reply on stubs, and PATCH's tap / hold / combo logic extracted from fmini_app.c.
+ * Build (tests/run_tests.sh): the two .inc files are sed extractions of editor_fmini.c and fmini_app.c, -I their directory. */
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+static struct { uint8_t factory[16][32]; uint32_t user, filter; } favorites;
+static int saves;
+static void settings_save(void) { saves++; }
+static uint32_t fb_count(void) { return 28; }
+static void str_cpy(char *d, const char *s, unsigned max)
+{
+    unsigned i = 0;
+    while (s[i] && i + 1 < max) { d[i] = s[i]; i++; }
+    d[i] = 0;
+}
+static unsigned str_len(const char *s) { unsigned n = 0; while (s[n]) n++; return n; }
+#include "../firmware/src/fmini_banks.c"
+/* the editor's reply */
+static uint8_t ed_out[512]; static unsigned ed_n;
+static void ed_b(uint32_t v) { ed_out[ed_n++] = (uint8_t)(v & 0x7F); }
+static struct { int force; } ui;
+#include "banks_ed.inc"
+/* PATCH */
+static uint32_t fm1_ms;
+static struct { uint32_t buttons; } fm1_in;
+static struct { uint8_t btn[16]; } panel;
+enum { B_HOME = 0 };
+enum { SMK_BTN_LEFT = 2, SMK_BTN_RIGHT = 3 };
+static uint8_t fa_gl, fa_sv, fa_sq, fa_ar, fa_sc;
+static int16_t fa_pp_pend = -1;
+static uint32_t cur_slot = 3;
+static uint32_t fa_cur_slot(void) { return cur_slot; }
+static int homes; static char shown1[40], shown2[40];
+static void fa_home(void) { homes++; }
+static void fa_bp_show(const char *a, const char *b, int d) { str_cpy(shown1, a, 40); str_cpy(shown2, b, 40); }
+#include "banks_patch.inc"
+static int bad;
+#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); bad++; } } while (0)
+static void frame(uint32_t pressed, uint32_t down, uint32_t ms) { fm1_ms = ms; fm1_in.buttons = down; fa_bk_patch(pressed); }
+int main(void)
+{
+    uint32_t i;
+    panel.btn[B_HOME] = 5;
+    bk_clear();
+    CHECK(bk_step(3, 1) == -1);                       /* an empty bank moves nothing */
+    CHECK(bk_add(3) == 0 && bk_add(3) == 2 && bk_add(10) == 0 && bk_add(27) == 0 && bk_add(28) == 3);
+    for (i = 0; i < 5; i++) bk_add(11 + i);           /* 3, 10, 27, 11..15: 8 in */
+    CHECK(bk_cnt[0] == 8 && bk_add(20) == 1);          /* full */
+    CHECK(bk_step(3, 1) == 10 && bk_step(10, -1) == 3 && bk_step(3, -1) == 15 && bk_step(15, 1) == 3);
+    CHECK(bk_step(0, 1) == 3 && bk_step(0, -1) == 15);   /* outside the bank: the first / the last */
+    CHECK(bk_del(10) == 0 && bk_del(10) == 1 && bk_cnt[0] == 7 && bk_slot[0][1] == 27);
+    strcpy(bk_name[1], "WORSHIP"); bk_cur = 1; bk_on = 1;
+    { char t[16]; bk_title(0, t); CHECK(!strcmp(t, "BANK A")); bk_title(1, t); CHECK(!strcmp(t, "WORSHIP")); }
+    bk_cur = 0; bk_store();
+    { uint8_t a[2 + 5 * 25]; uint8_t keep[96]; memcpy(keep, &favorites.factory[10][0], 96);
+      bk_clear(); bk_load();                          /* the record reads back as it was stored */
+      CHECK(bk_cnt[0] == 7 && bk_slot[0][0] == 3 && bk_on == 1 && !strcmp(bk_name[1], "WORSHIP"));
+      /* the editor: GET, then PUT what it read */
+      ed_n = 0; ed_fmini_banks(0, 0);
+      CHECK(ed_out[0] == 0 && ed_out[1] == 1 && ed_n == 3 + 5 * 25);
+      memcpy(a, ed_out + 1, 2 + 5 * 25);               /* mode, bank, the five banks: the PUT body */
+      a[0] = 0; a[1] = 2; ed_n = 0; ed_fmini_banks(a, sizeof a);
+      CHECK(ed_out[0] == 0 && bk_on == 0 && bk_cur == 2 && bk_cnt[0] == 7 && !strcmp(bk_name[1], "WORSHIP"));
+      a[2 + 8] = 9; ed_n = 0; ed_fmini_banks(a, sizeof a); CHECK(ed_out[0] == 1 && bk_cur == 2);   /* 9 presets: refused, nothing changed */
+      a[2 + 8] = 7; a[2 + 9] = 127; a[2 + 10] = 127; ed_n = 0; ed_fmini_banks(a, sizeof a); CHECK(ed_out[0] == 1);   /* a preset past 199 */
+      ed_n = 0; ed_fmini_banks(a, 5); CHECK(ed_out[0] == 1);
+      (void)keep; }
+    /* a damaged record: ignored, mode off */
+    favorites.factory[10][0] = 0; bk_load(); CHECK(bk_on == 0 && bk_cnt[0] == 0);
+    favorites.factory[10][0] = BK_MAGIC; favorites.factory[10][1] = 1; favorites.factory[10][4] = 3; favorites.factory[10][9] = 250; favorites.factory[10][10] = 7; favorites.factory[10][11] = 7;
+    bk_load(); CHECK(bk_cnt[0] == 1 && bk_slot[0][0] == 7);   /* 250 dropped, the duplicate 7 dropped */
+    /* PATCH: a tap with the mode off does nothing here (HOME is on the press, in fa_buttons); held 0.5 s turns it on */
+    bk_clear(); bk_add(3); bk_add(4); homes = 0; saves = 0;
+    frame(1u << 5, 1u << 5, 1000); frame(0, 1u << 5, 1300); CHECK(!bk_on); frame(0, 1u << 5, 1500); CHECK(bk_on && saves == 1);
+    frame(0, 0, 1600); CHECK(bk_on && bk_cur == 0);    /* let go after the hold: not a tap */
+    /* a tap with the mode on: the next bank with presets (only A has: stays) */
+    bk_cur = 1; bk_cnt[2] = 1; bk_slot[2][0] = 9;
+    frame(1u << 5, 1u << 5, 2000); frame(0, 0, 2100); CHECK(bk_cur == 2);
+    frame(1u << 5, 1u << 5, 2200); frame(0, 0, 2300); CHECK(bk_cur == 0);   /* B is empty, C is the only other: C -> A */
+    /* combo: PATCH held + > adds, + < removes; no tap, no mode change */
+    bk_clear(); bk_on = 1; cur_slot = 6;
+    frame(1u << 5, 1u << 5, 3000); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 3100);
+    CHECK(bk_cnt[0] == 1 && bk_slot[0][0] == 6 && !strcmp(shown1, "ADDED"));
+    frame(0, 1u << 5, 3700); CHECK(bk_on == 1);        /* held past 0.5 s after a combo: the mode stays */
+    frame(0, 0, 3800);
+    frame(1u << 5, 1u << 5, 4000); frame(1u << SMK_BTN_LEFT, (1u << 5) | (1u << SMK_BTN_LEFT), 4100);
+    CHECK(bk_cnt[0] == 0 && !strcmp(shown1, "REMOVED")); frame(0, 0, 4200);
+    printf(bad ? "fmini_banks_test: %d FAILED\n" : "fmini_banks_test: ok\n", bad);
+    return bad != 0;
+}

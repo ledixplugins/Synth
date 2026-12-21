@@ -42,6 +42,7 @@
 #define FA_RULE FA_RGB(0x4A, 0x4A, 0x50)
 #define FA_NPAGE 7u
 
+#include "fmini_banks.c"                              /* AURA Keys banks of presets (also included by editor_fmini.c: it has a guard) */
 static uint8_t fa_page;                                  /* 0..6 */
 #if BOARD_SMK37                                          /* the knobs by their SMK-37 names: K2 PRESETS, K3 SELECT, K4 ALGORITHM, the
                                                           * page's four K5..K8; its SCL button SCALE */
@@ -1754,6 +1755,22 @@ static void fa_pp_draw(void)
     cv_rect(14, 72, 212, 96, FA_POP);
     fa_ctext(120, 84, &AF_L, num, FA_OR);
     fa_ctext(120, 126, f, nm, FA_CR);
+#if BOARD_SMK37
+    if (bk_on) {                                          /* banks mode: the bank and the place in it, top left of the pop-up */
+        char tg[24];
+        uint32_t n = 0;
+        int32_t at = bk_find(bk_cur, fa_pp_pend >= 0 ? (uint32_t)fa_pp_pend : fa_cur_slot());
+        tg[n++] = (char)('A' + bk_cur);
+        if (at >= 0) {
+            tg[n++] = ' ';
+            tg[n++] = (char)('1' + at);
+            tg[n++] = '/';
+            tg[n++] = (char)('0' + bk_cnt[bk_cur]);
+        }
+        tg[n] = 0;
+        fa_pl_text(20, 80, &AF_X, tg, FA_OR, FA_POP);
+    }
+#endif
 }
 /* the CPU warning: over the critical level the audio cuts voices (audio.c shed_check) and this pop-up shows 0.3 s; one per episode
  * (a new one only after 0.3 s without an overload) */
@@ -2363,6 +2380,8 @@ static void fa_factory_reset(void)
     fa_clk_apply();
     fa_cfg_dirty = 1;
     fa_cfg_save();
+    bk_clear();                                           /* (the banks too: everything back) */
+    bk_store();
     panic_req |= 1u;                                      /* (the notes held: none may hang) */
     t->user = 0;
     apply_preset_to(t, cur);
@@ -2406,7 +2425,10 @@ static void fa_buttons(uint32_t pressed)
         return;
     }
     if ((pressed >> panel.btn[B_HOME]) & 1u) {            /* HOME: the first screen, FILT; the pop-ups close */
-        fa_home();
+#if BOARD_SMK37
+        if (!bk_on)                                       /* (banks mode on: a tap changes the bank, on release: fa_bk_patch) */
+#endif
+            fa_home();
         return;
     }
     {   /* GLO held 0.5 s (1.23.0, the owner's): ABOUT, from anywhere (the press did its tap first; the list's
@@ -2698,6 +2720,80 @@ static void fa_smk_faders(void)
     }
 }
 
+/* BANKS (fmini_banks.c), PATCH: held 0.5 s, the banks mode turns on / off. A tap with the mode on goes to the next bank (it
+ * is decided on release; with the mode off PATCH is HOME on the press, as it always was). PATCH held, > adds the preset to the
+ * bank in use, < removes it (the pop-up says what happened). The sound is not touched: only which preset
+ * < and > choose. */
+static char bk_l1[20], bk_l2[20];
+static void bk_say(const char *a, const char *b)
+{
+    str_cpy(bk_l1, a, sizeof bk_l1);
+    str_cpy(bk_l2, b, sizeof bk_l2);
+    fa_bp_show(bk_l1, bk_l2, 0);
+}
+static void bk_say_bank(const char *a)                    /* a, and the name of the bank in use with its size */
+{
+    char t[16];
+    uint32_t n;
+    bk_title(bk_cur, t);
+    n = (uint32_t)str_len(t);
+    if (n + 4u < sizeof t) {
+        t[n] = ' ';
+        t[n + 1u] = (char)('0' + bk_cnt[bk_cur]);
+        t[n + 2u] = 0;
+    }
+    bk_say(a, t);
+}
+static void fa_bk_patch(uint32_t pressed)
+{
+    static uint8_t pd, done;
+    static uint32_t t0;
+    uint32_t down = (fm1_in.buttons >> panel.btn[B_HOME]) & 1u;
+    if ((pressed >> panel.btn[B_HOME]) & 1u) {
+        pd = 1;
+        done = 0;
+        t0 = fm1_ms;
+    } else if (pd && !down) {                             /* let go */
+        pd = 0;
+        if (!done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
+            uint32_t i, b = bk_cur;
+            for (i = 1; i < BK_N; i++)
+                if (bk_cnt[(b + i) % BK_N]) {
+                    bk_cur = (uint8_t)((b + i) % BK_N);
+                    break;
+                }
+            bk_store();
+            bk_say_bank("BANK");
+        } else if (!done && bk_on)
+            fa_home();                                    /* (a pop-up is up: PATCH closes it, as with the mode off) */
+    } else if (pd && !done && (uint32_t)(fm1_ms - t0) >= 500u) {   /* held: the mode */
+        done = 1;
+        bk_on = (uint8_t)!bk_on;
+        bk_store();
+        fa_pp_pend = -1;
+        if (bk_on)
+            bk_say_bank("BANKS ON");
+        else
+            bk_say("BANKS OFF", "ALL PRESETS");
+    }
+    if (pd && down && !done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc &&
+        (((pressed >> SMK_BTN_RIGHT) & 1u) || ((pressed >> SMK_BTN_LEFT) & 1u))) {   /* held PATCH + > / <: add / remove */
+        uint32_t cur = fa_cur_slot(), rc;
+        done = 1;
+        if ((pressed >> SMK_BTN_RIGHT) & 1u) {
+            rc = bk_add(cur);
+            if (!rc)
+                bk_store();
+            bk_say_bank(rc == 0u ? "ADDED" : rc == 1u ? "BANK FULL" : rc == 2u ? "ALREADY IN" : "NOT IN LIST");
+        } else {
+            rc = bk_del(cur);
+            if (!rc)
+                bk_store();
+            bk_say_bank(rc == 0u ? "REMOVED" : "NOT IN BANK");
+        }
+    }
+}
+
 static void fa_smk_input(uint32_t pressed)
 {
     static uint32_t lr_t0, lr_next;
@@ -2705,6 +2801,9 @@ static void fa_smk_input(uint32_t pressed)
     uint32_t hits, p, cur;
     int32_t d = ((pressed >> SMK_BTN_RIGHT) & 1u) ? 1 : ((pressed >> SMK_BTN_LEFT) & 1u) ? -1 : 0;
     smk_pad_ui = 1;
+    fa_bk_patch(pressed);
+    if (((fm1_in.buttons >> panel.btn[B_HOME]) & 1u) && d)   /* PATCH held: < and > are the bank's add / remove, not a step */
+        d = 0;
     fa_mv_poll();
     fa_tmp_poll();
     if ((pressed >> SMK_BTN_FADER_BANK) & 1u) {            /* FADER BANK: A.ENV -> F.ENV -> MIX -> the screen, its pop-up */
@@ -2746,8 +2845,15 @@ static void fa_smk_input(uint32_t pressed)
         if (fa_sv)
             fa_preset(d);
         else if (!fa_sq && !fa_ar && !fa_sc) {
-            int32_t m = (int32_t)fb_count(), k = (fa_pp_pend >= 0 ? fa_pp_pend : (int32_t)fa_cur_slot()) % m + d;
-            fa_pp_pend = (int16_t)(((k % m) + m) % m);
+            int32_t m = (int32_t)fb_count(), base = fa_pp_pend >= 0 ? fa_pp_pend : (int32_t)fa_cur_slot(), k = base % m + d;
+            if (bk_on) {                                  /* banks mode: the bank's presets (an empty bank: nothing moves) */
+                k = bk_step(base, d);
+                if (k < 0 && !fa_bp_on())
+                    bk_say_bank("EMPTY BANK");
+                else if (k >= 0)
+                    fa_pp_pend = (int16_t)k;
+            } else
+                fa_pp_pend = (int16_t)(((k % m) + m) % m);
             ui.force = 1;
         }
     }
@@ -3193,7 +3299,7 @@ static void fa_leds(void)
     {
         static const uint8_t PG_LED[FA_NPAGE] = {B_LFO, B_SCL, B_SCL, B_EDIT, B_ENV, B_ENV, B_FX};
         led_put(nl, panel.btn[PG_LED[fa_page]], 1);          /* the page's button */
-        led_put(nl, panel.btn[B_HOME], fa_page == FA_HOME_PAGE);   /* FILT is HOME's: HOME and EDIT both light */
+        led_put(nl, panel.btn[B_HOME], bk_on ? (uint32_t)((fm1_ms >> 9) & 1u) : fa_page == FA_HOME_PAGE);   /* FILT is HOME's: HOME and EDIT both light */
     }
     led_put(nl, panel.btn[B_ARP], TSEL->p[P_AMODE] != 0);
     led_put(nl, panel.btn[B_SEQ], fa_sq != 0u || fa_sc != 0u);
@@ -3251,6 +3357,7 @@ static void fa_init(void)
     }
     song.sel = 0;
     fa_cfg_load();
+    bk_load();
     ui_idle |= 1u;                                           /* the idle light show (ui_input.c idle_leds): on, after a minute with no input */
     fa_primed = 0;
     fa_last_sl = -2;
