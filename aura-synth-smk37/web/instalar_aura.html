@@ -33,6 +33,15 @@ main>.langsw{align-self:flex-end;margin:4px 0 -6px}
   <div class="oled" aria-live="polite"><i class="led" id="led"></i><div class="txt"><b id="oTop">INSTALADOR · SMK-37 PRO</b><span id="oSub">FIRMWARE /*@@VER@@*/ · NENHUM TECLADO CONECTADO</span></div></div>
 
   <div class="steps">
+    <section class="panel"><details><summary data-i="first_s">Primeira vez? Passo a passo</summary>
+      <ol class="note" data-i="first">
+        <li>Abra esta página no Google Chrome ou no Edge, no computador (no celular não funciona).</li>
+        <li>Ligue o teclado ao computador com um cabo USB de dados e feche programas de música e o atualizador da M-Vave.</li>
+        <li>Clique em Conectar ao teclado e, se o navegador perguntar, clique em Permitir.</li>
+        <li>Marque as duas caixas, clique em Instalar firmware e espere uns 2 minutos, sem mexer no cabo.</li>
+        <li>Quando aparecer PRONTO, o teclado reinicia sozinho com o AURA Keys.</li>
+      </ol></details></section>
+
     <section class="panel">
       <div class="sec-t"><span class="step" id="s1">1</span><span data-i="s1t">Conexão</span> <em data-i="s1e">o SMK-37 Pro pelo cabo USB</em></div>
       <p class="note" data-i="note1" style="margin-top:0">Use o Google Chrome ou o Edge no computador. Ligue o teclado pelo cabo USB de dados (o Bluetooth não instala) e feche DAWs e o atualizador da M-Vave.</p>
@@ -233,7 +242,7 @@ $("resume").onclick = () => guarded(async () => {
   device = null;
 });
 $("saveLog").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("log").textContent], { type: "text/plain" })); a.download = "AURA-SMK37-registro.txt"; a.click(); };
-if (!navigator.requestMIDIAccess) say("dev", "Este navegador não tem MIDI: abra esta página no Google Chrome ou no Edge.", "bad");
+if (!navigator.requestMIDIAccess) say("dev", "Este navegador não tem MIDI (Safari e Firefox não instalam firmware): abra esta página no Google Chrome ou no Edge, no computador.", "bad");
 oled("INSTALADOR · SMK-37 PRO", "FIRMWARE " + PKG_VER + " · NENHUM TECLADO CONECTADO", "");
 loadAura().then(refresh, (e) => say("st", e.message, "bad"));
 applyLang();

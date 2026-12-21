@@ -112,6 +112,8 @@ EN_S = {
     "install": "Install firmware", "resume": "Finish interrupted installation",
     "ph_start": "CHECK", "ph_loader": "WRITE MODE", "ph_write": "WRITE", "ph_reboot": "RESTART", "ph_done": "DONE",
     "note_wr": "While writing, do not turn off the {K}, do not unplug the cable and do not close this page (about 2 minutes).",
+    "first_s": "First time? Step by step",
+    "first": "<li>Open this page in Google Chrome or Edge, on a computer (it does not work on a phone).</li><li>Connect the {K} to the computer with a USB data cable and close music programs and the M-Vave updater.</li><li>Click Connect to the {K} and, if the browser asks, click Allow.</li><li>Tick the two boxes, click Install firmware and wait about 2 minutes without touching the cable.</li><li>When DONE appears, the {K} restarts by itself with AURA Keys.</li>",
     "logsum": "Technical log", "savelog": "Save log", "foot": "© 2026 Ledix Plugins, by Thiago R. Galvão.",
 }
 EN_S_FM1 = {
@@ -156,7 +158,7 @@ EN_P = [
     (r"Instalar (.+) no SMK-37 Pro\?", "Install {1} on the {M}?"),
     (r"O teclado não está pronto: veja a mensagem do passo 1\.", "The {K} is not ready: see the message in step 1."),
     (r"Não deu para terminar: desligue e ligue o teclado e clique em Instalar\.", "Could not finish: turn the {K} off and on and click Install."),
-    (r"Este navegador não tem MIDI: abra esta página no Google Chrome ou no Edge\.", "This browser has no MIDI: open this page in Google Chrome or Edge."),
+    (r"Este navegador não tem MIDI \(Safari e Firefox não instalam firmware\): abra esta página no Google Chrome ou no Edge, no computador\.", "This browser has no MIDI (Safari and Firefox cannot install firmware): open this page in Google Chrome or Edge, on a computer."),
     (r"este navegador não tem MIDI: use o Google Chrome ou o Edge", "this browser has no MIDI: use Google Chrome or Edge"),
     (r"o navegador não deu permissão de MIDI: clique em Permitir quando ele perguntar", "the browser did not give MIDI permission: click Allow when it asks"),
     (r"o teclado não respondeu \(o AURA está instalado e ligado\?\)", "the {K} did not respond (is AURA installed and on?)"),

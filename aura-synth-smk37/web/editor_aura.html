@@ -266,7 +266,7 @@ const TX = {
     resetall: "Restaurar todos os presets de fábrica", resetone: "Restaurar", askreset: "Restaurar o preset %n para o de fábrica? O que está gravado nele será substituído.",
     askresetall: "Restaurar os 28 presets de fábrica (000–027)? O que está gravado neles será substituído e os presets criados depois deles serão apagados.", busyreset: "Restaurando os presets de fábrica… não desconecte o USB.",
     resetdone: "Presets de fábrica restaurados.", resetfail: "O aparelho não conseguiu restaurar o preset.",
-    bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os presets…", bakdone: "Backup salvo.",
+    bakexp: "Fazer backup (.bkp)", bakimp: "Restaurar backup (.bkp)", busybak: "Lendo os presets…", bakdone: "Backup salvo.", busyprebak: "Salvando uma cópia do que está no aparelho…",
     busyrest: "Gravando os presets… não desconecte o USB.", waitdev: "Confirme no aparelho: ALGORITHM = YES, depois SAVE. Qualquer botão de página cancela.", waitdev_smk: "Confirme no aparelho: ALGORITHM (K7) = YES, depois BT. Qualquer botão de página cancela.",
     restdone: "Presets restaurados.", refused: "Restauração recusada no aparelho (ou sem resposta).", restfail: "Falhou ao gravar no aparelho. Os presets gravados até aqui ficaram; refaça a restauração.",
     badbkp: "Arquivo de backup inválido.", recfail: "O aparelho não devolveu um preset.", busyread: "Lendo…", loaded: "Som carregado no aparelho.", saved: "Som salvo em arquivo." },
@@ -295,7 +295,7 @@ const TX = {
     resetall: "Restore all factory presets", resetone: "Restore", askreset: "Restore preset %n to its factory preset? What is saved in it will be replaced.",
     askresetall: "Restore the 28 factory presets (000–027)? What is saved in them will be replaced and the presets made after them will be erased.", busyreset: "Restoring the factory presets… do not unplug USB.",
     resetdone: "Factory presets restored.", resetfail: "The device could not restore the preset.",
-    bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the presets…", bakdone: "Backup saved.",
+    bakexp: "Make backup (.bkp)", bakimp: "Restore backup (.bkp)", busybak: "Reading the presets…", bakdone: "Backup saved.", busyprebak: "Saving a copy of what is on the device…",
     busyrest: "Writing the presets… do not unplug USB.", waitdev: "Confirm on the device: ALGORITHM = YES, then SAVE. Any page button cancels.", waitdev_smk: "Confirm on the device: ALGORITHM (K7) = YES, then BT. Any page button cancels.",
     restdone: "Presets restored.", refused: "Restore refused on the device (or no answer).", restfail: "The device refused a write. The presets written so far stay; run the restore again.",
     badbkp: "Invalid backup file.", recfail: "The device did not return a preset.", busyread: "Reading…", loaded: "Sound loaded into the device.", saved: "Sound saved to a file." },
@@ -1130,17 +1130,18 @@ async function fmRec(k) {
   for (let i = 0; i < n; i++) out[i] = r[5 + 2 * i] | (r[6 + 2 * i] << 4);
   return out;
 }
+const readAllSlots = (text) => withBusy(text, async () => {
+  const out = [];
+  for (let k = 0; k < 200; k++) {
+    out.push({ slot: k, rec: hexOf(await fmRec(k)) });
+    if (k % 20 === 19) busy(text + " " + (k + 1) + "/200");
+  }
+  return out;
+});
 async function backupAll() {
   if (!S.canPatch) return;
   try {
-    const slots = await withBusy(T("busybak"), async () => {
-      const out = [];
-      for (let k = 0; k < 200; k++) {
-        out.push({ slot: k, rec: hexOf(await fmRec(k)) });
-        if (k % 20 === 19) busy(T("busybak") + " " + (k + 1) + "/200");
-      }
-      return out;
-    });
+    const slots = await readAllSlots(T("busybak"));
     download({ aura1bkp: 1, protocol: 4, slots }, "aura-keys-backup.bkp");
     msg(T("bakdone"));
   } catch (e) { msg(T(e.code || "lost"), true); }
@@ -1149,6 +1150,8 @@ async function restoreAll(o) {
   const ok = Array.isArray(o.slots) && o.slots.length === 200 &&
     o.slots.every((x, i) => x && x.slot === i && typeof x.rec === "string" && /^([0-9a-f]{2}){1,128}$/.test(x.rec));
   if (!ok) throw bad("badbkp");
+  /* a safety copy of what is on the device now, saved before it is overwritten (if it cannot be read, the restore goes on) */
+  try { download({ aura1bkp: 1, protocol: 4, slots: await readAllSlots(T("busyprebak")) }, "aura-keys-backup-before-restore.bkp"); } catch (_) { /* (the restore itself reports a lost connection) */ }
   await writeAll(o.slots.map((x) => bytesOf(x.rec)), T("busyrest"));
   await readNames(); fillPreset(); await pull(true);
   if (PAGES[S.page].lib) build();
