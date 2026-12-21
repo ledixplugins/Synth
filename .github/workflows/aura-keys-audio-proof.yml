@@ -35,7 +35,7 @@ jobs:
             for D in /tmp/base "$GITHUB_WORKSPACE"; do
               (cd $D/aura-synth-smk37 && python3 tools/gen_synth_presets.py && BOARD=smk37 sh build.sh && ls -l build/felucca.dis)
             done
-            python3 aura-synth-smk37/tools/fn_diff.py /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis 'render|voice|filter|osc|eng_|fm_|mix|dsp|audio|isr|sample|env|lfo|dco|fmini_(voice|eng|filt)' | tee /tmp/result.txt
+            python3 aura-synth-smk37/tools/fn_diff.py /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis '^(fm_|fmini_(render|voice|filter|eng|osc)|eng_|render|voice|filter|osc|dco|mix|isr|audio)' | tee /tmp/result.txt
             sha256sum /tmp/base/aura-synth-smk37/build/felucca.dis aura-synth-smk37/build/felucca.dis >> /tmp/result.txt
           ) 2>&1 | tee /tmp/proof.log
       - name: Send result

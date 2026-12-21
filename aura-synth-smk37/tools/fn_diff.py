@@ -6,23 +6,19 @@
 import re, sys
 
 def load(path):
-    fns, cur, names = {}, None, []
-    text = open(path, errors="replace").read()
-    starts = [int(m.group(1), 16) for m in re.finditer(r"^([0-9a-f]+) <[^>]+>:", text, re.M)]
-    lo, hi = (min(starts), max(starts) + 0x10000) if starts else (0, 0)
-    def norm(line):
-        line = re.sub(r"^\s*[0-9a-f]+:\s*", "", line)             # leading instruction address
-        def sub(m):
-            v = int(m.group(0).replace("0x", ""), 16)
-            return "@" if lo <= v <= hi else m.group(0)         # code addresses move: ignore
-        line = re.sub(r"<[^>]*>", "", line)                      # symbol annotations carry offsets
-        return re.sub(r"(?<![0-9a-zA-Z_])(?:0x)?[0-9a-f]{4,8}(?![0-9a-zA-Z_])", sub, line).strip()
-    for l in text.splitlines():
-        m = re.match(r"^([0-9a-f]+) <([^>]+)>:", l)
+    """felucca.dis: 'name:' then '  addr:    bytes    text' lines. The bytes and the absolute addresses are dropped
+    (new code moves everything); a branch or call keeps its target as <symbol+offset>."""
+    fns, cur = {}, None
+    for l in open(path, errors="replace").read().splitlines():
+        m = re.match(r"^([A-Za-z_.$][\w.$]*):\s*$", l)
         if m:
-            cur = m.group(2); fns[cur] = []; names.append(cur); continue
-        if cur and re.match(r"^\s*[0-9a-f]+:", l):
-            fns[cur].append(norm(l))
+            cur = m.group(1); fns[cur] = []; continue
+        m = re.match(r"^\s*[0-9a-f]+:\s+((?:[0-9a-f]{2} )+)\s*(.*)$", l)
+        if m and cur:
+            t = m.group(2)
+            t = re.sub(r"(?:-?\d+|0x[0-9a-f]+) <([^ >:]+) : [0-9a-f]+ >", r"<\1>", t)   # N <sym+off : addr >
+            t = re.sub(r"<([^ >:]+) : [0-9a-f]+ >", r"<\1>", t)
+            fns[cur].append(re.sub(r"\s+", " ", t).strip())
     return fns
 
 a, b = load(sys.argv[1]), load(sys.argv[2])
