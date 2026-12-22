@@ -57,7 +57,7 @@ for (let k = 0; k < 28; k++) {
   const f = `${OUT}/${String(k).padStart(3, "0")}`, pcm = Buffer.from(new Float32Array(d.out).buffer), secs = d.out.length / 2 / FS;
   const io = ["-hide_banner", "-y", "-f", "f32le", "-ar", String(FS), "-ac", "2", "-i", "-"], opt = { input: pcm, maxBuffer: 1 << 28 };
   const m = spawnSync("ffmpeg", [...io, "-af", "ebur128=peak=true", "-f", "null", "-"], opt).stderr.toString();
-  const I = +m.match(/I:\s+(-?[\d.]+) LUFS\s+Threshold/)[1], P = +m.match(/Peak:\s+(-?[\d.]+) dBFS/)[1], g = Math.min(-17 - I, -1.5 - P);
+  const I = +m.match(/I:\s+(-?[\d.]+) LUFS\s+Threshold/)[1], P = +m.match(/Peak:\s+(-?[\d.]+) dBFS/)[1], g = Math.min(-11 - I, -1.2 - P);
   const r = spawnSync("ffmpeg", [...io, "-af", `volume=${g.toFixed(2)}dB,afade=t=out:st=${(secs - .5).toFixed(2)}:d=0.5`, "-codec:a", "libmp3lame", "-b:a", "128k", "-map_metadata", "-1", f + ".mp3"], opt);
   if (r.status) throw new Error(r.stderr.toString());
   console.log(k, name, "heard", off, "key", base, secs.toFixed(1) + "s", "I", I, "peak", P, "gain", g.toFixed(1), fs.statSync(f + ".mp3").size);
