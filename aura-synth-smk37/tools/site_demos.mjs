@@ -17,12 +17,13 @@ const LINES = {
   dark: { bpm: 84, notes: [n(0, 3.6, 0), n(4, 1.7, 1), n(6, 1.7, -2), n(8, 1.8, 0), n(10, .4, 7), n(10.5, 1.8, 5)] },
   arp: { bpm: 120, notes: [n(0, 3.8, 0), n(4, 3.8, -4), n(8, 3.8, 3), n(12, 3.8, -2)], chord: [0, 7, 12] },
   boom: { bpm: 120, notes: [n(0, 3.6, 0), n(4, 3.6, 3), n(8, 3.6, -2), n(12, 3.6, 0)] },
-  drop: { bpm: 80, notes: [n(0, 3.4, 0, 120), n(4, 3.4, 5, 120), n(8, 3.6, -2, 120)] },
+  // DROP SUB: the pitch starts an octave low and rises for a second, so short notes sound low and in tune with each other, and only the last is held
+  drop: { bpm: 92, notes: [n(0, .5, 0, 115), n(1.5, .3, 0), n(2, .5, 3, 110), n(3, .5, -2), n(4, .5, 0, 115), n(5.5, .3, 0), n(6, .5, 5, 110), n(7, .5, 3), n(8, 5, 0, 120)], tail: 1.2 },
   lead: { bpm: 88, notes: [n(0, .9, 0), n(1, .45, 3), n(1.5, .45, 5), n(2, 1.7, 7), n(4, .45, 10), n(4.5, .45, 7), n(5, .9, 5), n(6, .45, 3), n(6.5, 1.4, 5), n(8, .45, 7), n(8.5, .45, 12), n(9, .9, 10), n(10, .45, 7), n(10.5, 2.2, 12)], tail: 1.4 },
   pad: { bpm: 66, notes: [n(0, 3.9, 0), n(4, 3.9, -4), n(8, 2.6, 3)], tail: 2.4 },
 };
 // preset -> its line, and the root as it is heard (MIDI note)
-const PLAN = { 0: ["glide", 33], 1: ["sustain", 33], 2: ["sustain", 36], 3: ["glide", 33], 4: ["pop", 33], 5: ["drop", 40], 6: ["pop", 33], 7: ["lead", 57],
+const PLAN = { 0: ["glide", 33], 1: ["sustain", 33], 2: ["sustain", 36], 3: ["glide", 33], 4: ["pop", 33], 5: ["drop", 33], 6: ["pop", 33], 7: ["lead", 57],
   8: ["pop", 35], 9: ["funk", 33], 10: ["funk", 33], 11: ["funk", 35], 12: ["pop", 33], 13: ["arp", 33], 14: ["disco", 33], 15: ["funk", 33],
   16: ["pop", 36], 17: ["pop", 33], 18: ["sustain", 33], 19: ["disco", 33], 20: ["funk", 33], 21: ["arp", 33], 22: ["pad", 45], 23: ["disco", 33],
   24: ["dark", 33], 25: ["dark", 33], 26: ["arp", 33], 27: ["boom", 33] };
@@ -46,7 +47,7 @@ async function heard(k) {
 }
 fs.mkdirSync(OUT, { recursive: true });
 for (let k = 0; k < 28; k++) {
-  const [name, root] = PLAN[k], L = LINES[name], off = name === "arp" || k === 27 ? -24 : await heard(k), s = 60 / L.bpm, ev = [];
+  const [name, root] = PLAN[k], L = LINES[name], off = name === "arp" || k === 27 || k === 5 ? -24 : await heard(k), s = 60 / L.bpm, ev = [];
   let base = root - off; while (base < 40) base += 12;
   for (const x of L.notes) for (const c of L.chord || [0]) { ev.push([x.beat * s, 1, base + x.semi + c, x.vel]); ev.push([(x.beat + x.dur) * s, 0, base + x.semi + c, 0]); }
   ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
