@@ -218,7 +218,7 @@
    "vol": 3
   },
   {
-   "name": "FUZZ BASS",
+   "name": "GRIT BASS",
    "oct": -2,
    "wave": "square",
    "pw1": 0.5,
@@ -920,7 +920,7 @@
    "vol": 2.872
   },
   {
-   "name": "TUBE BASS",
+   "name": "VALVE BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -1122,7 +1122,7 @@
    "vol": 2.338
   },
   {
-   "name": "WOBBLE BASS",
+   "name": "TALK BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -1171,7 +1171,7 @@
    "vol": 2.12
   },
   {
-   "name": "HONEY SUB",
+   "name": "AMBER SUB",
    "oct": -3,
    "wave": "triangle",
    "pw1": 0.5,
@@ -1219,7 +1219,7 @@
    "drv": 0.45
   },
   {
-   "name": "ROUND 808",
+   "name": "BOOM 808",
    "oct": -2,
    "wave": "square",
    "pw1": 0.5,
@@ -1277,7 +1277,7 @@
    "vol": 1.727
   },
   {
-   "name": "STEP BASS",
+   "name": "WALK BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,

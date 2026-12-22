@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(900)
 
     nomes = pg.evaluate("window.__live.presets().map(p=>p.name)")
-    usados = ['SILK SUB', 'FUZZ BASS', 'SINE SUB']
+    usados = ['SILK SUB', 'GRIT BASS', 'SINE SUB']
     faltando = [n for n in usados if n not in nomes]
     print('presets do AURA Keys presentes:', 'sim' if not faltando else 'FALHA ' + str(faltando))
 
@@ -20,7 +20,7 @@ with sync_playwright() as p:
         return pg.evaluate("({m:window.__fx.FX.m, d:window.__fx.FX.d})")
 
     f = fx('SILK SUB'); print('SILK SUB liga o chorus:', 'ok' if f['m'] == 1 else 'FALHA', f)
-    f = fx('FUZZ BASS'); print('FUZZ BASS liga a distorção:', 'ok' if f['d'] == 1 and f['m'] == 0 else 'FALHA', f)
+    f = fx('GRIT BASS'); print('GRIT BASS liga a distorção:', 'ok' if f['d'] == 1 and f['m'] == 0 else 'FALHA', f)
     f = fx('SINE SUB'); print('SINE SUB desliga os dois:', 'ok' if f == {'m': 0, 'd': 0} else 'FALHA', f)
     print('erros', errs)
     b.close()
