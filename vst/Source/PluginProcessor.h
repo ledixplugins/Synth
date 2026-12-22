@@ -40,6 +40,8 @@ public:
     std::function<void()> onPresetsChanged;
 
     juce::AudioProcessorValueTreeState apvts;
+    // leitura para a interface (medidor e ponto do filtro): escrita no fim de cada bloco, sem tocar no som
+    std::atomic<float> uiPeak[2] { {0.0f}, {0.0f} }, uiCut { 0.0f };
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout makeLayout();
     void applyValues(const float* v);

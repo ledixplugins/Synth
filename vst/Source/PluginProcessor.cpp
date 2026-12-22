@@ -179,6 +179,9 @@ void AuraProcessor::processBlock(AudioBuffer<float>& buf, MidiBuffer& midi) {
     for (int i = 0; i < aura::NP; i++) engine.p[i] = raw[i]->load();
     engine.velSens = pVelSens->load(); engine.velDest = (int)pVelDest->load(); engine.prio = (int)pPrio->load(); engine.atDest = (int)pAtDest->load();
     if (nch < 1) return;
+    struct Tap { AuraProcessor& a; AudioBuffer<float>& b; int n; ~Tap() {
+        for (int c = 0; c < 2; c++) { const float m = b.getMagnitude(std::min(c, b.getNumChannels() - 1), 0, n); if (m > a.uiPeak[c].load(std::memory_order_relaxed)) a.uiPeak[c].store(m, std::memory_order_relaxed); }
+        a.uiCut.store(a.engine.aval > 0.001 ? (float)a.engine.cutNow : 0.0f, std::memory_order_relaxed); } } tap { *this, buf, n };
     engine.tun = pTun->load(); engine.kte = (int)pKte->load(); engine.tt = (int)pTt->load(); engine.bu = pBu->load(); engine.bd = pBd->load(); engine.vcv = (int)pVcv->load();
     engine.xlvl = pXon->load() > 0.5f ? pXlvl->load() : 0.0f; engine.xmode = (int)pXmode->load(); engine.xthr = pXthr->load();
     const int xpose = ((int)pXp->load() - 1) * 12, chan = (int)pCh->load();

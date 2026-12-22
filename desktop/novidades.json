@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.4.4",
+    "date": "2026-12-22",
+    "titulo": "Plugin VST3 e AU com visual novo",
+    "itens": [
+      "O plugin que abre na DAW (Reaper, Logic e outras) ganhou um painel novo, com a mesma cara do AURA. O som, os presets, os projetos salvos e as automações continuam iguais.",
+      "Todos os controles agora aparecem na tela. Antes, efeitos, reverb, arpejador e LFO 2 ficavam escondidos fora da janela.",
+      "Novidades no plugin: comparar dois ajustes (A/B), desfazer e refazer, gráfico do filtro e dos envelopes, medidor de saída, digitar valores e mudar o tamanho da janela.",
+      "Para receber o plugin novo, baixe o instalador de novo no site. O aplicativo em si não mudou."
+    ]
+  },
+  {
     "version": "1.4.3",
     "date": "2026-12-22",
     "titulo": "Os presets do AURA Keys, na mesma ordem",

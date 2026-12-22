@@ -1,0 +1,30 @@
+# Testes da interface do plugin. (c) 2026 Thiago R. Galvão
+# cmake -S tests/plugin_interface -B b -DJUCE_DIR=<pasta do JUCE 8.0.6> && cmake --build b
+# teste: confere os 119 controles, presets, A/B, desfazer. shot som: impressão digital do som dos 28 presets (comparar antes e depois). shot x.png 1280 772 0 300 <aba>: foto.
+# Linux sem Xrandr/Xinerama/ALSA: exporte CXXFLAGS com -DJUCE_USE_XRANDR=0 -DJUCE_USE_XINERAMA=0 -DJUCE_USE_XCURSOR=0 -DJUCE_USE_XRENDER=0 -DJUCE_USE_XSHM=0
+cmake_minimum_required(VERSION 3.22)
+project(SynthShot VERSION 1.0)
+set(CMAKE_CXX_STANDARD 17)
+add_subdirectory(${JUCE_DIR} juce)
+if(NOT SRC)
+ set(SRC ${CMAKE_CURRENT_LIST_DIR}/../../vst/Source)
+endif()
+juce_add_console_app(shot PRODUCT_NAME shot)
+target_compile_definitions(shot PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1)
+juce_generate_juce_header(shot)
+target_sources(shot PRIVATE foto.cpp ${SRC}/PluginProcessor.cpp ${SRC}/PluginEditor.cpp)
+target_include_directories(shot PRIVATE ${SRC})
+target_compile_definitions(shot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XCURSOR=0 JUCE_USE_XRENDER=0 JUCE_USE_XSHM=0 JUCE_ALSA=0 JUCE_JACK=0)
+if(EXISTS ${SRC}/../assets.cmake)
+ include(${SRC}/../assets.cmake)
+ target_link_libraries(shot PRIVATE AuraSynthAssets)
+ target_compile_definitions(shot PRIVATE NOVO=1)
+endif()
+target_link_libraries(shot PRIVATE juce::juce_audio_processors juce::juce_gui_extra juce::juce_recommended_config_flags)
+
+juce_add_console_app(teste PRODUCT_NAME teste)
+juce_generate_juce_header(teste)
+target_sources(teste PRIVATE teste.cpp ${SRC}/PluginProcessor.cpp)
+target_include_directories(teste PRIVATE ${SRC})
+target_compile_definitions(teste PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XCURSOR=0 JUCE_USE_XRENDER=0 JUCE_USE_XSHM=0)
+target_link_libraries(teste PRIVATE AuraSynthAssets juce::juce_audio_processors juce::juce_gui_extra juce::juce_recommended_config_flags)

@@ -28,7 +28,8 @@ juce_add_plugin(AuraSynthBass
   AU_MAIN_TYPE kAudioUnitType_MusicDevice
   COPY_PLUGIN_AFTER_BUILD FALSE)
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/assets.cmake)
 target_sources(AuraSynthBass PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
 target_compile_definitions(AuraSynthBass PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
-target_link_libraries(AuraSynthBass PRIVATE juce::juce_audio_utils juce::juce_audio_processors
+target_link_libraries(AuraSynthBass PRIVATE AuraSynthAssets juce::juce_audio_utils juce::juce_audio_processors
   PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
