@@ -53,11 +53,12 @@ All by Hügelton Instruments (Leo Kuroshita), in this tree:
 | The Fukiai icon font (<https://github.com/hugelton/Fukiai>): the firmware's icons (rasterised at build time by `tools/gen_aa_icons.py`) and the web editor's | MIT | `web/fukiai.ttf`, `LICENSES/MIT-Fukiai.txt`, `web/FUKIAI-LICENSE.txt` |
 | The ANALOG, LOFI, TRIO, WHEEL and NOISE engines, the engine interface and the shared DSP helpers: Felucca-Engines (<https://github.com/hugelton/Felucca-Engines>) | MIT | `firmware/engines/`, `LICENSES/MIT-Felucca-Engines.txt` |
 
-## The AURA PAD bank
+## The AURA PAD and DRUM KIT banks
 
-`firmware/src/aura_pads.h` holds 19 excerpts of about two seconds, mono and re-encoded, from the recordings of the AURA Pad app,
-Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins). Their owner licenses these excerpts under GPL-3.0-only, with the rest of the
-firmware. The app and its full recordings are not part of this program: all rights reserved.
+`firmware/src/aura_pads.h` and `firmware/src/aura_drums.h` hold no recording: they are recipes (frequencies, levels, decays, filter
+coefficients) measured by `tools/gen_pads.py` and `tools/gen_drums.py` on sounds of the AURA Pad app, by Thiago R. Galvão (Ledix
+Plugins), who licenses them under GPL-3.0-only with the rest of the firmware. The app and its recordings are not part of this
+program and keep their own licence.
 
 ## Third-party material
 

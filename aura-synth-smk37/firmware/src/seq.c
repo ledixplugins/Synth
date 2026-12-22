@@ -49,6 +49,7 @@ static volatile uint8_t kb_asleep;       /* MENU > SCREEN OFF (ui.c): the screen
                                           * wakes it (silent, no layer, its release nothing) */
 static uint8_t last_note = 60;
 static volatile uint8_t transport_req;   /* 1 start, 2 stop, 3 restart (from the UI) */
+#include "aura_drums.c"                   /* the DRUM KIT bank (SMK-37 Pro): pads -> pieces, its own player */
 #include "aura_pads.c"                    /* the AURA PAD bank (SMK-37 Pro): keys -> tones, its own player */
 static volatile uint8_t panic_req;       /* bit per track: release every sounding note (preset / engine change) */
 static volatile uint8_t midi_hint;       /* MIDI IN played track n - 1, which is not the selected one (the UI says so) */
@@ -862,6 +863,8 @@ static void ext_keys_block(void)
         while ((e = smk_padmidi_take()) >= 0) {
             p = ((uint32_t)e >> 8) & 15u;
             v = (uint32_t)e & 0x7Fu;
+            if (drums_on)                               /* the DRUM KIT bank (aura_drums.c) */
+                drums_pad(p, v);
             midi_out_event((v ? 0x09u | (0x90u | SMK_PAD_CH) << 8 | v << 24 : 0x08u | (0x80u | SMK_PAD_CH) << 8)
                            | SMK_PAD_NOTE(p) << 16);
         }

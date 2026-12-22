@@ -270,7 +270,9 @@ sed -n '/^\/\* 90 FMINI_BANKS/,/^static int ed_fmini_handle/p' firmware/src/edit
 sed -n '/^static char bk_l1/,/^\/\* ---- the AURA PAD bank/p' firmware/src/fmini_app.c | sed '$d' > "$OUT/banks_patch.inc"
 $CC -w -I"$OUT" -o "$OUT/fmini_banks_test" tests/fmini_banks_test.c
 run "AURA Keys banks: the data, the record in the settings, the editor's cmd 90, PATCH held / tap / + > and <" "$OUT/fmini_banks_test"
-$CC -O2 -Wall -o "$OUT/aura_pads_test" tests/aura_pads_test.c
+$CC -O2 -Wall -o "$OUT/aura_pads_test" tests/aura_pads_test.c -lm
+$CC -O2 -Wall -o "$OUT/aura_drums_test" tests/aura_drums_test.c -lm
+run "DRUM KIT bank: every piece at every velocity, rolls, the hi-hat, the synth's part untouched, silence when off" "$OUT/aura_drums_test"
 run "AURA PAD bank: every pad on every tone, the fades, keys hammered, silence when off" "$OUT/aura_pads_test"
 $CC -DBOARD_SMK37=1 -Ifirmware/hal -o "$OUT/smk_flash_test" tests/smk_flash_test.c
 run "SMK-37 Pro flash map: allow-lists never reach the head, BTIF/USRTRIM, USR, key_mac; store layout" "$OUT/smk_flash_test"

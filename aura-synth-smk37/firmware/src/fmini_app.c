@@ -1894,9 +1894,69 @@ static void fa_pads_scene(void)
 }
 #endif
 
+#if BOARD_SMK37
+/* the DRUM KIT bank's screen: the two rows of pads with their pieces, and the preset the keys play. A knob, a fader or a page
+ * button brings the synth's own page for 2.5 s; an open pop-up stays */
+static uint32_t fa_dr_t AURA_OWN;                                  /* until when the synth's page shows */
+static void fa_dr_away(void) { fa_dr_t = (fm1_ms + 2500u) | 1u; }
+static int fa_dr_view(void)
+{
+    if (!bk_drums() || fa_gl || fa_sc || fa_sq || fa_ar || fa_sv || fmg_fx || fa_tp || fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK)
+        return 0;
+    if (fa_dr_t && (int32_t)(fm1_ms - fa_dr_t) < 0)
+        return 0;
+    fa_dr_t = 0;
+    return 1;
+}
+static uint32_t fa_dr_level(void) { return bk_dlev ? bk_dlev - 1u : DRUMS_LEVEL; }
+static void fa_drums_scene(void)
+{
+    char b[24], nm[16];
+    const aafont_t *nf = &AF_N;
+    uint32_t r, i;
+    int32_t w, nx;
+    cv_rect(0, 0, 240, 240, FA_BGF);
+    fa_pl_text(14, 14, &AF_M, "DRUM KIT", FA_OR, FA_BGF);
+    str_cpy(b, "LEVEL ", 7);
+    fmt_int(b + 6, (int32_t)fa_dr_level());
+    fa_rtext(226, 17, &AF_X, trk[0].p[P_MUTE] ? "MIDI ONLY" : b, trk[0].p[P_MUTE] ? FA_OR : FA_MU);
+    cv_rect(14, 36, 212, 1, FA_SEP);
+    for (r = 0; r < 2u; r++) {
+        uint32_t k = (bk_dkit + r) % DKIT_NKIT;
+        int32_t y = 43 + (int32_t)r * 72;
+        fa_pl_text(14, y, &AF_X, DKIT_KITS[k], FA_WH, FA_BGF);
+        fa_rtext(226, y, &AF_X, r ? "PADS 9-16" : "PADS 1-8", FA_MU);
+        for (i = 0; i < DKIT_NPC; i++) {
+            int32_t x = 14 + (int32_t)(i % 4u) * 54, yy = y + 16 + (int32_t)(i / 4u) * 25;
+            cv_rrect(x, yy, 50, 22, -5, r ? FA_TRK : FA_LINE, FA_BGF);
+            fa_pc_text(x + 25, yy + (22 - AF_X_CAP_H) / 2, &AF_X, DKIT_PIECES[k * DKIT_NPC + i].name, FA_WH, r ? FA_TRK : FA_LINE);
+        }
+    }
+    fa_pl_text(14, 188, &AF_X, "< > SWAP ROWS", FA_MU, FA_BGF);
+    fa_rtext(226, 188, &AF_X, "PATCH + < > LEVEL", FA_MU);
+    cv_rect(14, 207, 212, 1, FA_SEP);
+    fa_preset_label(b, nm);
+    w = text_w(&AF_M, b);
+    fa_pl_text(14, 219, &AF_M, b, FA_OR, FA_BGF);
+    nx = 14 + w + 8;
+    if (text_w(&AF_N, nm) > 196 - nx)
+        nf = &AF_M;
+    fa_pl_text(nx, nf == &AF_N ? 215 : 219, nf, nm, FA_WH, FA_BGF);
+    fa_battery(226, 219);
+    if (fa_msg_on())
+        fa_ctext(120, 102, &AF_M, fa_msg, FA_OR);
+    if (fa_cpu_on())
+        fa_cpu_draw();
+}
+#endif
+
 static void fa_scene(void)
 {
 #if BOARD_SMK37
+    if (fa_dr_view()) {
+        fa_drums_scene();
+        return;
+    }
     if (bk_pads() && fb_rs_state() != FB_RS_ASK && fb_rs != FB_RS_OK) {
         fa_pads_scene();
         return;
@@ -2217,13 +2277,24 @@ static void fa_draw(void)
 #include "fmini_splash.h"
 static void fa_splash(void)                              /* the picture (assets/fmini-splash.png), the version bottom right: power-on (3 s, main.c) and ABOUT */
 {
-    uint32_t band, x, y;
+    uint32_t band, x, y, n = 0, op = 0;
+    const uint8_t *q = FMINI_SPLASH;
+    uint8_t row[240], c = 0;
+    memset(row, 0, sizeof row);
     for (band = 0; band < 2u; band++) {
         cv_begin(240, 120, 0);
         cv_oy = -(int32_t)band * 120;
         for (y = band * 120u; y < band * 120u + 120u; y++)
-            for (x = 0; x < 240u; x++)
-                cv_pset((int32_t)x, (int32_t)y, FMINI_SPLASH_PAL[FMINI_SPLASH[y * 240u + x]]);
+            for (x = 0; x < 240u; x++) {                  /* (packed: tools/gen_splash.py pack) */
+                if (!n) {
+                    op = *q++;
+                    n = op < 128u ? op + 1u : (op & 63u) + 1u;
+                }
+                n--;
+                c = op < 128u ? row[x] : op < 192u ? c : *q++;
+                row[x] = c;
+                cv_pset((int32_t)x, (int32_t)y, FMINI_SPLASH_PAL[c]);
+            }
         cv_text_on(232 - text_w(&AF_S, FMINI_VERSION), 220, &AF_S, FMINI_VERSION, FA_CR, 0);
         cv_oy = 0;
         cv_blit(0, band * 120u);
@@ -2762,6 +2833,7 @@ static void fa_smk_faders(void)
         if (v == last[i])
             continue;
         last[i] = (uint8_t)v;
+        fa_dr_away();
         smk_out_cc(SMK_CC_FADER0 + i, v);                 /* the fader's own CC on MIDI OUT (smk_midi_out.c) */
         if (!fa_gl && !fa_sq && !fa_ar && !fa_sv && !fa_sc && !fmg_fx)
             fa_tmp_show(pg);                              /* its page for 1 s (Screen Knobs: the page before, at once) */
@@ -2809,9 +2881,9 @@ static void fa_bk_patch(uint32_t pressed)
         bk_pd = 0;
         if (!bk_done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
             uint32_t i, b = bk_cur;
-            for (i = 1; i <= BK_N; i++) {                 /* (A..E with presets in them, then AURA PAD) */
-                uint32_t nb = (b + i) % (BK_N + 1u);
-                if (nb == BK_PADS || bk_cnt[nb]) {
+            for (i = 1; i <= BK_N + 1u; i++) {                 /* (A..E with presets in them, then AURA PAD, DRUM KIT) */
+                uint32_t nb = (b + i) % (BK_N + 2u);
+                if (nb >= BK_PADS || bk_cnt[nb]) {
                     bk_cur = (uint8_t)nb;
                     break;
                 }
@@ -2832,6 +2904,16 @@ static void fa_bk_patch(uint32_t pressed)
     }
     if (bk_pads() && bk_pd && (((pressed >> SMK_BTN_RIGHT) | (pressed >> SMK_BTN_LEFT)) & 1u))
         bk_done = 1;                                      /* (AURA PAD is fixed: nothing to add, and it was not a tap) */
+    if (bk_drums() && bk_pd && (((pressed >> SMK_BTN_RIGHT) | (pressed >> SMK_BTN_LEFT)) & 1u)) {   /* DRUM KIT: its level */
+        uint32_t l = fa_dr_level();
+        bk_done = 1;
+        l = (pressed >> SMK_BTN_RIGHT) & 1u ? (l < 10u ? l + 1u : l) : l ? l - 1u : l;
+        bk_dlev = (uint8_t)(l + 1u);
+        drums_level = (uint8_t)l;
+        fa_dr_t = 0;
+        bk_store_later();
+        ui.force = 1;
+    }
     if (bk_pd && down && !bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc &&
         (((pressed >> SMK_BTN_RIGHT) & 1u) || ((pressed >> SMK_BTN_LEFT) & 1u))) {   /* held PATCH + > / <: add / remove */
         uint32_t cur = fa_cur_slot(), rc;
@@ -2850,18 +2932,18 @@ static void fa_bk_patch(uint32_t pressed)
     }
 }
 /* PATCH held and pads 1..5: the bank A..E in use, an empty one too (so every bank can be filled on the keyboard); pad 6: AURA
- * PAD, turning the banks mode on (it is nothing without it). The other pads do nothing then. 1: PATCH has the pads, no preset is loaded */
+ * PAD, pad 7: DRUM KIT, turning the banks mode on (they are nothing without it). The other pads do nothing then. 1: PATCH has the pads, no preset is loaded */
 static int fa_bk_pads(uint32_t hits)
 {
     uint32_t b;
     if (!bk_pd)
         return 0;
     if (!bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc)
-        for (b = 0; b <= BK_PADS; b++)
+        for (b = 0; b <= BK_DRUMS; b++)
             if ((hits >> b) & 1u) {
                 bk_done = 1;
                 bk_cur = (uint8_t)b;
-                if (b == BK_PADS)
+                if (b >= BK_PADS)
                     bk_on = 1;
                 bk_store_later();
                 bk_say_bank("BANK");
@@ -2939,6 +3021,28 @@ static void fa_pads_input(uint32_t pressed)
     }
 }
 
+/* ---- the DRUM KIT bank (aura_drums.c): the pads are struck in the audio interrupt; here only < and > (the rows change places) */
+static void fa_drums_sync(void)                            /* main loop, every pass */
+{
+    static uint8_t was AURA_OWN, view AURA_OWN;
+    uint8_t on = (uint8_t)bk_drums(), v = (uint8_t)fa_dr_view();
+    if (on != was) {
+        was = on;
+        drums_kit = bk_dkit;
+        drums_level = (uint8_t)fa_dr_level();
+        fa_pp_pend = -1;
+        fa_pp_until = 0;
+        fa_dr_t = 0;
+        ui.force = 1;
+    }
+    drums_hold = 1u << panel.btn[B_HOME];
+    drums_on = on && !fa_sv && fb_rs_state() != FB_RS_ASK && fb_rs != FB_RS_OK;   /* (the SAVE dialog's pads are its slots) */
+    if (v != view) {
+        view = v;
+        ui.force = 1;
+    }
+}
+
 static void fa_smk_input(uint32_t pressed)
 {
     static uint32_t lr_t0, lr_next;
@@ -2949,6 +3053,16 @@ static void fa_smk_input(uint32_t pressed)
     fa_bk_patch(pressed);
     if (((fm1_in.buttons >> panel.btn[B_HOME]) & 1u) && d)   /* PATCH held: < and > are the bank's add / remove, not a step */
         d = 0;
+    if (bk_drums() && !fa_sv) {
+        if (d && !fa_gl && !fa_sq && !fa_ar && !fa_sc) {
+            bk_dkit ^= 1u;
+            drums_kit = bk_dkit;
+            fa_dr_t = 0;
+            bk_store_later();
+            ui.force = 1;
+        }
+        d = 0;
+    }
     fa_mv_poll();
     fa_tmp_poll();
     if ((pressed >> SMK_BTN_FADER_BANK) & 1u) {            /* FADER BANK: A.ENV -> F.ENV -> MIX -> the screen, its pop-up */
@@ -3010,6 +3124,8 @@ static void fa_smk_input(uint32_t pressed)
     fm1_irq_on();
     if (hits && fa_bk_pads(hits))                         /* PATCH held: the bank */
         return;
+    if (bk_drums() && !fa_sv)                             /* DRUM KIT: they have played */
+        return;
     if (!hits || fa_gl || fa_sq || fa_sc)                 /* (the SEQ's pads show its steps: no action) */
         return;
     cur = fa_sv ? fa_sv_slot : fa_cur_slot();
@@ -3047,6 +3163,18 @@ static void fa_smk_pads(void)
                 fa_pad(p, pads_tone >= 0 ? 0xFF9010u : 0xFFFFFFu, 256u);
             else
                 fa_pad(p, 0x20C0E0u, 24u);
+        }
+        return;
+    }
+    if (bk_drums() && !fa_sv && !fa_sq) {                 /* DRUM KIT: a colour a row, white when struck */
+        for (p = 0; p < SMK_NPAD; p++) {
+            uint32_t t = drums_lit[p];
+            if (t && (uint32_t)(fm1_ms - t) < 110u)
+                fa_pad(p, 0xFFFFFFu, 256u);
+            else {
+                drums_lit[p] = 0;
+                fa_pad(p, p < 8u ? 0xFF9010u : 0x20C0E0u, 28u);
+            }
         }
         return;
     }
@@ -3094,8 +3222,16 @@ static void fa_input(void)
     (void)fm1_input_note_edges();
     /* any input keeps the screen awake (ui.c scrn.idle, which the idle light show waits 60 s for): a key, a button, a knob.
      * ui_input.c's scr_input does this in Felucca's UI; the FMini-1 screen has its own input, so it does it here */
+#if BOARD_SMK37
+    k = panel_took_moved();
+    if (k | pressed | fm1_in.notes | fm1_in.buttons)
+        scrn.idle = fm1_ms;
+    if (bk_drums() && (k || (pressed & ~((1u << panel.btn[B_HOME]) | (1u << SMK_BTN_LEFT) | (1u << SMK_BTN_RIGHT)))))
+        fa_dr_away();
+#else
     if (panel_took_moved() | pressed | fm1_in.notes | fm1_in.buttons)
         scrn.idle = fm1_ms;
+#endif
     if (fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK) {  /* the restore question (or its progress): nothing else */
         if (fb_rs == FB_RS_ASK) {
             if ((s = panel_enc(EN_ALGO)) != 0)
@@ -3138,6 +3274,7 @@ static void fa_input(void)
     fmg_glide_sync();                                       /* the patch's GLIDE switch and time -> the track's */
     fa_clk_apply();                                         /* MIDI CLOCK: the setting is the global CLK */
 #if BOARD_SMK37
+    fa_drums_sync();
     fa_pads_sync();
     if (bk_pads()) {
         fa_pads_input(pressed);

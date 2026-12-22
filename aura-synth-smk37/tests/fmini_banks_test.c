@@ -37,6 +37,8 @@ static uint32_t cur_slot = 3;
 static uint32_t fa_cur_slot(void) { return cur_slot; }
 static int homes; static char shown1[40], shown2[40];
 static void fa_home(void) { homes++; }
+static uint8_t drums_level; static uint32_t fa_dr_t;
+static uint32_t fa_dr_level(void) { return bk_dlev ? bk_dlev - 1u : 8u; }
 static void fa_bp_show(const char *a, const char *b, int d) { str_cpy(shown1, a, 40); str_cpy(shown2, b, 40); }
 #include "banks_patch.inc"
 static int bad;
@@ -86,6 +88,7 @@ int main(void)
     bk_cur = 1; bk_cnt[2] = 1; bk_slot[2][0] = 9;
     frame(1u << 5, 1u << 5, 2000); frame(0, 0, 2100); CHECK(bk_cur == 2);
     frame(1u << 5, 1u << 5, 2200); frame(0, 0, 2300); CHECK(bk_cur == BK_PADS);   /* C, then AURA PAD (D and E are empty) */
+    frame(1u << 5, 1u << 5, 2320); frame(0, 0, 2360); CHECK(bk_cur == BK_DRUMS && !strcmp(shown2, "DRUM KIT"));
     bk_cnt[0] = 1; frame(1u << 5, 1u << 5, 2400); frame(0, 0, 2500); CHECK(bk_cur == 0);   /* and round to A */
     /* combo: PATCH held + > adds, + < removes; no tap, no mode change */
     bk_clear(); bk_on = 1; cur_slot = 6;
@@ -110,9 +113,18 @@ int main(void)
     frame(1u << 5, 1u << 5, 7200); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 7300); frame(0, 0, 7400);
     CHECK(bk_add(9) == 3u && bk_cnt[0] == 1 && bk_cnt[1] == 1);
     bk_pad = 17; bk_store(); bk_clear(); bk_load(); CHECK(bk_pads() && bk_pad == 17);
-    bk_cur = 5; frame(1u << 5, 1u << 5, 8000); frame(0, 0, 8100); CHECK(bk_cur == 0);
+    bk_cur = BK_DRUMS; frame(1u << 5, 1u << 5, 8000); frame(0, 0, 8100); CHECK(bk_cur == 0);
     frame(1u << 5, 1u << 5, 8200); frame(0, 0, 8300); CHECK(bk_cur == 1);
     frame(1u << 5, 1u << 5, 8400); frame(0, 0, 8500); CHECK(bk_cur == BK_PADS);
+    /* DRUM KIT: PATCH held + pad 7; PATCH + > / < is its level, 0..10, more than once a press; nothing is added; kept */
+    frame(1u << 5, 1u << 5, 8600); CHECK(fa_bk_pads(1u << 6) == 1 && bk_drums() && !bk_pads()); frame(0, 0, 8650); CHECK(bk_drums());
+    frame(1u << 5, 1u << 5, 8700);
+    for (i = 0; i < 4; i++) { frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 8710 + i); CHECK(drums_level == (i < 2 ? 9 + i : 10)); }
+    for (i = 0; i < 12; i++) frame(1u << SMK_BTN_LEFT, (1u << 5) | (1u << SMK_BTN_LEFT), 8720 + i);
+    CHECK(drums_level == 0 && fa_dr_level() == 0 && bk_cnt[0] == 1 && bk_cnt[1] == 1); frame(0, 0, 8800); CHECK(bk_drums());
+    CHECK(bk_step(3, 1) == -1 && bk_add(9) == 3u && bk_del(3) == 1u);
+    bk_dkit = 1; bk_store(); bk_clear(); bk_load(); CHECK(bk_drums() && bk_dkit == 1 && fa_dr_level() == 0);
+    ed_n = 0; ed_fmini_banks(0, 0); CHECK(ed_out[2] == 0);
     frame(1u << 5, 1u << 5, 9000); frame(0, 1u << 5, 9600); CHECK(!bk_on); frame(0, 0, 9700); CHECK(!bk_on);
     printf(bad ? "fmini_banks_test: %d FAILED\n" : "fmini_banks_test: ok\n", bad);
     return bad != 0;

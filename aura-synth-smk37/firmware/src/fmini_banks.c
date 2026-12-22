@@ -9,10 +9,11 @@
  * this firmware, as rows 7 to 9 which GLOBAL's settings use; row 14 is the MIDI LEARN map, row 15 the settings):
  *   0 magic, 1 version, 2 mode on (0/1), 3 the bank in use, 4..8 how many presets each bank holds,
  *   9..48 the presets (5 x 8, one byte each), 49..88 the names (5 x 8, 0 ends a shorter one).
- *   89 the pad of the AURA PAD bank (below). A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
+ *   89 the pad of the AURA PAD bank (below), 90 the DRUM KIT bank's level + 1 (0: the default), 91 the kit of its upper row. A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
 #define BK_N 5u
 #define BK_SLOTS 8u
 #define BK_PADS BK_N                                       /* SMK-37 Pro: the bank after E, fixed: AURA PAD (aura_pads.c) */
+#define BK_DRUMS (BK_N + 1u)                               /* and the one after it: DRUM KIT (aura_drums.c) */
 #define BK_NAME 8u
 #define BK_ROW 10u
 #define BK_MAGIC 0xB8u
@@ -22,6 +23,10 @@ typedef char bk_fits[BK_SIZE <= 96u ? 1 : -1];
 
 static uint8_t bk_on, bk_cur;                              /* the mode, and the bank in use */
 static uint8_t bk_pad;                                     /* AURA PAD: the pad chosen */
+#ifndef AURA_OWN
+#define AURA_OWN __attribute__((section(".bss.aura")))   /* (aura_drums_dsp.h) */
+#endif
+static uint8_t bk_dlev AURA_OWN, bk_dkit AURA_OWN;                           /* DRUM KIT: bytes 90 and 91 */
 static uint8_t bk_later;                                   /* a change of the panel's waits for silence (bk_poll) */
 static uint32_t bk_quiet_t;
 static int autosave_quiet(void);                           /* (project.c) no transport, no key, no button, no voice */
@@ -39,13 +44,15 @@ static void bk_clear(void)
     bk_on = 0;
     bk_cur = 0;
     bk_pad = 0;
+    bk_dlev = bk_dkit = 0;
 }
 static int bk_pads(void) { return BOARD_SMK37 && bk_on && bk_cur == BK_PADS; }
+static int bk_drums(void) { return BOARD_SMK37 && bk_on && bk_cur == BK_DRUMS; }
 /* the name shown: its own, or BANK A.. */
 static void bk_title(uint32_t b, char *out)
 {
-    if (b == BK_PADS) {
-        str_cpy(out, "AURA PAD", BK_NAME + 1u);
+    if (b == BK_PADS || b == BK_DRUMS) {
+        str_cpy(out, b == BK_PADS ? "AURA PAD" : "DRUM KIT", BK_NAME + 1u);
         return;
     }
     if (b < BK_N && bk_name[b][0]) {
@@ -70,7 +77,7 @@ static int32_t bk_step(int32_t base, int32_t d)
     uint8_t v[BK_SLOTS];
     uint32_t i, nv = 0, m = fb_count();
     int32_t at = -1;
-    for (i = 0; i < bk_cnt[bk_cur]; i++)
+    for (i = 0; bk_cur < BK_N && i < bk_cnt[bk_cur]; i++)
         if (bk_slot[bk_cur][i] < m) {
             if ((int32_t)bk_slot[bk_cur][i] == base)
                 at = (int32_t)nv;
@@ -114,6 +121,8 @@ static void bk_record(void)                                /* to the settings re
     *bk_byte(2) = bk_on;
     *bk_byte(3) = bk_cur;
     *bk_byte(89) = bk_pad;
+    *bk_byte(90) = bk_dlev;
+    *bk_byte(91) = bk_dkit;
     for (b = 0; b < BK_N; b++)
         *bk_byte(4u + b) = bk_cnt[b];
     for (b = 0; b < BK_N; b++)
@@ -171,8 +180,10 @@ static void bk_load(void)
         }
         bk_name[b][j] = 0;
     }
-    bk_cur = *bk_byte(3) < BK_N + (BOARD_SMK37 ? 1u : 0u) ? *bk_byte(3) : 0u;
+    bk_cur = *bk_byte(3) < BK_N + (BOARD_SMK37 ? 2u : 0u) ? *bk_byte(3) : 0u;
     bk_pad = *bk_byte(89);
+    bk_dlev = *bk_byte(90) <= 11u ? *bk_byte(90) : 0u;
+    bk_dkit = *bk_byte(91) <= 1u ? *bk_byte(91) : 0u;
     bk_on = *bk_byte(2) == 1u;
 }
 #endif

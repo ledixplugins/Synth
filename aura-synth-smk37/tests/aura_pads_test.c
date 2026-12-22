@@ -8,6 +8,9 @@
 #define FS 44100u
 static int bad;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); bad = 1; } } while (0)
+#include <math.h>
+static int16_t SINE[1025];
+#define PAD_POOL
 #include "../firmware/src/aura_pads_dsp.h"
 
 static int32_t o[64];
@@ -31,6 +34,7 @@ static void run(double s, FILE *f)
 int main(int argc, char **argv)
 {
     int p;
+    for (p = 0; p < 1025; p++) SINE[p] = (int16_t)lrint(32767 * sin(p * 6.283185307179586 / 1024));
     if (argc == 5 && !strcmp(argv[1], "render")) {
         double s = atof(argv[4]);
         pad_play(atoi(argv[2]), atoi(argv[3]), 4000);
@@ -43,7 +47,7 @@ int main(int argc, char **argv)
     run(.1, 0); CHECK(peak == 0);                               /* off: adds nothing */
     for (p = 0; p < (int)AURA_NPAD; p++) {
         int t;
-        CHECK(AURA_PADS[p].off + AURA_PADS[p].nseg * PAD_SEG_BYTES <= sizeof AURA_PAD_DATA);
+        CHECK(AURA_PADS[p].np <= PAD_NP && AURA_PADS[p].part + AURA_PADS[p].np <= sizeof AURA_PART / sizeof *AURA_PART);
         for (t = 0; t < 12; t++) {
             memset(pad_v, 0, sizeof pad_v); last[0] = last[1] = 0; peak = jump = 0;
             pad_play(p, t, 4000); run(20, 0);
