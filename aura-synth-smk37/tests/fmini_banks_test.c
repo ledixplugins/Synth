@@ -9,6 +9,9 @@ static struct { uint8_t factory[16][32]; uint32_t user, filter; } favorites;
 static int saves;
 static void settings_save(void) { saves++; }
 static uint32_t fb_count(void) { return 28; }
+static uint32_t fm1_ms;
+static int quiet = 1;
+static int autosave_quiet(void) { return quiet; }
 static void str_cpy(char *d, const char *s, unsigned max)
 {
     unsigned i = 0;
@@ -23,7 +26,6 @@ static void ed_b(uint32_t v) { ed_out[ed_n++] = (uint8_t)(v & 0x7F); }
 static struct { int force; } ui;
 #include "banks_ed.inc"
 /* PATCH */
-static uint32_t fm1_ms;
 static struct { uint32_t buttons; } fm1_in;
 static struct { uint8_t btn[16]; } panel;
 enum { B_HOME = 0 };
@@ -73,7 +75,11 @@ int main(void)
     bk_load(); CHECK(bk_cnt[0] == 1 && bk_slot[0][0] == 7);   /* 250 dropped, the duplicate 7 dropped */
     /* PATCH: a tap with the mode off does nothing here (HOME is on the press, in fa_buttons); held 0.5 s turns it on */
     bk_clear(); bk_add(3); bk_add(4); homes = 0; saves = 0;
-    frame(1u << 5, 1u << 5, 1000); frame(0, 1u << 5, 1300); CHECK(!bk_on); frame(0, 1u << 5, 1500); CHECK(bk_on && saves == 1);
+    frame(1u << 5, 1u << 5, 1000); frame(0, 1u << 5, 1300); CHECK(!bk_on); frame(0, 1u << 5, 1500); CHECK(bk_on && saves == 0 && bk_later);
+    CHECK(favorites.factory[10][2] == 1);              /* the record in RAM is up to date, the flash waits for silence */
+    quiet = 0; fm1_ms = 9000; bk_poll(); CHECK(saves == 0);   /* a note sounds: never */
+    quiet = 1; fm1_ms = 10900; bk_poll(); CHECK(saves == 0);  /* 1.9 s of silence: not yet */
+    fm1_ms = 11000; bk_poll(); CHECK(saves == 1 && !bk_later); fm1_ms = 20000; bk_poll(); CHECK(saves == 1);   /* 2 s: once */
     frame(0, 0, 1600); CHECK(bk_on && bk_cur == 0);    /* let go after the hold: not a tap */
     /* a tap with the mode on: the next bank with presets (only A has: stays) */
     bk_cur = 1; bk_cnt[2] = 1; bk_slot[2][0] = 9;
@@ -87,6 +93,15 @@ int main(void)
     frame(0, 0, 3800);
     frame(1u << 5, 1u << 5, 4000); frame(1u << SMK_BTN_LEFT, (1u << 5) | (1u << SMK_BTN_LEFT), 4100);
     CHECK(bk_cnt[0] == 0 && !strcmp(shown1, "REMOVED")); frame(0, 0, 4200);
+    /* PATCH held + pads 1..5: the bank A..E, an empty one too; the other pads do nothing; without PATCH the pads are free */
+    bk_clear(); bk_on = 1; cur_slot = 6; CHECK(fa_bk_pads(2u) == 0 && bk_cur == 0);
+    frame(1u << 5, 1u << 5, 5000); CHECK(fa_bk_pads(1u << 9) == 1 && bk_cur == 0);
+    CHECK(fa_bk_pads(1u << 3) == 1 && bk_cur == 3 && !strcmp(shown1, "BANK") && !strcmp(shown2, "BANK D 0"));
+    frame(0, 1u << 5, 5900); CHECK(bk_on == 1); CHECK(fa_bk_pads(1u) == 1 && bk_cur == 3);   /* one action a press */
+    frame(0, 0, 6000); CHECK(bk_cur == 3);             /* let go: not a tap */
+    frame(1u << 5, 1u << 5, 6100); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 6200); frame(0, 0, 6300);
+    CHECK(bk_cnt[3] == 1 && bk_slot[3][0] == 6);       /* and it takes presets */
+    fa_sv = 1; frame(1u << 5, 1u << 5, 6400); CHECK(fa_bk_pads(1u) == 1 && bk_cur == 3); frame(0, 0, 6500); fa_sv = 0;
     printf(bad ? "fmini_banks_test: %d FAILED\n" : "fmini_banks_test: ok\n", bad);
     return bad != 0;
 }

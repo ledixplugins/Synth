@@ -692,9 +692,9 @@ static void fa_dialog(void)
         for (i = 0; i < 12u; i++) {
             char c[2] = {fa_sv_name[i] ? fa_sv_name[i] : ' ', 0};
             int32_t w = text_w(&AF_L, c), cw = c[0] == ' ' ? text_w(&AF_L, "M") : w;
-            cv_rect(x, 118, cw, 1, i == fa_sv_pos ? FA_OR : FA_LINE);
-            if (i == fa_sv_pos)
-                cv_rect(x, 119, cw, 1, FA_OR);
+            int32_t lw = x + cw > 224 ? 224 - x : cw;     /* (the line stays inside the frame) */
+            if (lw > 0)
+                cv_rect(x, 118, lw, i == fa_sv_pos ? 2 : 1, i == fa_sv_pos ? FA_OR : FA_LINE);
             if (c[0] != ' ')
                 fa_pl_text(x + (cw - w) / 2, 100, &AF_L, c, i == fa_sv_pos ? FA_OR : FA_CR, bgd);
             x += cw;
@@ -1619,7 +1619,7 @@ static void fa_gl_dialog(void)
     if (fa_gl == 7u) {                                    /* PRESET SETTINGS (over FILT) */
         fa_frame("PRESET SETTINGS");
         fa_pset_rows();
-        fa_ctext(120, 199, &AF_S, FA_SEL "  " FA_ALG "  " FA_EDT "=BACK", FA_MU);
+        fa_ctext(120, 196, &AF_S, FA_SEL "  " FA_ALG "  " FA_EDT "=BACK", FA_MU);
         return;
     }
     if (fa_gl == 1u) {
@@ -1646,7 +1646,7 @@ static void fa_gl_dialog(void)
         fa_line(62 + 17 * FA_GL_FR, "FACTORY RESET", ">", fa_gl_row == FA_GL_FR);
         fa_line(62 + 17 * FA_GL_SUP, "CREDITS", ">", fa_gl_row == FA_GL_SUP);
         fa_line(62 + 17 * FA_GL_ABT, "ABOUT", ">", fa_gl_row == FA_GL_ABT);
-        fa_ctext(120, 199, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
+        fa_ctext(120, 196, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
     } else if (fa_gl == 4u) {                             /* MIDI SETTINGS: the MIDI options, one folder down */
         fa_frame("MIDI SETTINGS");
 #if BOARD_SMK37
@@ -1674,7 +1674,7 @@ static void fa_gl_dialog(void)
         fa_line(130, "MIDI MONITOR", ">", fa_gl_row == 4u);
         fa_line(147, "MIDI ONLY", trk[0].p[P_MUTE] ? "ON" : "OFF", fa_gl_row == FA_MS_MID);
 #endif
-        fa_ctext(120, 199, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
+        fa_ctext(120, 196, &AF_S, FA_SEL "  " FA_ALG "  " FA_GLO "=BACK", FA_MU);
     } else {                                              /* MIDI CC: a window of six lines on the list, a scroll bar */
         uint32_t top = fa_cc_i < 3u ? 0u : fa_cc_i - 3u, k;
         if (top + 6u > FA_NCC)
@@ -2722,8 +2722,8 @@ static void fa_smk_faders(void)
 
 /* BANKS (fmini_banks.c), PATCH: held 0.5 s, the banks mode turns on / off. A tap with the mode on goes to the next bank (it
  * is decided on release; with the mode off PATCH is HOME on the press, as it always was). PATCH held, > adds the preset to the
- * bank in use, < removes it (the pop-up says what happened). The sound is not touched: only which preset
- * < and > choose. */
+ * bank in use, < removes it, pads 1..5 choose the bank A..E, empty or not (the pop-up says what happened). The sound is not
+ * touched: only which preset < and > choose. The flash waits for silence (bk_store_later). */
 static char bk_l1[20], bk_l2[20];
 static void bk_say(const char *a, const char *b)
 {
@@ -2744,54 +2744,72 @@ static void bk_say_bank(const char *a)                    /* a, and the name of 
     }
     bk_say(a, t);
 }
+static uint8_t bk_pd, bk_done;                             /* PATCH is down; it has done its work (no tap, no hold) */
 static void fa_bk_patch(uint32_t pressed)
 {
-    static uint8_t pd, done;
     static uint32_t t0;
     uint32_t down = (fm1_in.buttons >> panel.btn[B_HOME]) & 1u;
     if ((pressed >> panel.btn[B_HOME]) & 1u) {
-        pd = 1;
-        done = 0;
+        bk_pd = 1;
+        bk_done = 0;
         t0 = fm1_ms;
-    } else if (pd && !down) {                             /* let go */
-        pd = 0;
-        if (!done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
+    } else if (bk_pd && !down) {                          /* let go */
+        bk_pd = 0;
+        if (!bk_done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
             uint32_t i, b = bk_cur;
             for (i = 1; i < BK_N; i++)
                 if (bk_cnt[(b + i) % BK_N]) {
                     bk_cur = (uint8_t)((b + i) % BK_N);
                     break;
                 }
-            bk_store();
+            bk_store_later();
             bk_say_bank("BANK");
-        } else if (!done && bk_on)
+        } else if (!bk_done && bk_on)
             fa_home();                                    /* (a pop-up is up: PATCH closes it, as with the mode off) */
-    } else if (pd && !done && (uint32_t)(fm1_ms - t0) >= 500u) {   /* held: the mode */
-        done = 1;
+    } else if (bk_pd && !bk_done && (uint32_t)(fm1_ms - t0) >= 500u) {   /* held: the mode */
+        bk_done = 1;
         bk_on = (uint8_t)!bk_on;
-        bk_store();
+        bk_store_later();
         fa_pp_pend = -1;
         if (bk_on)
             bk_say_bank("BANKS ON");
         else
             bk_say("BANKS OFF", "ALL PRESETS");
     }
-    if (pd && down && !done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc &&
+    if (bk_pd && down && !bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc &&
         (((pressed >> SMK_BTN_RIGHT) & 1u) || ((pressed >> SMK_BTN_LEFT) & 1u))) {   /* held PATCH + > / <: add / remove */
         uint32_t cur = fa_cur_slot(), rc;
-        done = 1;
+        bk_done = 1;
         if ((pressed >> SMK_BTN_RIGHT) & 1u) {
             rc = bk_add(cur);
             if (!rc)
-                bk_store();
+                bk_store_later();
             bk_say_bank(rc == 0u ? "ADDED" : rc == 1u ? "BANK FULL" : rc == 2u ? "ALREADY IN" : "NOT IN LIST");
         } else {
             rc = bk_del(cur);
             if (!rc)
-                bk_store();
+                bk_store_later();
             bk_say_bank(rc == 0u ? "REMOVED" : "NOT IN BANK");
         }
     }
+}
+/* PATCH held and pads 1..5: the bank A..E in use, an empty one too (so every bank can be filled on the keyboard). The other
+ * pads do nothing then. 1: PATCH has the pads, no preset is loaded */
+static int fa_bk_pads(uint32_t hits)
+{
+    uint32_t b;
+    if (!bk_pd)
+        return 0;
+    if (!bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc)
+        for (b = 0; b < BK_N; b++)
+            if ((hits >> b) & 1u) {
+                bk_done = 1;
+                bk_cur = (uint8_t)b;
+                bk_store_later();
+                bk_say_bank("BANK");
+                break;
+            }
+    return 1;
 }
 
 static void fa_smk_input(uint32_t pressed)
@@ -2863,6 +2881,8 @@ static void fa_smk_input(uint32_t pressed)
     hits = smk_pad_hits;
     smk_pad_hits = 0;
     fm1_irq_on();
+    if (hits && fa_bk_pads(hits))                         /* PATCH held: the bank */
+        return;
     if (!hits || fa_gl || fa_sq || fa_sc)                 /* (the SEQ's pads show its steps: no action) */
         return;
     cur = fa_sv ? fa_sv_slot : fa_cur_slot();
@@ -2968,6 +2988,7 @@ static void fa_input(void)
     midi_pc_poll();                                         /* Program Change: a patch */
     fmini_poll();                                            /* SLOT turned: its patch */
     settings_later_poll();
+    bk_poll();
     if (TSEL->eng_req != ENGI_FMINI) {                       /* an old autosave: the instrument is FMINI */
         set_engine_of(TSEL, ENGI_FMINI);
         apply_preset_to(TSEL, 0);

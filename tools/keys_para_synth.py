@@ -48,7 +48,8 @@ def nivel(v):                                      # mixer do firmware: curva qu
 def fonte(x):
     """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste); o nome não
     entra no som: renomear um preset só troca o nome (keys_presets.json e index.html), sem novo ajuste"""
-    y = {k: v for k, v in x.items() if k not in ("name", "stamp", "slot")}   # (o slot é a ordem: --ordem)
+    y = {k: v for k, v in x.items() if k not in ("name", "stamp", "slot", "level")}   # (slot: a ordem, --ordem; level: o
+    #                                                volume do firmware, que não entra: o do AURA Synth é nivelado por nivela())
     y["ps"] = [v for i, v in enumerate(x["ps"]) if i != 1]                   # (ps[1], a roda MOD guardada, não é traduzida)
     return hashlib.sha256(json.dumps(y, sort_keys=True).encode()).hexdigest()[:16]
 

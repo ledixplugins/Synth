@@ -20,6 +20,9 @@
 typedef char bk_fits[BK_SIZE <= 96u ? 1 : -1];
 
 static uint8_t bk_on, bk_cur;                              /* the mode, and the bank in use */
+static uint8_t bk_later;                                   /* a change of the panel's waits for silence (bk_poll) */
+static uint32_t bk_quiet_t;
+static int autosave_quiet(void);                           /* (project.c) no transport, no key, no button, no voice */
 static uint8_t bk_cnt[BK_N];
 static uint8_t bk_slot[BK_N][BK_SLOTS];
 static char bk_name[BK_N][BK_NAME + 1u];                   /* "" = the default name, BANK A.. */
@@ -95,7 +98,7 @@ static uint32_t bk_del(uint32_t slot)
     bk_cnt[bk_cur]--;
     return 0u;
 }
-static void bk_store(void)                                 /* to the settings record (flash when nothing plays) */
+static void bk_record(void)                                /* to the settings record in RAM */
 {
     uint32_t b, i, k = 0;
     *bk_byte(0) = BK_MAGIC;
@@ -110,7 +113,32 @@ static void bk_store(void)                                 /* to the settings re
     for (b = 0; b < BK_N; b++)
         for (i = 0; i < BK_NAME; i++)
             *bk_byte(49u + b * BK_NAME + i) = (uint8_t)bk_name[b][i];
+}
+static void bk_store(void)                                 /* the record, and the flash at once (the editor, FACTORY RESET) */
+{
+    bk_later = 0;
+    bk_record();
     settings_save();
+}
+/* The panel's changes (PATCH: they are made while playing). A flash write stops the audio for ~40 ms, and settings_save only
+ * waits for the transport, not for the notes: here it waits until nothing has sounded or been touched for BK_QUIET_MS */
+#define BK_QUIET_MS 2000u
+static void bk_store_later(void)
+{
+    bk_record();
+    bk_later = 1;
+    bk_quiet_t = fm1_ms;
+}
+static void bk_poll(void)                                  /* main loop, every pass */
+{
+    if (!bk_later)
+        return;
+    if (!autosave_quiet())
+        bk_quiet_t = fm1_ms;
+    else if ((uint32_t)(fm1_ms - bk_quiet_t) >= BK_QUIET_MS) {
+        bk_later = 0;
+        settings_save();
+    }
 }
 static void bk_load(void)
 {

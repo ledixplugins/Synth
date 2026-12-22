@@ -7,7 +7,7 @@ on:
     branches: [comercial]
     paths: ['.github/workflows/aura-keys-audio-proof.yml']
 env:
-  BASE: b65ef27      # the last build before the banks mode (2.6.8, sound known good)
+  BASE: e91abd5      # the published build before this change (sound known good)
 permissions:
   contents: write
 jobs:
