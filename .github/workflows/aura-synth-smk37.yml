@@ -61,13 +61,7 @@ jobs:
             ls -l build/*.fwsc
             cp "build/synth-smk37-$V.fwsc" "build/aura-keys-$V-smk37.fwsc"
             python3 tools/make_aura_installer.py "build/aura-keys-$V-smk37.fwsc" "$V" build/Instalar-AURA-Keys-SMK37.html
-            # os outros modelos (o mesmo som: muda só o nome do modelo no pacote) e o FM-1
-            for M in elite mke; do
-              BOARD=smk37 MODEL=$M sh build.sh
-              cp "build/synth-smk37-$M-$V.fwsc" "build/aura-keys-$V-$M.fwsc"
-            done
-            python3 tools/make_aura_installer.py "build/aura-keys-$V-elite.fwsc" "$V" build/Instalar-AURA-Keys-SMK37-Elite.html --model elite
-            python3 tools/make_aura_installer.py "build/aura-keys-$V-mke.fwsc" "$V" build/Instalar-AURA-Keys-MKE-P37.html --model mke
+            # o FM-1 (os modelos testados em teclado de verdade são o SMK-37 Pro e o FM-1)
             BOARD=fm1 sh build.sh
             cp "build/synth-fm1-$V.fwsc" "build/aura-keys-$V-fm1.fwsc"
             python3 tools/make_aura_installer.py "build/aura-keys-$V-fm1.fwsc" "$V" build/Instalar-AURA-Keys-FM1.html --board fm1
@@ -93,7 +87,7 @@ jobs:
           fi
           if gh release view "$T" >/dev/null 2>&1; then
             echo "a Release $T já existe (a versão não mudou): os arquivos são substituídos pelos deste build"
-            gh release upload "$T" build/aura-keys-$V-smk37.fwsc build/aura-keys-$V-elite.fwsc build/aura-keys-$V-mke.fwsc build/aura-keys-$V-fm1.fwsc build/Instalar-AURA-Keys-SMK37.html build/Instalar-AURA-Keys-SMK37-Elite.html build/Instalar-AURA-Keys-MKE-P37.html build/Instalar-AURA-Keys-FM1.html build/Editor-AURA-Keys.html build/SHA256SUMS --clobber
+            gh release upload "$T" build/aura-keys-$V-smk37.fwsc build/aura-keys-$V-fm1.fwsc build/Instalar-AURA-Keys-SMK37.html build/Instalar-AURA-Keys-FM1.html build/Editor-AURA-Keys.html build/SHA256SUMS --clobber
           else
             cat > build/NOTAS.md <<'N'
           AURA Keys para o SMK-37 Pro (firmware livre, GPL-3.0).
@@ -101,7 +95,7 @@ jobs:
           Abra o instalador no Chrome ou no Edge, com o teclado ligado por USB. Código-fonte: pasta aura-synth-smk37/ do branch comercial.
           Novidades: o logo; os knobs (K2 a K5 os 4 knobs da tela, K6 SELECT, K7 ALGORITHM, K8 CUTOFF); a tela CREDITS; segurar < ou > acelera a troca de presets (10, 20, depois 50 por segundo).
           N
-            gh release create "$T" build/aura-keys-$V-smk37.fwsc build/aura-keys-$V-elite.fwsc build/aura-keys-$V-mke.fwsc build/aura-keys-$V-fm1.fwsc build/Instalar-AURA-Keys-SMK37.html build/Instalar-AURA-Keys-SMK37-Elite.html build/Instalar-AURA-Keys-MKE-P37.html build/Instalar-AURA-Keys-FM1.html build/Editor-AURA-Keys.html build/SHA256SUMS --target "$GITHUB_SHA" \
+            gh release create "$T" build/aura-keys-$V-smk37.fwsc build/aura-keys-$V-fm1.fwsc build/Instalar-AURA-Keys-SMK37.html build/Instalar-AURA-Keys-FM1.html build/Editor-AURA-Keys.html build/SHA256SUMS --target "$GITHUB_SHA" \
               --title "AURA Keys $V para SMK-37 Pro" --notes-file build/NOTAS.md --latest=false
           fi
       - name: Enviar log

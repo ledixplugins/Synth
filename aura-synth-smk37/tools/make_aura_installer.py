@@ -49,7 +49,7 @@ def to_fm1(page):
     page = must(page, '<span data-i="ok1">Sei como voltar: o atualizador da M-Vave instala o firmware de fábrica, e segurar <b>OCTAVE −</b> ao ligar abre o modo de resgate por USB.</span>',
                 '<span data-i="ok1">Sei como voltar: o atualizador oficial da M-Vave instala o firmware de fábrica do FM-1. Se o FM-1 não ligar mais, a recuperação usa o <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</span>')
     page = must(page, '<span data-i="ok2">Entendo que instalar firmware alternativo é por minha conta e risco, e que conferir o pacote não garante que tudo vai funcionar.</span>',
-                '<span data-i="ok2">Entendo que instalar firmware alternativo é por minha conta e risco, que conferir o pacote não garante que tudo vai funcionar e que esta versão para o FM-1 ainda não foi testada em um FM-1 de verdade.</span>')
+                '<span data-i="ok2">Entendo que instalar firmware alternativo é por minha conta e risco e que conferir o pacote não garante que tudo vai funcionar.</span>')
     page = must(page, 'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">',
                 'Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">')
     # the firmware's download from this very page
@@ -123,7 +123,7 @@ EN_S_FM1 = {
     "note_back": "To go back to the factory firmware, use the official M-Vave updater with the FM-1 file (FM-1.fwsc), which comes from the M-Vave site.",
     "note_prev": "<b>Coming from another firmware?</b> What is saved on the FM-1 may not carry over to AURA Keys. Before installing, write down or back up your sounds in the editor of the firmware that is on the FM-1.",
     "ok1": 'I know how to go back: the official M-Vave updater installs the FM-1 factory firmware. If the FM-1 no longer turns on, recovery uses the <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.',
-    "ok2": "I understand that installing alternative firmware is at my own risk, that checking the package does not guarantee everything will work, and that this FM-1 version has not been tested on a real FM-1 yet.",
+    "ok2": "I understand that installing alternative firmware is at my own risk, and that checking the package does not guarantee everything will work.",
 }
 # (PT regex written for the SMK-37 Pro page, EN with {1} {2} for the groups, which are translated in turn)
 EN_P = [
