@@ -10,6 +10,7 @@ por tests/hostsim.c, o AURA Synth por tools/synth_render.js) até o som ficar o 
 diferentes: o resultado é parecido, não idêntico.
 
   python3 tools/keys_para_synth.py --ajustar   # traduz e ajusta (gcc + node), grava tools/keys_presets.json e o index.html
+  python3 tools/keys_para_synth.py --ordem     # a biblioteca só mudou de ordem: reordena, sem ajustar de novo
   python3 tools/keys_para_synth.py             # só reescreve o bloco FACTORY do index.html a partir de tools/keys_presets.json
   python3 tools/keys_para_synth.py --conferir  # CI: o index.html e o keys_presets.json estão em dia com a biblioteca do Keys
 
@@ -47,7 +48,8 @@ def nivel(v):                                      # mixer do firmware: curva qu
 def fonte(x):
     """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste); o nome não
     entra no som: renomear um preset só troca o nome (keys_presets.json e index.html), sem novo ajuste"""
-    y = {k: v for k, v in x.items() if k not in ("name", "stamp")}
+    y = {k: v for k, v in x.items() if k not in ("name", "stamp", "slot")}   # (o slot é a ordem: --ordem)
+    y["ps"] = [v for i, v in enumerate(x["ps"]) if i != 1]                   # (ps[1], a roda MOD guardada, não é traduzida)
     return hashlib.sha256(json.dumps(y, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -342,6 +344,11 @@ def main():
     assin = [fonte(x) for x in lib]
     if "--ajustar" in sys.argv:
         dados = {"fonte": assin, "presets": ajusta(lib)}
+        OUT.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
+    if "--ordem" in sys.argv:                      # os mesmos presets em outra ordem: nada é ajustado de novo
+        dados = json.loads(OUT.read_text())
+        por = {p["name"]: (f, p) for f, p in zip(dados["fonte"], dados["presets"])}
+        dados = {"fonte": [por[x["name"]][0] for x in lib], "presets": [por[x["name"]][1] for x in lib]}
         OUT.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
     if "--volume" in sys.argv:
         so_volume(lib)

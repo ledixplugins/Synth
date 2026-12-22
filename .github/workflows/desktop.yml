@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 env:
-  VERSAO: "1.4.0"
+  VERSAO: "1.4.3"
   VERSAO_LIVRE: "1.0.0"   # edição gratuita (AURA Synth Free), só no GitHub: Release fixa "livre"
   AURA_BUILD: ${{ github.run_number }}
 jobs:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: plugin-win, path: plugin-out }
   plugin-mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # (macos-latest ficou sem máquina livre de 16 a 22/12/2026: o job era cancelado em 15 min)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
         with: { name: AURA-Synth-Windows-Setup, path: "AURA-Synth*-Windows.exe" }
   instalador-mac:
     needs: plugin-mac
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # (macos-latest ficou sem máquina livre de 16 a 22/12/2026: o job era cancelado em 15 min)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
