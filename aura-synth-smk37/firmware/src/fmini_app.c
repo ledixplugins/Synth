@@ -1852,8 +1852,56 @@ static void fa_battery(int32_t xr, int32_t y)
     }
 }
 
+#if BOARD_SMK37
+/* the AURA PAD bank's screen: the pad's number and name, and the twelve tones with the one that sounds lit */
+static void fa_pads_scene(void)
+{
+    static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    const char *nm = AURA_PADS[bk_pad].name;
+    int32_t tone = pads_tone, i;
+    const aafont_t *f = text_w(&AF_L, nm) > 212 ? &AF_N : &AF_L;
+    char b[24];
+    cv_rect(0, 0, 240, 240, FA_BGF);
+    fa_pl_text(14, 16, &AF_M, "AURA PAD", FA_OR, FA_BGF);
+    fmt_int(b, (int32_t)bk_pad + 1);
+    i = (int32_t)str_len(b);
+    str_cpy(b + i, " / ", 4);
+    fmt_int(b + i + 3, (int32_t)AURA_NPAD);
+    fa_rtext(226, 19, &AF_X, b, FA_MU);
+    cv_rect(14, 40, 212, 1, FA_SEP);
+    fa_ctext(120, f == &AF_L ? 66 : 69, f, nm, FA_WH);
+    if (trk[0].p[P_MUTE])
+        fa_ctext(120, 112, &AF_M, "MIDI ONLY", FA_OR);
+    else if (tone >= 0) {
+        str_cpy(b, "PLAYING ", 9);
+        str_cpy(b + 8, TN[tone], 3);
+        fa_ctext(120, 110, &AF_N, b, FA_OR);
+    } else
+        fa_ctext(120, 112, &AF_M, "PRESS A KEY", FA_MU);
+    for (i = 0; i < 12; i++) {                            /* the tones, as an octave: the sharps on the upper row */
+        static const uint8_t TX[12] = {0, 15, 30, 45, 60, 90, 105, 120, 135, 150, 165, 180};
+        int sharp = TN[i][1] != 0, hot = i == tone;
+        int32_t x = 15 + (int32_t)TX[i], y = sharp ? 146 : 172;
+        uint16_t bg = hot ? FA_OR : sharp ? FA_TRK : FA_LINE;
+        cv_rrect(x, y, 28, 22, -7, bg, FA_BGF);
+        fa_pc_text(x + 14, y + (22 - AF_X_CAP_H) / 2, &AF_X, TN[i], hot ? FA_INK : sharp ? FA_MU : FA_WH, bg);
+    }
+    cv_rect(14, 207, 212, 1, FA_SEP);
+    fa_pl_text(14, 220, &AF_X, "< > SOUND    KEYS TONE", FA_MU, FA_BGF);
+    fa_battery(226, 219);
+    if (fa_cpu_on())
+        fa_cpu_draw();
+}
+#endif
+
 static void fa_scene(void)
 {
+#if BOARD_SMK37
+    if (bk_pads() && fb_rs_state() != FB_RS_ASK && fb_rs != FB_RS_OK) {
+        fa_pads_scene();
+        return;
+    }
+#endif
     uint32_t pg = fa_page, i, cur = fmg_curi(pg);
     int pop = fb_rs_state() == FB_RS_ASK || fb_rs == FB_RS_OK || (fa_gl && fa_gl != 3u) || fa_sc || fa_sq || fa_ar || fa_sv || fmg_fx;
     char b[24];
@@ -2695,6 +2743,10 @@ static uint32_t fa_ctl_of(uint32_t pg, uint32_t i)       /* page pg's control i 
 static void fa_smk_faders(void)
 {
     static uint8_t last[4] = {0xFF, 0xFF, 0xFF, 0xFF};
+    if (bk_pads()) {                                      /* AURA PAD: the faders are the presets' (after it each waits to move) */
+        fa_fbank_new = 1;
+        return;
+    }
     uint32_t i, scr = fa_fbank >= FA_BANK_SCREEN, pg = scr ? fa_base_page() : FA_FB_PAGE[fa_fbank % 3u];
     if (fa_fbank_new) {
         fa_fbank_new = 0;
@@ -2737,7 +2789,7 @@ static void bk_say_bank(const char *a)                    /* a, and the name of 
     uint32_t n;
     bk_title(bk_cur, t);
     n = (uint32_t)str_len(t);
-    if (n + 4u < sizeof t) {
+    if (n + 4u < sizeof t && bk_cur < BK_N) {
         t[n] = ' ';
         t[n + 1u] = (char)('0' + bk_cnt[bk_cur]);
         t[n + 2u] = 0;
@@ -2757,11 +2809,13 @@ static void fa_bk_patch(uint32_t pressed)
         bk_pd = 0;
         if (!bk_done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
             uint32_t i, b = bk_cur;
-            for (i = 1; i < BK_N; i++)
-                if (bk_cnt[(b + i) % BK_N]) {
-                    bk_cur = (uint8_t)((b + i) % BK_N);
+            for (i = 1; i <= BK_N; i++) {                 /* (A..E with presets in them, then AURA PAD) */
+                uint32_t nb = (b + i) % (BK_N + 1u);
+                if (nb == BK_PADS || bk_cnt[nb]) {
+                    bk_cur = (uint8_t)nb;
                     break;
                 }
+            }
             bk_store_later();
             bk_say_bank("BANK");
         } else if (!bk_done && bk_on)
@@ -2776,6 +2830,8 @@ static void fa_bk_patch(uint32_t pressed)
         else
             bk_say("BANKS OFF", "ALL PRESETS");
     }
+    if (bk_pads() && bk_pd && (((pressed >> SMK_BTN_RIGHT) | (pressed >> SMK_BTN_LEFT)) & 1u))
+        bk_done = 1;                                      /* (AURA PAD is fixed: nothing to add, and it was not a tap) */
     if (bk_pd && down && !bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc &&
         (((pressed >> SMK_BTN_RIGHT) & 1u) || ((pressed >> SMK_BTN_LEFT) & 1u))) {   /* held PATCH + > / <: add / remove */
         uint32_t cur = fa_cur_slot(), rc;
@@ -2793,23 +2849,94 @@ static void fa_bk_patch(uint32_t pressed)
         }
     }
 }
-/* PATCH held and pads 1..5: the bank A..E in use, an empty one too (so every bank can be filled on the keyboard). The other
- * pads do nothing then. 1: PATCH has the pads, no preset is loaded */
+/* PATCH held and pads 1..5: the bank A..E in use, an empty one too (so every bank can be filled on the keyboard); pad 6: AURA
+ * PAD, turning the banks mode on (it is nothing without it). The other pads do nothing then. 1: PATCH has the pads, no preset is loaded */
 static int fa_bk_pads(uint32_t hits)
 {
     uint32_t b;
     if (!bk_pd)
         return 0;
     if (!bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc)
-        for (b = 0; b < BK_N; b++)
+        for (b = 0; b <= BK_PADS; b++)
             if ((hits >> b) & 1u) {
                 bk_done = 1;
                 bk_cur = (uint8_t)b;
+                if (b == BK_PADS)
+                    bk_on = 1;
                 bk_store_later();
                 bk_say_bank("BANK");
                 break;
             }
     return 1;
+}
+
+/* ---- the AURA PAD bank (aura_pads.c): < and > and the pads choose the pad, a key its tone (the same tone again: it stops).
+ * PATCH works as in the other banks; the other buttons, the knobs and the faders do nothing, so no preset can change unseen.
+ * K1 stays the MASTER VOLUME. */
+static void fa_pads_sync(void)                             /* main loop, every pass: the bank entered or left */
+{
+    static int8_t shown = -2;
+    int on = bk_pads();
+    if (bk_pad >= AURA_NPAD)
+        bk_pad = 0;
+    if (on != (int)pads_on) {
+        if (on) {
+            fa_sv = fa_ar = fa_sc = fa_sq = fa_sq_rec = fa_tp = 0;
+            fa_gl = 0;
+            fmg_fx = 0;
+            fa_pp_pend = -1;
+            fa_pp_until = 0;
+            pads_sel = bk_pad;
+            panic_req |= 1u;                               /* (the notes held end: their keys are tones now) */
+        } else
+            pads_cmd = 2u;
+        pads_on = (uint8_t)on;
+        ui.force = 1;
+    }
+    if (pads_tone != shown) {
+        shown = pads_tone;
+        ui.force = 1;
+    }
+}
+static void fa_pads_input(uint32_t pressed)
+{
+    static uint32_t next, t0;
+    uint32_t hits, p, lr = (1u << SMK_BTN_RIGHT) | (1u << SMK_BTN_LEFT);
+    int32_t d = ((pressed >> SMK_BTN_RIGHT) & 1u) ? 1 : ((pressed >> SMK_BTN_LEFT) & 1u) ? -1 : 0, st;
+    smk_pad_ui = 1;
+    fa_bk_patch(pressed);
+    fa_mv_poll();
+    for (p = 0; p < 4u; p++)
+        (void)panel_enc(EN_K1 + p);
+    (void)panel_enc(EN_PRESET);
+    (void)panel_enc(EN_SELECT);
+    (void)panel_enc(EN_ALGO);
+    if (d) {
+        t0 = fm1_ms;
+        next = fm1_ms + 660u;
+    } else if ((fm1_in.buttons & lr) && (int32_t)(fm1_ms - next) >= 0) {   /* held: they run on, as on the presets */
+        next += fa_lr_rate(fm1_ms - t0, &st);
+        d = (fm1_in.buttons >> SMK_BTN_RIGHT) & 1u ? 1 : -1;
+    }
+    if (d && !bk_pd) {
+        bk_pad = (uint8_t)((bk_pad + (d > 0 ? 1u : AURA_NPAD - 1u)) % AURA_NPAD);
+        ui.force = 1;
+    }
+    fm1_irq_off();
+    hits = smk_pad_hits;
+    smk_pad_hits = 0;
+    fm1_irq_on();
+    if (hits && !fa_bk_pads(hits))
+        for (p = 0; p < SMK_NPAD; p++)
+            if (((hits >> p) & 1u) && bk_pad / 16u * 16u + p < AURA_NPAD) {
+                bk_pad = (uint8_t)(bk_pad / 16u * 16u + p);
+                ui.force = 1;
+            }
+    if (bk_pad != pads_sel && !(fm1_in.buttons & lr)) {   /* chosen (let go): it crosses in if a tone sounds */
+        pads_sel = bk_pad;
+        pads_cmd = 1u;
+        bk_store_later();
+    }
 }
 
 static void fa_smk_input(uint32_t pressed)
@@ -2911,6 +3038,18 @@ static void fa_smk_pads(void)
     uint32_t p;
     if ((int32_t)(fm1_ms - padled_hold_until) < 0)        /* (console padtest has them) */
         return;
+    if (bk_pads()) {                                      /* AURA PAD: cyan, the chosen one white, amber while it sounds */
+        for (p = 0; p < SMK_NPAD; p++) {
+            uint32_t k = bk_pad / 16u * 16u + p;
+            if (k >= AURA_NPAD)
+                fa_pad(p, 0, 0);
+            else if (k == bk_pad)
+                fa_pad(p, pads_tone >= 0 ? 0xFF9010u : 0xFFFFFFu, 256u);
+            else
+                fa_pad(p, 0x20C0E0u, 24u);
+        }
+        return;
+    }
     if (fa_sq) {                                          /* the SEQ pop-up: 16 of its 64 slots, as on its grid */
         const track_t *t = TSEL;
         uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), now = song.playing ? t->seq_idx % len : 99u, base;
@@ -2998,6 +3137,13 @@ static void fa_input(void)
     fa_mono();
     fmg_glide_sync();                                       /* the patch's GLIDE switch and time -> the track's */
     fa_clk_apply();                                         /* MIDI CLOCK: the setting is the global CLK */
+#if BOARD_SMK37
+    fa_pads_sync();
+    if (bk_pads()) {
+        fa_pads_input(pressed);
+        return;
+    }
+#endif
     fmg_force_page = (int8_t)fa_page;
     if (!fa_ar && !fa_sq && !fa_sc)
         fa_tp = 0;                                          /* the TAP TEMPO pop-up lives over the ARP or SEQ pop-up alone */

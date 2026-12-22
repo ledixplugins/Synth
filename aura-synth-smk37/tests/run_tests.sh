@@ -267,9 +267,11 @@ run "update loader: other app -> this build" "$OUT/ldr_test" "$OUT/old.fwsc" "$P
 # SMK-37 Pro (BOARD_SMK37): the flash map, the OTA staging and the loader windows on SMK-layout packages
 # (made here from the FM-1 binaries: only the layout and the protocol are under test)
 sed -n '/^\/\* 90 FMINI_BANKS/,/^static int ed_fmini_handle/p' firmware/src/editor_fmini.c | sed '$d' > "$OUT/banks_ed.inc"
-sed -n '/^static char bk_l1/,/^static void fa_smk_input/p' firmware/src/fmini_app.c | sed '$d' > "$OUT/banks_patch.inc"
+sed -n '/^static char bk_l1/,/^\/\* ---- the AURA PAD bank/p' firmware/src/fmini_app.c | sed '$d' > "$OUT/banks_patch.inc"
 $CC -w -I"$OUT" -o "$OUT/fmini_banks_test" tests/fmini_banks_test.c
 run "AURA Keys banks: the data, the record in the settings, the editor's cmd 90, PATCH held / tap / + > and <" "$OUT/fmini_banks_test"
+$CC -O2 -Wall -o "$OUT/aura_pads_test" tests/aura_pads_test.c
+run "AURA PAD bank: every pad on every tone, the fades, keys hammered, silence when off" "$OUT/aura_pads_test"
 $CC -DBOARD_SMK37=1 -Ifirmware/hal -o "$OUT/smk_flash_test" tests/smk_flash_test.c
 run "SMK-37 Pro flash map: allow-lists never reach the head, BTIF/USRTRIM, USR, key_mac; store layout" "$OUT/smk_flash_test"
 $CC -DBOARD_SMK37=1 -Ifirmware/hal -o "$OUT/smk_owner_test" tests/smk_owner_test.c

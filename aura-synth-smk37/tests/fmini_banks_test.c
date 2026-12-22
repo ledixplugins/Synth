@@ -8,6 +8,7 @@
 static struct { uint8_t factory[16][32]; uint32_t user, filter; } favorites;
 static int saves;
 static void settings_save(void) { saves++; }
+#define BOARD_SMK37 1
 static uint32_t fb_count(void) { return 28; }
 static uint32_t fm1_ms;
 static int quiet = 1;
@@ -84,7 +85,8 @@ int main(void)
     /* a tap with the mode on: the next bank with presets (only A has: stays) */
     bk_cur = 1; bk_cnt[2] = 1; bk_slot[2][0] = 9;
     frame(1u << 5, 1u << 5, 2000); frame(0, 0, 2100); CHECK(bk_cur == 2);
-    frame(1u << 5, 1u << 5, 2200); frame(0, 0, 2300); CHECK(bk_cur == 0);   /* B is empty, C is the only other: C -> A */
+    frame(1u << 5, 1u << 5, 2200); frame(0, 0, 2300); CHECK(bk_cur == BK_PADS);   /* C, then AURA PAD (D and E are empty) */
+    bk_cnt[0] = 1; frame(1u << 5, 1u << 5, 2400); frame(0, 0, 2500); CHECK(bk_cur == 0);   /* and round to A */
     /* combo: PATCH held + > adds, + < removes; no tap, no mode change */
     bk_clear(); bk_on = 1; cur_slot = 6;
     frame(1u << 5, 1u << 5, 3000); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 3100);
@@ -102,6 +104,16 @@ int main(void)
     frame(1u << 5, 1u << 5, 6100); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 6200); frame(0, 0, 6300);
     CHECK(bk_cnt[3] == 1 && bk_slot[3][0] == 6);       /* and it takes presets */
     fa_sv = 1; frame(1u << 5, 1u << 5, 6400); CHECK(fa_bk_pads(1u) == 1 && bk_cur == 3); frame(0, 0, 6500); fa_sv = 0;
+    /* the AURA PAD bank: PATCH held + pad 6 turns it on, a tap goes A..E (with presets), AURA PAD, and round; nothing is added to it */
+    bk_clear(); bk_cur = 1; bk_add(4); bk_cur = 0; bk_add(3);
+    frame(1u << 5, 1u << 5, 7000); CHECK(fa_bk_pads(1u << 5) == 1 && bk_pads() && !strcmp(shown2, "AURA PAD")); frame(0, 0, 7100); CHECK(bk_pads());
+    frame(1u << 5, 1u << 5, 7200); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 7300); frame(0, 0, 7400);
+    CHECK(bk_add(9) == 3u && bk_cnt[0] == 1 && bk_cnt[1] == 1);
+    bk_pad = 17; bk_store(); bk_clear(); bk_load(); CHECK(bk_pads() && bk_pad == 17);
+    bk_cur = 5; frame(1u << 5, 1u << 5, 8000); frame(0, 0, 8100); CHECK(bk_cur == 0);
+    frame(1u << 5, 1u << 5, 8200); frame(0, 0, 8300); CHECK(bk_cur == 1);
+    frame(1u << 5, 1u << 5, 8400); frame(0, 0, 8500); CHECK(bk_cur == BK_PADS);
+    frame(1u << 5, 1u << 5, 9000); frame(0, 1u << 5, 9600); CHECK(!bk_on); frame(0, 0, 9700); CHECK(!bk_on);
     printf(bad ? "fmini_banks_test: %d FAILED\n" : "fmini_banks_test: ok\n", bad);
     return bad != 0;
 }

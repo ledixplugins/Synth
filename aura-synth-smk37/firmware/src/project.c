@@ -1352,6 +1352,10 @@ static int autosave_quiet(void)
     uint32_t k, i;
     if (transport_busy() || fm1_in.notes || fm1_in.buttons)
         return 0;
+#if BOARD_SMK37
+    if (pads_busy())                                /* a pad sounds: a flash write would cut it */
+        return 0;
+#endif
     for (k = 0; k < NTRK; k++)
         for (i = 0; i < NVOICE; i++)
             if (trk[k].v[i].active)
