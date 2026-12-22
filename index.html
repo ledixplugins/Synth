@@ -1500,7 +1500,7 @@
   // No teste grátis só os presets que o próprio usuário criou saem do app; os de fábrica só com licença ativa.
   const emTeste = () => !!(window.AuraLic && window.AuraLic.status()==='trial');
   function exportFmt(kind){
-    if(window.AuraDemo){ say('Exportar presets é um recurso da licença ativa'); return; }
+    if(window.AuraDemo){ say('Na demonstração não dá para exportar: baixe o app, é grátis'); return; }
     if(emTeste() && !USER.length){ say('No teste, só os presets que você criar podem ser exportados'); return; }
     try{
       const lista=emTeste()?USER.slice():FACTORY.concat(USER), usados=new Set(), files=[];
@@ -1516,7 +1516,7 @@
 
   function exportAll(){
     // Demonstração do site: bloqueada. Teste grátis: só os presets criados pelo usuário (USER).
-    if(window.AuraDemo){ say('Exportar presets é um recurso da licença ativa'); return; }
+    if(window.AuraDemo){ say('Na demonstração não dá para exportar: baixe o app, é grátis'); return; }
     if(emTeste() && !USER.length){ say('No teste, só os presets que você criar podem ser exportados'); return; }
     const data={aura:1, ver:2, origem:AURA_ID+' © '+AURA_ANO+' '+AURA_AUTOR, presets:USER, favs:[...favs], ccMap:ccMap, actMap:actMap, setlist:setlist};
     try{
@@ -2119,7 +2119,7 @@
     const semLicenca=!!(window.AuraDemo || (emTeste() && !USER.length));
     $('mExport').classList.toggle('dim', semLicenca);
     $('mExpSyx').classList.toggle('dim', semLicenca); $('mExpMdp').classList.toggle('dim', semLicenca);
-    $('mExport').innerHTML = window.AuraDemo ? 'Exportar backup<em>só com licença</em>' : (emTeste() ? 'Exportar backup<em>só os seus presets</em>' : 'Exportar backup');
+    $('mExport').innerHTML = window.AuraDemo ? 'Exportar backup<em>no app, grátis</em>' : (emTeste() ? 'Exportar backup<em>só os seus presets</em>' : 'Exportar backup');
   }
   $('mPrio').addEventListener('click',()=>{ prio=(prio+1)%3; LS.set(PRIOK,prio); drawMenuSt(); });
   $('mVelD').addEventListener('click',()=>{ velDest=(velDest+1)%3; LS.set(VDK,velDest); drawMenuSt(); });
