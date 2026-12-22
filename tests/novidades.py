@@ -35,7 +35,7 @@ with sync_playwright() as p:
     idx=lambda n: pg.evaluate("n=>window.__live.presets().findIndex(p=>p.name===n)",n)
     st=lambda: pg.evaluate("document.getElementById('mArpSt').textContent")
     pg.evaluate("document.getElementById('menuBtn').click()")
-    s0=st(); pg.evaluate("i=>window.__live.carregar(i)",idx('STEP BASS')); pg.wait_for_timeout(300); s1=st()
+    s0=st(); pg.evaluate("i=>window.__live.carregar(i)",idx('WALK BASS')); pg.wait_for_timeout(300); s1=st()
     pg.evaluate("i=>window.__live.carregar(i)",idx('SINE SUB')); pg.wait_for_timeout(300); s2=st()
     conferir('LIGADO' in s1 and 'DESLIGADO' in s2, f'Step Bass liga o arpejador ({s1!r}) e trocar para Sub Sine desliga ({s2!r})')
     pg.evaluate("i=>window.__live.carregar(i)",idx('DISCO ARP')); pg.wait_for_timeout(300); conferir('LIGADO' in st() and 'DESLIGADO' not in st(),'Disco Arp liga o arpejador')
