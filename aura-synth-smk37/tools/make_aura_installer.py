@@ -115,6 +115,9 @@ EN_S = {
     "first_s": "First time? Step by step",
     "first": "<li>Open this page in Google Chrome or Edge, on a computer (it does not work on a phone).</li><li>Connect the {K} to the computer with a USB data cable and close music programs and the M-Vave updater.</li><li>Click Connect to the {K} and, if the browser asks, click Allow.</li><li>Tick the two boxes, click Install firmware and wait about 2 minutes without touching the cable.</li><li>When DONE appears, the {K} restarts by itself with AURA Keys.</li>",
     "logsum": "Technical log", "savelog": "Save log", "foot": "© 2026 Ledix Plugins, by Thiago R. Galvão.",
+    "cnt": "This page counts visits and installations anonymously, with no cookies.",
+    "fb_t": "Did it work? Tell us how it went", "fb_p": "Your answer is anonymous and helps improve AURA Keys. To tell us more, write to us.",
+    "fb_yes": "It worked", "fb_no": "I had a problem", "fb_mail": "Write to us",
 }
 EN_S_FM1 = {
     "note_back": "To go back to the factory firmware, use the official M-Vave updater with the FM-1 file (FM-1.fwsc), which comes from the M-Vave site.",
@@ -124,6 +127,8 @@ EN_S_FM1 = {
 }
 # (PT regex written for the SMK-37 Pro page, EN with {1} {2} for the groups, which are translated in turn)
 EN_P = [
+    (r"Obrigado! Se puder, grave um vídeo tocando e marque @ledixplugins no Instagram\.", "Thank you! If you can, record a video playing it and tag @ledixplugins on Instagram."),
+    (r"Obrigado por avisar\. Clique em Escrever e conte o que aconteceu, para a gente ajudar\.", "Thank you for telling us. Click Write to us and say what happened, so we can help."),
     (r"Procurando…", "Searching…"),
     (r"Não achei o SMK-37\. Confira o cabo USB, ligue o teclado e feche outros programas de música\.", "Could not find the {M}. Check the USB cable, turn the {K} on and close other music programs."),
     (r"AURA KEYS · NENHUM TECLADO CONECTADO", "AURA KEYS · NO {KU} CONNECTED"),

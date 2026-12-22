@@ -73,6 +73,17 @@ main>.langsw{align-self:flex-end;margin:4px 0 -6px}
       <p class="note" data-i="note_wr">Durante a gravação não desligue o teclado, não tire o cabo e não feche esta página (uns 2 minutos).</p>
     </section>
 
+    <section class="panel" id="fb" hidden>
+      <div class="sec-t"><span data-i="fb_t">Funcionou? Conte como foi</span></div>
+      <p class="note" data-i="fb_p">A sua resposta é anônima e ajuda a melhorar o AURA Keys. Se quiser contar mais, escreva para a gente.</p>
+      <div class="row" style="margin-top:8px">
+        <button class="hw amber" id="fbYes" data-i="fb_yes">Funcionou</button>
+        <button class="hw" id="fbNo" data-i="fb_no">Tive um problema</button>
+        <a class="hw" id="fbMail" href="mailto:contato@ledixplugins.com.br" data-i="fb_mail">Escrever</a>
+      </div>
+      <p class="status" id="fbSt" aria-live="polite"></p>
+    </section>
+
     <section class="panel" hidden>
       <details><summary data-i="logsum">Registro técnico</summary>
         <pre class="log" id="log"></pre>
@@ -83,6 +94,7 @@ main>.langsw{align-self:flex-end;margin:4px 0 -6px}
 
   <div class="foot">
     <span data-i="foot">© 2026 Ledix Plugins, de Thiago R. Galvão.</span>
+    <span id="cnt" data-i="cnt" hidden>Esta página conta visitas e instalações de forma anônima, sem cookies.</span>
     <div hidden>
     AURA Keys para o SMK-37 Pro. Firmware livre (GPL-3.0); os créditos e a licença completa estão no código-fonte.<br>
     Código-fonte: <a href="https://github.com/ledixplugins/Synth/tree/comercial/aura-synth-smk37">github.com/ledixplugins/Synth (pasta aura-synth-smk37)</a>. O código JavaScript desta página está nela, sem compactação.
@@ -172,6 +184,23 @@ async function find() {
   refresh();
 }
 
+/* anonymous counting, only on the site (GoatCounter, no cookies, no third-party script): a request for a pixel per step.
+   Nothing about the keyboard or the person goes in it, and a failure here never reaches the installation */
+const ON_SITE = location.hostname === "ledixplugins.com.br";
+const count = (name, event = true) => {
+  if (!ON_SITE) return;
+  try {
+    const i = new Image(); i.referrerPolicy = "no-referrer";
+    i.src = "https://ledixplugins.goatcounter.com/count?p=" + encodeURIComponent(name) + (event ? "&e=true" : "") + "&t=" + encodeURIComponent(name) + "&rnd=" + Math.random().toString(36).slice(2);
+  } catch (e) {}
+};
+const step = (k) => count("instalador/" + MODEL.toLowerCase().replace(/ /g, "-") + "/" + k);
+let installing = false;
+const askFeedback = () => { $("fb").hidden = false; $("fbMail").href = "mailto:contato@ledixplugins.com.br?subject=" + encodeURIComponent("AURA Keys · " + MODEL); };
+const answered = (k, t) => { step(k); $("fbYes").disabled = $("fbNo").disabled = true; say("fbSt", t, "ok"); };
+$("fbYes").onclick = () => answered("resposta-funcionou", "Obrigado! Se puder, grave um vídeo tocando e marque @ledixplugins no Instagram.");
+$("fbNo").onclick = () => answered("resposta-problema", "Obrigado por avisar. Clique em Escrever e conte o que aconteceu, para a gente ajudar.");
+
 async function guarded(work) {
   busy = true; refresh();
   const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
@@ -179,8 +208,8 @@ async function guarded(work) {
   let wake = null;
   try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) {}
   try { await work(); }
-  catch (e) { say("st", traduz(e), "bad"); oled("ALGO DEU ERRADO", traduz(e), "err", true); log(`erro ${e.code || ""} ${e.message}`); }
-  finally { window.removeEventListener("beforeunload", warn); try { if (wake) await wake.release(); } catch (e) {} busy = false; refresh(); }
+  catch (e) { if (installing) { step("erro-" + (e.code || "outro")); askFeedback(); } say("st", traduz(e), "bad"); oled("ALGO DEU ERRADO", traduz(e), "err", true); log(`erro ${e.code || ""} ${e.message}`); }
+  finally { window.removeEventListener("beforeunload", warn); try { if (wake) await wake.release(); } catch (e) {} busy = installing = false; refresh(); }
 }
 function traduz(e) {
   return ({
@@ -203,7 +232,7 @@ function progress(total) {
     else if (k === "loader") { phase("loader"); say("st", "Reiniciando no modo de gravação…"); oled("INSTALANDO", "MODO DE GRAVAÇÃO", "warn"); }
     else if (k === "write") { phase("write"); const pc = Math.min(99, Math.round(n * 512 * 100 / total)); $("bar").hidden = false; $("bar").value = pc; say("st", `Gravando… ${pc}% (não desconecte)`); oled("GRAVANDO " + pc + "%", "NÃO DESCONECTE O CABO", "warn"); }
     else if (k === "reboot") { phase("reboot"); say("st", "Reiniciando com o firmware novo…"); oled("INSTALANDO", "REINICIANDO", "warn"); }
-    else if (k === "done") { phase("done"); $("bar").value = 100; say("st", `Pronto! Instalado: ${n}.`, "ok"); oled("INSTALADO", String(n), "on"); }
+    else if (k === "done") { phase("done"); $("bar").value = 100; say("st", `Pronto! Instalado: ${n}.`, "ok"); oled("INSTALADO", String(n), "on"); step("terminou"); askFeedback(); }
     if (k !== "write" || n % 50 === 0) log(`${k} ${n ?? ""}`);
   };
 }
@@ -231,12 +260,14 @@ $("install").onclick = () => guarded(async () => {
   await find();
   if (!device || isLoader(device) || !onSmk(device)) throw new Error("O teclado não está pronto: veja a mensagem do passo 1.");
   link.close();
+  installing = true; step("comecou");
   await new Updater(link.access, log).install(pkg.image, pkg.product, progress(pkg.image.length));
   device = null;
 });
 $("resume").onclick = () => guarded(async () => {
   const pkg = chosen();
   link.close();
+  installing = true; step("retomou");
   const ok = await new Updater(link.access, log).resume(pkg.image, progress(pkg.image.length), pkg.product);
   if (!ok) throw new Error("Não deu para terminar: desligue e ligue o teclado e clique em Instalar.");
   device = null;
@@ -246,6 +277,7 @@ if (!navigator.requestMIDIAccess) say("dev", "Este navegador não tem MIDI (Safa
 oled("INSTALADOR · SMK-37 PRO", "AURA KEYS · NENHUM TECLADO CONECTADO", "");
 loadAura().then(refresh, (e) => say("st", e.message, "bad"));
 applyLang();
+if (ON_SITE) { $("cnt").hidden = false; count(location.pathname, false); }
 </script>
 </body>
 </html>
