@@ -144,7 +144,7 @@ static void ed_fmini_usbdiag(void)
  * shorter name), the count (0..8), 8 x (preset + 1: two 7-bit bytes, low first; 0 = none). Nothing but the numbers of presets
  * (0..199, in the list). PUT: the same after rc (mode, bank in use, the five banks) = 2 + 5 x 25 bytes -> rc, then the GET's
  * reply. rc: 0 done, 1 arguments. The mode and the bank in use are the device's (the panel turns the mode on and off): a PUT
- * sets them too, so the editor sends back what it read. */
+ * sets them too, so the editor sends back what it read. The fixed AURA PAD bank is not in the list: while in use it reads as 0. */
 static void ed_fmini_banks(const uint8_t *a, uint32_t n)
 {
     uint32_t rc = 0, b, i;
@@ -165,9 +165,11 @@ static void ed_fmini_banks(const uint8_t *a, uint32_t n)
             }
         }
         if (!rc) {
+            uint8_t pads = bk_cur == BK_PADS, pad = bk_pad;   /* (AURA PAD is not the editor's: it stays in use) */
             bk_clear();
             bk_on = a[0];
-            bk_cur = a[1];
+            bk_cur = pads && a[1] == 0u ? BK_PADS : a[1];
+            bk_pad = pad;
             for (b = 0; b < BK_N; b++) {
                 const uint8_t *q = a + 2u + b * 25u;
                 for (i = 0; i < BK_NAME; i++)
@@ -183,7 +185,7 @@ static void ed_fmini_banks(const uint8_t *a, uint32_t n)
             ui.force = 1;
         }
     }
-    ed_b(rc); ed_b(bk_on); ed_b(bk_cur);
+    ed_b(rc); ed_b(bk_on); ed_b(bk_cur < BK_N ? bk_cur : 0u);
     for (b = 0; b < BK_N; b++) {
         for (i = 0; i < BK_NAME; i++)
             ed_b((uint32_t)(uint8_t)bk_name[b][i]);

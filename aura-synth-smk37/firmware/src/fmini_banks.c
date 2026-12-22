@@ -9,9 +9,10 @@
  * this firmware, as rows 7 to 9 which GLOBAL's settings use; row 14 is the MIDI LEARN map, row 15 the settings):
  *   0 magic, 1 version, 2 mode on (0/1), 3 the bank in use, 4..8 how many presets each bank holds,
  *   9..48 the presets (5 x 8, one byte each), 49..88 the names (5 x 8, 0 ends a shorter one).
- * A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
+ *   89 the pad of the AURA PAD bank (below). A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
 #define BK_N 5u
 #define BK_SLOTS 8u
+#define BK_PADS BK_N                                       /* SMK-37 Pro: the bank after E, fixed: AURA PAD (aura_pads.c) */
 #define BK_NAME 8u
 #define BK_ROW 10u
 #define BK_MAGIC 0xB8u
@@ -20,6 +21,7 @@
 typedef char bk_fits[BK_SIZE <= 96u ? 1 : -1];
 
 static uint8_t bk_on, bk_cur;                              /* the mode, and the bank in use */
+static uint8_t bk_pad;                                     /* AURA PAD: the pad chosen */
 static uint8_t bk_later;                                   /* a change of the panel's waits for silence (bk_poll) */
 static uint32_t bk_quiet_t;
 static int autosave_quiet(void);                           /* (project.c) no transport, no key, no button, no voice */
@@ -36,10 +38,16 @@ static void bk_clear(void)
     memset(bk_name, 0, sizeof bk_name);
     bk_on = 0;
     bk_cur = 0;
+    bk_pad = 0;
 }
+static int bk_pads(void) { return BOARD_SMK37 && bk_on && bk_cur == BK_PADS; }
 /* the name shown: its own, or BANK A.. */
 static void bk_title(uint32_t b, char *out)
 {
+    if (b == BK_PADS) {
+        str_cpy(out, "AURA PAD", BK_NAME + 1u);
+        return;
+    }
     if (b < BK_N && bk_name[b][0]) {
         str_cpy(out, bk_name[b], BK_NAME + 1u);
         return;
@@ -77,7 +85,7 @@ static int32_t bk_step(int32_t base, int32_t d)
 /* 0 added, 1 the bank is full, 2 already in it, 3 not a preset of the list */
 static uint32_t bk_add(uint32_t slot)
 {
-    if (slot >= fb_count() || slot >= 200u)
+    if (slot >= fb_count() || slot >= 200u || bk_cur >= BK_N)
         return 3u;
     if (bk_find(bk_cur, slot) >= 0)
         return 2u;
@@ -105,6 +113,7 @@ static void bk_record(void)                                /* to the settings re
     *bk_byte(1) = BK_VER;
     *bk_byte(2) = bk_on;
     *bk_byte(3) = bk_cur;
+    *bk_byte(89) = bk_pad;
     for (b = 0; b < BK_N; b++)
         *bk_byte(4u + b) = bk_cnt[b];
     for (b = 0; b < BK_N; b++)
@@ -162,7 +171,8 @@ static void bk_load(void)
         }
         bk_name[b][j] = 0;
     }
-    bk_cur = *bk_byte(3) < BK_N ? *bk_byte(3) : 0u;
+    bk_cur = *bk_byte(3) < BK_N + (BOARD_SMK37 ? 1u : 0u) ? *bk_byte(3) : 0u;
+    bk_pad = *bk_byte(89);
     bk_on = *bk_byte(2) == 1u;
 }
 #endif
