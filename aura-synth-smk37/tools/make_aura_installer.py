@@ -33,7 +33,7 @@ def to_fm1(page):
     b = page.index('</nav>', a) + len('</nav>')
     page = page[:a] + ('<nav class="lnav" aria-label="AURA Keys"><span class="lbrand"><img src="/*@@LOGO@@*/" width="46" height="24" alt=""><b>LEDIX</b>'
                        '<i aria-hidden="true"></i><span data-i="brand">AURA Keys Instalador</span></span>'
-                       '<a class="ldl" id="dl" href="#" download="aura-keys-/*@@VER@@*/-fm1.fwsc" data-i="dl">Baixar firmware</a></nav>') + page[b:]
+                       '<a class="ldl" id="dl" href="#" download="AURA-Keys-FM-1.fwsc" data-i="dl">Baixar firmware</a></nav>') + page[b:]
     page = must(page, '<title>AURA Keys para o SMK-37 Pro · Instalador</title>', '<title>AURA Keys para o FM-1 · Instalador</title>')
     page = must(page, 'Instalador do firmware AURA Keys para o M-Vave SMK-37 Pro.', 'Instalador do firmware AURA Keys para o M-Vave FM-1.')
     page = must(page, 'Gerado por smk37/tools/make_aura_installer.py', 'Gerado por tools/make_aura_installer.py --board fm1')
@@ -82,7 +82,7 @@ def to_model(page, model):
     b = page.index('</nav>', a) + len('</nav>')
     page = page[:a] + ('<nav class="lnav" aria-label="AURA Keys"><span class="lbrand"><img src="/*@@LOGO@@*/" width="46" height="24" alt=""><b>LEDIX</b>'
                        '<i aria-hidden="true"></i><span data-i="brand">AURA Keys Instalador</span></span>'
-                       '<a class="ldl" id="dl" href="#" download="aura-keys-/*@@VER@@*/-' + model + '.fwsc" data-i="dl">Baixar firmware</a></nav>') + page[b:]
+                       '<a class="ldl" id="dl" href="#" download="AURA-Keys-' + MODELS[model][0].replace(" ", "-") + '.fwsc" data-i="dl">Baixar firmware</a></nav>') + page[b:]
     page = must(page, 'loadAura().then(refresh, (e) => say("st", e.message, "bad"));',
                 'loadAura().then(() => { $("dl").href = URL.createObjectURL(new Blob([Uint8Array.from(atob(PKG_B64), (c) => c.charCodeAt(0))], { type: "application/octet-stream" })); refresh(); }, (e) => say("st", e.message, "bad"));')
     page = must(page, r'/^SMK-37 Pro_9\d\d$/', r'/^' + name + r'_9\d\d$/', 2)
@@ -126,7 +126,7 @@ EN_S_FM1 = {
 EN_P = [
     (r"Procurando…", "Searching…"),
     (r"Não achei o SMK-37\. Confira o cabo USB, ligue o teclado e feche outros programas de música\.", "Could not find the {M}. Check the USB cable, turn the {K} on and close other music programs."),
-    (r"FIRMWARE (.+) · NENHUM TECLADO CONECTADO", "FIRMWARE {1} · NO {KU} CONNECTED"),
+    (r"AURA KEYS · NENHUM TECLADO CONECTADO", "AURA KEYS · NO {KU} CONNECTED"),
     (r"Este aparelho é (.+): este firmware é só para o SMK-37 Pro\.", "This device is {1}: this firmware is only for the {M}."),
     (r"O teclado está no meio de uma instalação interrompida: clique em Terminar instalação interrompida\.", "The {K} is in the middle of an interrupted installation: click Finish interrupted installation."),
     (r"O teclado está no modo de atualização de outro firmware \((.+)\)\. Desligue, ligue e tente de novo\.", "The {K} is in another firmware's update mode ({1}). Turn it off, on again and retry."),
