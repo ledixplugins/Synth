@@ -145,6 +145,17 @@ with sync_playwright() as pw:
 
     # patch bytes: OSC > OSC 1 WAVE = PLS N, MOD OSC switch, GLIDE
     pg.click("#tabs button:has-text('OSC')")
+    # a control moved while the page's regular look at the device (pull) is waiting for its answer: the old answer must
+    # not put the old value back (the change was lost before it was sent)
+    lost = []
+    for i, wait in enumerate((10, 40, 70, 90, 110, 10, 40, 70, 90, 110)):
+        pg.evaluate("""([v, wait]) => new Promise((done) => {
+            window.__delay = 60; __aura.pull(false).catch(() => {});
+            setTimeout(() => { document.querySelectorAll('.seg').forEach((e) => { if (e.textContent.includes('OSC 1 WAVE')) e.querySelectorAll('button')[v].click(); }); setTimeout(done, 600); }, wait); })""", [i % 2, wait])
+        got = fa(82, [0, 0])[3 + 3]
+        if got != i % 2: lost.append((wait, i % 2, got))
+    pg.evaluate("window.__delay = 0"); pg.wait_for_timeout(200)
+    check(f"a control moved during the regular look at the device is never lost {lost or ''}", not lost)
     pg.locator(".seg", has_text="OSC 1 WAVE").locator("button", has_text="PLS N").click()
     pg.wait_for_timeout(300)
     g = fa(82, [0, 0])
@@ -323,6 +334,15 @@ with sync_playwright() as pw:
     pg.wait_for_function("!document.body.classList.contains('off')", timeout=15000)
     check("  .. and the current firmware gives all 200 again, with no notice", pg.evaluate("__aura.S.names.filter(Boolean).length") == 200 and "Update" not in pg.inner_text("#msg") and "Atualiz" not in pg.inner_text("#msg"))
 
+    def bank_slots():
+        g = fa(90, [])
+        return [[(g[3 + 25 * b + 9 + 2 * i] | g[3 + 25 * b + 10 + 2 * i] << 7) - 1 for i in range(g[3 + 25 * b + 8])] for b in range(5)]
+    g = fa(90, []); put = list(g[1:3 + 125]); at = 2 + 25 * 2 + 8     # (bank C: presets 0, 3, 6 and 20, some of which move)
+    put[at] = 4
+    for i, k in enumerate([0, 3, 6, 20]):
+        put[at + 1 + 2 * i], put[at + 2 + 2 * i] = (k + 1) & 127, (k + 1) >> 7
+    fa(90, put)
+    bk0 = bank_slots()
     # ---- PRESETS, MANAGE PRESETS, CHANGE ORDER: a pop-up with the 200 in four columns; the grid moves while dragging;
     # Shift+click selects a run that moves as one; SAVE TO THE DEVICE writes the 200 in that order (the bridge answers YES)
     check("the panel's question on the FM-1 names SAVE", "SAVE" in pg.evaluate("__aura.waitText()"))
@@ -352,6 +372,9 @@ with sync_playwright() as pw:
     pg.evaluate("document.getElementById('msg').textContent = ''")
     pg.click("#ordpop button:text-is('Salvar no dispositivo'), #ordpop button:text-is('Save to device')")
     pg.wait_for_function("/Ordem gravada|Order saved/.test(document.getElementById('msg').textContent)", timeout=300000)
+    bk1 = bank_slots()
+    check(f"  .. the banks follow their presets to the new numbers ({bk0[2]} -> {bk1[2]})",
+          bk1 == [[want.index(k) for k in b] for b in bk0] and bk1 != bk0)
     check("SAVE TO THE DEVICE: the device's presets are in that order", pg.evaluate("__aura.S.names.slice(0, 200)") == [names0[k] for k in want] + names0[len(want):]
           and pg.locator("#ordpop").count() == 0)
     pg.click("button:text-is('Alterar ordem'), button:text-is('Change order')")
