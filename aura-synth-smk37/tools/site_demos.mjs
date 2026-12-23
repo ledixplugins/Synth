@@ -17,7 +17,7 @@ const LINES = {
   dark: { bpm: 84, notes: [n(0, 3.6, 0), n(4, 1.7, 1), n(6, 1.7, -2), n(8, 1.8, 0), n(10, .4, 7), n(10.5, 1.8, 5)] },
   arp: { bpm: 120, notes: [n(0, 3.8, 0), n(4, 3.8, -4), n(8, 3.8, 3), n(12, 3.8, -2)], chord: [0, 7, 12] },
   boom: { bpm: 120, notes: [n(0, 3.6, 0), n(4, 3.6, 3), n(8, 3.6, -2), n(12, 3.6, 0)] },
-  // DROP SUB: the pitch starts an octave low and rises for a second, so short notes sound low and in tune with each other, and only the last is held
+  // SHEEP SUB: the pitch starts an octave low and rises for a second, so short notes sound low and in tune with each other, and only the last is held
   drop: { bpm: 92, notes: [n(0, .5, 0, 115), n(1.5, .3, 0), n(2, .5, 3, 110), n(3, .5, -2), n(4, .5, 0, 115), n(5.5, .3, 0), n(6, .5, 5, 110), n(7, .5, 3), n(8, 5, 0, 120)], tail: 1.2 },
   lead: { bpm: 88, notes: [n(0, .9, 0), n(1, .45, 3), n(1.5, .45, 5), n(2, 1.7, 7), n(4, .45, 10), n(4.5, .45, 7), n(5, .9, 5), n(6, .45, 3), n(6.5, 1.4, 5), n(8, .45, 7), n(8.5, .45, 12), n(9, .9, 10), n(10, .45, 7), n(10.5, 2.2, 12)], tail: 1.4 },
   pad: { bpm: 66, notes: [n(0, 3.9, 0), n(4, 3.9, -4), n(8, 2.6, 3)], tail: 2.4 },

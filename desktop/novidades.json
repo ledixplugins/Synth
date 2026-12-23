@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.4.5",
+    "date": "2026-12-23",
+    "titulo": "Oito nomes de preset",
+    "itens": [
+      "Oito presets ganharam nomes novos, os mesmos do AURA Keys: SINE SUB agora é CYNDEL SUB, DROP SUB é SHEEP SUB, PARTY BASS é CASH BASS, HONEY BASS é AMBER BASS, PRAYER BASS é SUSAN BASS, SUB PAD é ATMO PAD, REESE BASS é DIZZY BASS e BOOM 808 é 808 BOOM.",
+      "Só os nomes mudaram: o som, a ordem e os números continuam iguais. Favoritos e setlists com os nomes antigos passam sozinhos para os novos.",
+      "No plugin da DAW, os nomes novos aparecem depois de baixar o instalador de novo no site."
+    ]
+  },
+  {
     "version": "1.4.4",
     "date": "2026-12-22",
     "titulo": "Plugin VST3 e AU com visual novo",

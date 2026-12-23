@@ -125,7 +125,7 @@
    "vol": 3
   },
   {
-   "name": "SINE SUB",
+   "name": "CYNDEL SUB",
    "oct": -2,
    "wave": "triangle",
    "pw1": 0.5,
@@ -268,7 +268,7 @@
    "vol": 3
   },
   {
-   "name": "DROP SUB",
+   "name": "SHEEP SUB",
    "oct": -1,
    "wave": "square",
    "pw1": 0.5,
@@ -719,7 +719,7 @@
    "vol": 3
   },
   {
-   "name": "PARTY BASS",
+   "name": "CASH BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -869,7 +869,7 @@
    "vol": 3
   },
   {
-   "name": "HONEY BASS",
+   "name": "AMBER BASS",
    "oct": -3,
    "wave": "square",
    "pw1": 0.33,
@@ -916,7 +916,7 @@
    "vol": 0.771
   },
   {
-   "name": "PRAYER BASS",
+   "name": "SUSAN BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -1127,7 +1127,7 @@
    "vol": 2.038
   },
   {
-   "name": "SUB PAD",
+   "name": "ATMO PAD",
    "oct": 0,
    "wave": "triangle",
    "pw1": 0.5,
@@ -1228,7 +1228,7 @@
    "vol": 3
   },
   {
-   "name": "REESE BASS",
+   "name": "DIZZY BASS",
    "oct": -2,
    "wave": "sawtooth",
    "pw1": 0.5,
@@ -1390,7 +1390,7 @@
    "vol": 1.368
   },
   {
-   "name": "BOOM 808",
+   "name": "808 BOOM",
    "oct": -2,
    "wave": "square",
    "pw1": 0.5,
