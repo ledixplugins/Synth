@@ -31,6 +31,7 @@ static void audio_block(int32_t *out, uint32_t n)       /* mix (fx.c), then Q15 
 #if BOARD_SMK37
     if (pads_busy())                                    /* the AURA PAD bank (aura_pads.c): over the finished mix */
         pads_block(out, n);
+    drums_tick();                                       /* (the sequence's drums) */
     if (drums_busy())                                   /* the DRUM KIT bank (aura_drums.c), the same way */
         drums_block(out, n);
 #endif

@@ -636,7 +636,8 @@ static void sus_clr(uint32_t i, uint32_t x);      /* (the sustain pedal, below) 
 static void input_on(track_t *t, uint32_t note, uint32_t vel)
 {
 #if BOARD_SMK37
-    if (pads_on) {                                  /* the AURA PAD bank: the key is a tone, not a note */
+    if (pads_on || (pads_tone >= 0 && (fm1_in.buttons & drums_hold))) {   /* the AURA PAD bank, or PATCH held over a pad: the key
+                                                     * is a tone, not a note */
         pads_key(note);
         return;
     }

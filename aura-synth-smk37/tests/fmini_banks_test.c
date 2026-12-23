@@ -20,6 +20,8 @@ static void str_cpy(char *d, const char *s, unsigned max)
     d[i] = 0;
 }
 static unsigned str_len(const char *s) { unsigned n = 0; while (s[n]) n++; return n; }
+#define NSTEP 64u
+static uint16_t drums_pat[NSTEP];
 #include "../firmware/src/fmini_banks.c"
 /* the editor's reply */
 static uint8_t ed_out[512]; static unsigned ed_n;
@@ -39,6 +41,8 @@ static int homes; static char shown1[40], shown2[40];
 static void fa_home(void) { homes++; }
 static uint8_t drums_level; static uint32_t fa_dr_t;
 static uint32_t fa_dr_level(void) { return bk_dlev ? bk_dlev - 1u : 8u; }
+static uint8_t pads_level, pads_used, pads_cmd; static int8_t pads_tone = -1;
+static uint32_t fa_pad_level(void) { return bk_plev ? bk_plev - 1u : 8u; }
 static void fa_bp_show(const char *a, const char *b, int d) { str_cpy(shown1, a, 40); str_cpy(shown2, b, 40); }
 #include "banks_patch.inc"
 static int bad;
@@ -111,6 +115,7 @@ int main(void)
     bk_clear(); bk_cur = 1; bk_add(4); bk_cur = 0; bk_add(3);
     frame(1u << 5, 1u << 5, 7000); CHECK(fa_bk_pads(1u << 5) == 1 && bk_pads() && !strcmp(shown2, "AURA PAD")); frame(0, 0, 7100); CHECK(bk_pads());
     frame(1u << 5, 1u << 5, 7200); frame(1u << SMK_BTN_RIGHT, (1u << 5) | (1u << SMK_BTN_RIGHT), 7300); frame(0, 0, 7400);
+    CHECK(bk_pads() && pads_level == 9 && fa_pad_level() == 9);   /* PATCH + > there: the pad's level */
     CHECK(bk_add(9) == 3u && bk_cnt[0] == 1 && bk_cnt[1] == 1);
     bk_pad = 17; bk_store(); bk_clear(); bk_load(); CHECK(bk_pads() && bk_pad == 17);
     bk_cur = BK_DRUMS; frame(1u << 5, 1u << 5, 8000); frame(0, 0, 8100); CHECK(bk_cur == 0);
@@ -123,9 +128,18 @@ int main(void)
     for (i = 0; i < 12; i++) frame(1u << SMK_BTN_LEFT, (1u << 5) | (1u << SMK_BTN_LEFT), 8720 + i);
     CHECK(drums_level == 0 && fa_dr_level() == 0 && bk_cnt[0] == 1 && bk_cnt[1] == 1); frame(0, 0, 8800); CHECK(bk_drums());
     CHECK(bk_step(3, 1) == -1 && bk_add(9) == 3u && bk_del(3) == 1u);
-    bk_dkit = 1; bk_store(); bk_clear(); bk_load(); CHECK(bk_drums() && bk_dkit == 1 && fa_dr_level() == 0);
+    for (i = 0; i < NSTEP; i++) drums_pat[i] = (uint16_t)(i * 1021u);
+    bk_dkit = 1; bk_store(); bk_clear(); memset(drums_pat, 0, sizeof drums_pat); bk_load();
+    CHECK(bk_drums() && bk_dkit == 1 && fa_dr_level() == 0 && fa_pad_level() == 9);
+    for (i = 0; i < NSTEP; i++) CHECK(drums_pat[i] == (uint16_t)(i * 1021u));   /* the sequence's drums come back */
+    *bk_byte(93) = 0; bk_load(); for (i = 0; i < NSTEP; i++) CHECK(drums_pat[i] == 0);   /* a record of before: none */
+    bk_store();
+    /* a pad sounding under another bank: PATCH held needs 1.5 s, a key under it is no tap and no hold, pad 8 stops the pad */
+    pads_tone = 4; frame(1u << 5, 1u << 5, 8810); frame(0, 1u << 5, 9400); CHECK(bk_on); pads_used = 1; frame(0, 1u << 5, 9500); frame(0, 1u << 5, 10900); CHECK(bk_on);
+    frame(0, 0, 10910); CHECK(bk_drums()); frame(1u << 5, 1u << 5, 11000); CHECK(!pads_used && fa_bk_pads(1u << 7) == 1 && pads_cmd == 2);
+    frame(0, 0, 11100); CHECK(bk_drums()); pads_tone = -1;
     ed_n = 0; ed_fmini_banks(0, 0); CHECK(ed_out[2] == 0);
-    frame(1u << 5, 1u << 5, 9000); frame(0, 1u << 5, 9600); CHECK(!bk_on); frame(0, 0, 9700); CHECK(!bk_on);
+    frame(1u << 5, 1u << 5, 12000); frame(0, 1u << 5, 12600); CHECK(!bk_on); frame(0, 0, 12700); CHECK(!bk_on);
     printf(bad ? "fmini_banks_test: %d FAILED\n" : "fmini_banks_test: ok\n", bad);
     return bad != 0;
 }

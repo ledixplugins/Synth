@@ -165,13 +165,14 @@ static void ed_fmini_banks(const uint8_t *a, uint32_t n)
             }
         }
         if (!rc) {
-            uint8_t fix = bk_cur >= BK_N ? bk_cur : 0u, pad = bk_pad, dl = bk_dlev, dk = bk_dkit;   /* (the fixed banks are not the editor's: they stay) */
+            uint8_t fix = bk_cur >= BK_N ? bk_cur : 0u, pad = bk_pad, dl = bk_dlev, dk = bk_dkit, pl = bk_plev;   /* (the fixed banks are not the editor's: they stay) */
             bk_clear();
             bk_on = a[0];
             bk_cur = fix && a[1] == 0u ? fix : a[1];
             bk_pad = pad;
             bk_dlev = dl;
             bk_dkit = dk;
+            bk_plev = pl;
             for (b = 0; b < BK_N; b++) {
                 const uint8_t *q = a + 2u + b * 25u;
                 for (i = 0; i < BK_NAME; i++)

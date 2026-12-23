@@ -9,7 +9,9 @@
  * this firmware, as rows 7 to 9 which GLOBAL's settings use; row 14 is the MIDI LEARN map, row 15 the settings):
  *   0 magic, 1 version, 2 mode on (0/1), 3 the bank in use, 4..8 how many presets each bank holds,
  *   9..48 the presets (5 x 8, one byte each), 49..88 the names (5 x 8, 0 ends a shorter one).
- *   89 the pad of the AURA PAD bank (below), 90 the DRUM KIT bank's level + 1 (0: the default), 91 the kit of its upper row. A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
+ *   89 the pad of the AURA PAD bank (below), 90 the DRUM KIT bank's level + 1 (0: the default), 91 the kit of its upper row, 92 the
+ *   AURA PAD bank's level + 1, 93 BK_PAT when the drums of the sequence are kept (aura_drums.c drums_pat, 64 x 16 bits, low byte
+ *   first, in rows 0, 2, 3 and 13: engines this firmware does not have). A record that does not read back as valid is ignored: no banks (the mode off), the rest of the settings untouched. */
 #define BK_N 5u
 #define BK_SLOTS 8u
 #define BK_PADS BK_N                                       /* SMK-37 Pro: the bank after E, fixed: AURA PAD (aura_pads.c) */
@@ -27,6 +29,13 @@ static uint8_t bk_pad;                                     /* AURA PAD: the pad 
 #define AURA_OWN __attribute__((section(".bss.aura")))   /* (aura_drums_dsp.h) */
 #endif
 static uint8_t bk_dlev AURA_OWN, bk_dkit AURA_OWN;                           /* DRUM KIT: bytes 90 and 91 */
+static uint8_t bk_plev AURA_OWN;                           /* AURA PAD: byte 92 */
+#define BK_PAT 0xD7u
+static uint8_t *bk_pat(uint32_t i)                         /* step i of the sequence's drums */
+{
+    static const uint8_t R[4] = {0, 2, 3, 13};
+    return &favorites.factory[R[(i >> 4) & 3u]][(i & 15u) * 2u];
+}
 static uint8_t bk_later;                                   /* a change of the panel's waits for silence (bk_poll) */
 static uint32_t bk_quiet_t;
 static int autosave_quiet(void);                           /* (project.c) no transport, no key, no button, no voice */
@@ -44,7 +53,7 @@ static void bk_clear(void)
     bk_on = 0;
     bk_cur = 0;
     bk_pad = 0;
-    bk_dlev = bk_dkit = 0;
+    bk_dlev = bk_dkit = bk_plev = 0;
 }
 static int bk_pads(void) { return BOARD_SMK37 && bk_on && bk_cur == BK_PADS; }
 static int bk_drums(void) { return BOARD_SMK37 && bk_on && bk_cur == BK_DRUMS; }
@@ -123,6 +132,14 @@ static void bk_record(void)                                /* to the settings re
     *bk_byte(89) = bk_pad;
     *bk_byte(90) = bk_dlev;
     *bk_byte(91) = bk_dkit;
+    *bk_byte(92) = bk_plev;
+#if BOARD_SMK37
+    *bk_byte(93) = BK_PAT;
+    for (i = 0; i < NSTEP; i++) {
+        bk_pat(i)[0] = (uint8_t)drums_pat[i];
+        bk_pat(i)[1] = (uint8_t)(drums_pat[i] >> 8);
+    }
+#endif
     for (b = 0; b < BK_N; b++)
         *bk_byte(4u + b) = bk_cnt[b];
     for (b = 0; b < BK_N; b++)
@@ -162,6 +179,10 @@ static void bk_load(void)
 {
     uint32_t b, i, k = 0;
     bk_clear();
+#if BOARD_SMK37
+    for (i = 0; i < NSTEP; i++)
+        drums_pat[i] = *bk_byte(0) == BK_MAGIC && *bk_byte(93) == BK_PAT ? (uint16_t)(bk_pat(i)[0] | bk_pat(i)[1] << 8) : 0u;
+#endif
     if (*bk_byte(0) != BK_MAGIC || *bk_byte(1) != BK_VER)
         return;
     for (b = 0; b < BK_N; b++) {
@@ -183,6 +204,7 @@ static void bk_load(void)
     bk_cur = *bk_byte(3) < BK_N + (BOARD_SMK37 ? 2u : 0u) ? *bk_byte(3) : 0u;
     bk_pad = *bk_byte(89);
     bk_dlev = *bk_byte(90) <= 11u ? *bk_byte(90) : 0u;
+    bk_plev = *bk_byte(92) <= 11u ? *bk_byte(92) : 0u;
     bk_dkit = *bk_byte(91) <= 1u ? *bk_byte(91) : 0u;
     bk_on = *bk_byte(2) == 1u;
 }

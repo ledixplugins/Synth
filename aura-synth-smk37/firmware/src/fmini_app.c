@@ -867,10 +867,61 @@ static int fa_sq_title_on(void) { return fa_sq_title_until && (int32_t)(fm1_ms -
 static uint8_t fa_rec_down, fa_rec_done;                  /* REC held: the tap is due on release; HOLD REC TO CLEAR done */
 static uint32_t fa_rec_t0;
 
+#if BOARD_SMK37
+static uint8_t fa_sq_dfresh AURA_OWN;                     /* the same for the sequence's drums (aura_drums.c) */
+static uint8_t fa_sq_last AURA_OWN;                       /* what went in last: 1 a drum, 2 a note; */
+static uint32_t fa_sq_t AURA_OWN;                         /* and when: a note and a drum struck together share a slot */
+#define FA_SQ_JOIN 120u
+static int fa_sq_notes(void)
+{
+    uint32_t i;
+    for (i = 0; i < NSTEP; i++)
+        if (trk[0].step[i].n)
+            return 1;
+    return 0;
+}
+/* the take's length: the slots gone by; drums put over a sequence of notes never make it shorter */
+static void fa_sq_len(track_t *t)
+{
+    int16_t n = fa_sq_cur ? fa_sq_cur : 1;
+    if (!(fa_sq_fresh && fa_sq_notes()) || n > t->p[P_SLEN])
+        t->p[P_SLEN] = n;
+}
+/* a pad struck with REC armed and the sequence stopped (the audio interrupt): into the next slot, as a note. The first one of a
+ * take empties the old drums; the notes stay (until a key is played) */
+static void fa_seq_drum(uint32_t piece)
+{
+    if (!fa_sq_rec)
+        return;
+    if (fa_sq_dfresh) {
+        memset(drums_pat, 0, sizeof drums_pat);
+        fa_sq_dfresh = 0;
+    }
+    if (!(fa_sq_cur && fa_sq_last && (uint32_t)(fm1_ms - fa_sq_t) < FA_SQ_JOIN)) {
+        if (fa_sq_cur >= NSTEP) {                         /* 64 slots: the take is done */
+            fa_sq_rec = 0;
+            return;
+        }
+        drums_pat[fa_sq_cur++] = 0;
+        fa_sq_t = fm1_ms;
+        fa_sq_last = 1;
+    }
+    drums_pat[fa_sq_cur - 1u] |= (uint16_t)(1u << piece);
+    drums_new = 1;
+    fa_sq_len(&trk[0]);
+}
+#endif
+
 /* HOLD REC TO CLEAR: the 64 steps go empty; the REC lamp keeps its state */
 static void fa_seq_clear(void)
 {
     uint32_t i;
+#if BOARD_SMK37
+    memset(drums_pat, 0, sizeof drums_pat);               /* the drums too; in the DRUM KIT bank only they go */
+    drums_new = 1;
+    fa_sq_dfresh = 1;
+    if (!bk_drums())
+#endif
     for (i = 0; i < NSTEP; i++)
         memset(&trk[0].step[i], 0, sizeof trk[0].step[i]);
     fa_sq_cur = 0;
@@ -971,8 +1022,17 @@ static void fa_seq_note(track_t *t, uint32_t note)
         for (i = 0; i < NSTEP; i++)
             memset(&t->step[i], 0, sizeof t->step[i]);
         fa_sq_fresh = 0;
+#if BOARD_SMK37
+        if (fa_sq_dfresh)                                 /* (not over the drums this take has begun with) */
+#endif
         fa_sq_cur = 0;
     }
+#if BOARD_SMK37
+    if (fa_sq_cur && fa_sq_last == 1u && !fa_sq_dfresh && (uint32_t)(fm1_ms - fa_sq_t) < FA_SQ_JOIN)
+        fa_sq_cur--;                                      /* struck with a drum: its slot */
+    fa_sq_last = 2;
+    fa_sq_t = fm1_ms;
+#endif
     if (fa_sq_cur >= NSTEP)
         return;
     s = &t->step[fa_sq_cur];
@@ -996,6 +1056,30 @@ static void fa_seq_rest(int32_t s)
     track_t *t = &trk[0];
     if (!fa_sq_rec || !s)
         return;
+#if BOARD_SMK37
+    fa_sq_last = 0;
+    if (bk_drums() && fa_sq_dfresh && s > 0) {            /* DRUM KIT: a take of drums begins with a rest */
+        memset(drums_pat, 0, sizeof drums_pat);
+        fa_sq_dfresh = 0;
+    }
+    if (!fa_sq_dfresh) {                                  /* a take with drums in it: the slot's drums, and its note if notes were played */
+        for (; s > 0 && fa_sq_rec; s--) {
+            drums_pat[fa_sq_cur] = 0;
+            if (!fa_sq_fresh)
+                memset(&t->step[fa_sq_cur], 0, sizeof t->step[fa_sq_cur]);
+            if (++fa_sq_cur >= NSTEP)
+                fa_sq_rec = 0;
+        }
+        for (; s < 0 && fa_sq_cur; s++) {
+            drums_pat[--fa_sq_cur] = 0;
+            if (!fa_sq_fresh)
+                memset(&t->step[fa_sq_cur], 0, sizeof t->step[fa_sq_cur]);
+        }
+        fa_sq_len(t);
+        drums_new = 1;
+        return;
+    }
+#endif
     if (fa_sq_fresh) {
         uint32_t i;
         if (s < 0)
@@ -1036,6 +1120,10 @@ static void fa_seq_dialog(void)
     cv_rect(12, 2, 216, 236, bg);
     for (i = 0; i < len; i++)
         notes |= t->step[i].n;
+#if BOARD_SMK37
+    for (i = 0; i < len; i++)
+        notes |= drums_pat[i];
+#endif
     for (i = 0; i < NSTEP; i++) {
         int32_t x = 31 + (int32_t)(i % 8u) * SQ_PITCH, y = 10 + (int32_t)(i / 8u) * SQ_PITCH;
         uint16_t c = FA_RGB(0x28, 0x28, 0x2B);            /* empty */
@@ -1048,12 +1136,16 @@ static void fa_seq_dialog(void)
         else if (i < len && (notes || fa_sq_cur))
             c = FA_RGB(0x5A, 0x22, 0x1C);                 /* a rest of the take (SELECT, 1.22.0): a dark red */
         cv_rrect(x, y, SQ_SIZE, SQ_SIZE, 4, c, bg);
+#if BOARD_SMK37
+        if (i < len && drums_pat[i])                      /* drums on it: a white bar at its foot */
+            cv_rect(x + 4, y + SQ_SIZE - 6, SQ_SIZE - 8, 3, i == now ? FA_INK : FA_WH);
+#endif
     }
     str_cpy(b, fa_sq_rec ? "REC" : song.playing ? "PLAY" : "STOP", 5);
     fa_ltext(20, 200, &AF_M, b, fa_sq_rec ? FA_RED : song.playing ? FA_OR : FA_MU);
     fmt_int(b, song.g[G_BPM]);
     fa_rtext(220, 200, &AF_M, b, FA_CR);
-    fa_ctext(120, 214, &AF_X, fa_sq_rec ? FA_SEL ": REST / BACK" : "HOLD REC TO CLEAR", FA_MU);
+    fa_ctext(120, 214, &AF_X, fa_sq_rec ? FA_SEL ": REST / BACK" : bk_drums() ? "HOLD REC TO CLEAR DRUMS" : "HOLD REC TO CLEAR", FA_MU);
     fa_ctext(120, 225, &AF_X, "REC  PLAY  " FA_ALG "=TEMPO  SEQ=CLOSE", FA_MU);
     if (fa_sq_title_on()) {                               /* SEQ just opened: the word, for 0.5 s */
         cv_rect(60, 96, 120, 26, FA_OR);
@@ -1854,6 +1946,17 @@ static void fa_battery(int32_t xr, int32_t y)
 
 #if BOARD_SMK37
 /* the AURA PAD bank's screen: the pad's number and name, and the twelve tones with the one that sounds lit */
+static uint32_t fa_pad_level(void) { return bk_plev ? bk_plev - 1u : DRUMS_LEVEL; }
+static int fa_pad_tag(char *b)                            /* "PAD C#": the pad that sounds under another bank; 0 none */
+{
+    static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    int32_t t = pads_tone;
+    if (t < 0)
+        return 0;
+    str_cpy(b, "PAD ", 5);
+    str_cpy(b + 4, TN[t], 3);
+    return 1;
+}
 static void fa_pads_scene(void)
 {
     static const char TN[12][3] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
@@ -1868,6 +1971,9 @@ static void fa_pads_scene(void)
     str_cpy(b + i, " / ", 4);
     fmt_int(b + i + 3, (int32_t)AURA_NPAD);
     fa_rtext(226, 19, &AF_X, b, FA_MU);
+    str_cpy(b, "LEVEL ", 7);
+    fmt_int(b + 6, (int32_t)fa_pad_level());
+    fa_rtext(174, 19, &AF_X, b, FA_MU);
     cv_rect(14, 40, 212, 1, FA_SEP);
     fa_ctext(120, f == &AF_L ? 66 : 69, f, nm, FA_WH);
     if (trk[0].p[P_MUTE])
@@ -1920,6 +2026,8 @@ static void fa_drums_scene(void)
     str_cpy(b, "LEVEL ", 7);
     fmt_int(b + 6, (int32_t)fa_dr_level());
     fa_rtext(226, 17, &AF_X, trk[0].p[P_MUTE] ? "MIDI ONLY" : b, trk[0].p[P_MUTE] ? FA_OR : FA_MU);
+    if (fa_pad_tag(b))
+        fa_ctext(136, 17, &AF_X, b, FA_OR);
     cv_rect(14, 36, 212, 1, FA_SEP);
     for (r = 0; r < 2u; r++) {
         uint32_t k = (bk_dkit + r) % DKIT_NKIT;
@@ -1980,6 +2088,13 @@ static void fa_scene(void)
         fa_rtext(226, 37, &AF_X, b, FA_MU);
         if (trk[0].p[P_MUTE])
             fa_rtext(226 - text_w(&AF_X, b) - 10, 37, &AF_X, "MIDI ONLY", FA_OR);
+#if BOARD_SMK37
+        else {
+            char p[8];
+            if (fa_pad_tag(p))
+                fa_rtext(226 - text_w(&AF_X, b) - 10, 37, &AF_X, p, FA_OR);
+        }
+#endif
     }
     for (i = 0; i < 4u && !pop; i++)
         fa_knob_ring(pg, i, cur == i);
@@ -2500,6 +2615,9 @@ static void fa_factory_reset(void)
     fa_cfg_dirty = 1;
     fa_cfg_save();
     bk_clear();                                           /* (the banks too: everything back) */
+#if BOARD_SMK37
+    memset(drums_pat, 0, sizeof drums_pat);
+#endif
     bk_store();
     panic_req |= 1u;                                      /* (the notes held: none may hang) */
     t->user = 0;
@@ -2636,6 +2754,10 @@ static void fa_buttons(uint32_t pressed)
                     if (fa_sq_rec) {
                         fa_sq_cur = 0;
                         fa_sq_fresh = 1;
+#if BOARD_SMK37
+                        fa_sq_dfresh = 1;
+                        fa_sq_last = 0;
+#endif
                         fa_sv = 0;
                         fa_ar = 0;
                         fa_sc = 0;
@@ -2877,6 +2999,7 @@ static void fa_bk_patch(uint32_t pressed)
         bk_pd = 1;
         bk_done = 0;
         t0 = fm1_ms;
+        pads_used = 0;
     } else if (bk_pd && !down) {                          /* let go */
         bk_pd = 0;
         if (!bk_done && bk_on && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc) {   /* a tap, the mode on: the next bank */
@@ -2892,7 +3015,10 @@ static void fa_bk_patch(uint32_t pressed)
             bk_say_bank("BANK");
         } else if (!bk_done && bk_on)
             fa_home();                                    /* (a pop-up is up: PATCH closes it, as with the mode off) */
-    } else if (bk_pd && !bk_done && (uint32_t)(fm1_ms - t0) >= 500u) {   /* held: the mode */
+    } else if (bk_pd && !bk_done && pads_used)
+        bk_done = 1;                                      /* (a key has set the pad's tone: no tap, no hold) */
+    else if (bk_pd && !bk_done && (uint32_t)(fm1_ms - t0) >= (pads_tone >= 0 && !bk_pads() ? 1500u : 500u)) {   /* held: the mode (a pad
+                                                           * sounding under it: later, so there is time for a key) */
         bk_done = 1;
         bk_on = (uint8_t)!bk_on;
         bk_store_later();
@@ -2903,7 +3029,15 @@ static void fa_bk_patch(uint32_t pressed)
             bk_say("BANKS OFF", "ALL PRESETS");
     }
     if (bk_pads() && bk_pd && (((pressed >> SMK_BTN_RIGHT) | (pressed >> SMK_BTN_LEFT)) & 1u))
-        bk_done = 1;                                      /* (AURA PAD is fixed: nothing to add, and it was not a tap) */
+    {                                                     /* AURA PAD: its level */
+        uint32_t l = fa_pad_level();
+        bk_done = 1;
+        l = (pressed >> SMK_BTN_RIGHT) & 1u ? (l < 10u ? l + 1u : l) : l ? l - 1u : l;
+        bk_plev = (uint8_t)(l + 1u);
+        pads_level = (uint8_t)l;
+        bk_store_later();
+        ui.force = 1;
+    }
     if (bk_drums() && bk_pd && (((pressed >> SMK_BTN_RIGHT) | (pressed >> SMK_BTN_LEFT)) & 1u)) {   /* DRUM KIT: its level */
         uint32_t l = fa_dr_level();
         bk_done = 1;
@@ -2938,6 +3072,12 @@ static int fa_bk_pads(uint32_t hits)
     uint32_t b;
     if (!bk_pd)
         return 0;
+    if (!bk_done && ((hits >> 7) & 1u) && pads_tone >= 0) {   /* pad 8: the pad that sounds stops, from any bank */
+        bk_done = 1;
+        pads_cmd = 2u;
+        bk_say("AURA PAD", "OFF");
+        return 1;
+    }
     if (!bk_done && !fa_gl && !fa_sv && !fa_sq && !fa_ar && !fa_sc)
         for (b = 0; b <= BK_DRUMS; b++)
             if ((hits >> b) & 1u) {
@@ -2953,7 +3093,7 @@ static int fa_bk_pads(uint32_t hits)
 }
 
 /* ---- the AURA PAD bank (aura_pads.c): < and > and the pads choose the pad, a key its tone (the same tone again: it stops).
- * PATCH works as in the other banks; the other buttons, the knobs and the faders do nothing, so no preset can change unseen.
+ * PATCH works as in the other banks, PLAY starts and stops the sequence; the other buttons, the knobs and the faders do nothing, so no preset can change unseen.
  * K1 stays the MASTER VOLUME. */
 static void fa_pads_sync(void)                             /* main loop, every pass: the bank entered or left */
 {
@@ -2961,6 +3101,7 @@ static void fa_pads_sync(void)                             /* main loop, every p
     int on = bk_pads();
     if (bk_pad >= AURA_NPAD)
         bk_pad = 0;
+    pads_level = (uint8_t)fa_pad_level();
     if (on != (int)pads_on) {
         if (on) {
             fa_sv = fa_ar = fa_sc = fa_sq = fa_sq_rec = fa_tp = 0;
@@ -2970,9 +3111,8 @@ static void fa_pads_sync(void)                             /* main loop, every p
             fa_pp_until = 0;
             pads_sel = bk_pad;
             panic_req |= 1u;                               /* (the notes held end: their keys are tones now) */
-        } else
-            pads_cmd = 2u;
-        pads_on = (uint8_t)on;
+        }
+        pads_on = (uint8_t)on;                             /* (left: the pad goes on) */
         ui.force = 1;
     }
     if (pads_tone != shown) {
@@ -2987,6 +3127,8 @@ static void fa_pads_input(uint32_t pressed)
     int32_t d = ((pressed >> SMK_BTN_RIGHT) & 1u) ? 1 : ((pressed >> SMK_BTN_LEFT) & 1u) ? -1 : 0, st;
     smk_pad_ui = 1;
     fa_bk_patch(pressed);
+    if ((pressed >> panel.btn[B_PLAY]) & 1u)               /* the sequence stops and starts from here too */
+        transport_req = (song.playing || transport_req == 1u) ? 2u : 1u;
     fa_mv_poll();
     for (p = 0; p < 4u; p++)
         (void)panel_enc(EN_K1 + p);
@@ -3026,10 +3168,16 @@ static void fa_drums_sync(void)                            /* main loop, every p
 {
     static uint8_t was AURA_OWN, view AURA_OWN;
     uint8_t on = (uint8_t)bk_drums(), v = (uint8_t)fa_dr_view();
+    drums_kit = bk_dkit;
+    drums_level = (uint8_t)fa_dr_level();
+    drums_rec = on && fa_sq_rec;
+    if (drums_new) {                                       /* the sequence's drums changed: kept when all is quiet */
+        drums_new = 0;
+        bk_store_later();
+        ui.force = 1;
+    }
     if (on != was) {
         was = on;
-        drums_kit = bk_dkit;
-        drums_level = (uint8_t)fa_dr_level();
         fa_pp_pend = -1;
         fa_pp_until = 0;
         fa_dr_t = 0;
@@ -3166,7 +3314,7 @@ static void fa_smk_pads(void)
         }
         return;
     }
-    if (bk_drums() && !fa_sv && !fa_sq) {                 /* DRUM KIT: a colour a row, white when struck */
+    if (bk_drums() && !fa_sv) {                           /* DRUM KIT: a colour a row, white when struck */
         for (p = 0; p < SMK_NPAD; p++) {
             uint32_t t = drums_lit[p];
             if (t && (uint32_t)(fm1_ms - t) < 110u)

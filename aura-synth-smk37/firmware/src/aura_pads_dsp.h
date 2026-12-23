@@ -51,12 +51,7 @@ static int32_t pad_rand(void)                               /* -32768 .. 32767 *
     pad_rnd ^= pad_rnd << 5;
     return (int32_t)pad_rnd >> 16;
 }
-static int32_t pad_sin(uint32_t ph)
-{
-    uint32_t k = ph >> 22;
-    int32_t a = SINE[k];
-    return a + (((SINE[k + 1u] - a) * (int32_t)((ph >> 7) & 32767u)) >> 15);
-}
+static inline int32_t pad_sin(uint32_t ph) { return SINE[(ph + 0x200000u) >> 22]; }   /* (the nearest: 60 dB under each partial) */
 static uint32_t pad_exp2(uint32_t x)                        /* 2^(x / 6144) x 2^16, x < 6144 x 15 */
 {
     static const uint32_t E[17] = {65536, 68438, 71468, 74632, 77936, 81386, 84990, 88752, 92682, 96785, 101070, 105545, 110218,
@@ -164,23 +159,34 @@ static void pad_render(int32_t *out, uint32_t n, int32_t mg)
                 v->nz[c][0] = r;
                 f = v->nz[c][1] += (((f - v->nz[c][1]) >> 4) * (16 - (int32_t)in->dark));
                 f = v->nz[c][2] += (((f - v->nz[c][2]) >> 4) * (16 - (int32_t)in->dark));
-                f = (int32_t)(((int64_t)f * (int32_t)in->noise) >> 11);
-                for (j = PAD_NK; j-- > 0u;) {
-                    f -= (int32_t)(((int64_t)z[j] * in->k[j]) >> 11);
-                    z[j + 1u] = z[j] + (int32_t)(((int64_t)f * in->k[j]) >> 11);
+                f = (int32_t)(((int64_t)f * (int32_t)in->noise) >> 13);
+                for (j = PAD_NK; j-- > 0u;) {               /* (Q17: 32 bits hold it) */
+                    f -= (z[j] * in->k[j] + 1024) >> 11;
+                    z[j + 1u] = z[j] + ((f * in->k[j] + 1024) >> 11);
                 }
+                f = f > 524287 ? 524287 : f < -524287 ? -524287 : f;
                 z[0] = f;
-                x[c][i] = f;                                /* Q19 */
+                x[c][i] = f * 4;                            /* Q19 */
             }
         for (j = 0; j < in->np; j++) {
             pad_osc_t *o = &v->os[j];
             int32_t m0 = o->m[0] >> 12, m1 = o->m[1] >> 12, m2 = o->m[2] >> 12, m3 = o->m[3] >> 12;
-            for (i = 0; i < h; i++) {
-                int32_t s = pad_sin(o->ph), q = pad_sin(o->ph + 0x40000000u);
-                x[0][i] += (q * m0 + s * m1) >> 11;
-                x[1][i] += (q * m2 + s * m3) >> 11;
-                o->ph += o->inc;
-            }
+            uint32_t ph = o->ph, inc = o->inc;
+            if (o->base < 40000000u)                        /* under 200 Hz both channels are one */
+                for (i = 0; i < h; i++) {
+                    int32_t y = (pad_sin(ph + 0x40000000u) * m0 + pad_sin(ph) * m1) >> 11;
+                    x[0][i] += y;
+                    x[1][i] += y;
+                    ph += inc;
+                }
+            else
+                for (i = 0; i < h; i++) {
+                    int32_t s = pad_sin(ph), q = pad_sin(ph + 0x40000000u);
+                    x[0][i] += (q * m0 + s * m1) >> 11;
+                    x[1][i] += (q * m2 + s * m3) >> 11;
+                    ph += inc;
+                }
+            o->ph = ph;
             for (i = 0; i < 4u; i++)
                 o->m[i] += o->d[i];
             if (!--o->left)

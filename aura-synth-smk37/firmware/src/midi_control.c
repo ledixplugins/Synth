@@ -429,6 +429,12 @@ static void __attribute__((noinline)) midi_event(uint32_t st, uint32_t ch, uint3
 {
     if (song.g[G_ROUTE] != 1 && !midi_in_block(ch))
         return;
+#if BOARD_SMK37
+    if (st == 0x90u && d2 && ch == 9u && drums_on && fm_midi_ch != 10u) {   /* the DRUM KIT bank (aura_drums.c) */
+        drums_midi(d1, d2);
+        return;
+    }
+#endif
     if (st == 0x90u || st == 0x80u)
         midi_note_event(ch, d1, st == 0x90u ? d2 : 0);
     else if (st == 0xE0u) {

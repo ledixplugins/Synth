@@ -24,7 +24,8 @@
 #endif
 
 typedef struct { uint16_t f, lv; } dkit_body_t;             /* 16 Hz x 2^(f / 6144); 1/8 dB under 0 */
-typedef struct { int32_t c, r, y1, y2; } dkit_mode_t;       /* y = c y1 - r y2: 2 r cos w (Q29), r^2 (Q30); the two samples before (Q26) */
+typedef struct { int32_t c, r, y1, y2, life; } dkit_mode_t;       /* y = c y1 - r y2: 2 r cos w and r^2 (Q29); the two samples before (Q26);
+                                                             * life: the blocks until it is 76 dB under full scale, where it ends */
 typedef struct { uint8_t lv; int8_t k[DKIT_NK]; } dkit_noise_t;   /* 1/2 dB under 0 (what comes out); k = s (2 - |s|), s in Q7 */
 typedef struct {
     const char *name;
@@ -43,6 +44,7 @@ typedef struct {
     int32_t ba, na, gain;                                   /* the body's and the noise's level now, Q15; the velocity, Q12 */
     uint32_t ph, nm;                                        /* the body's phase; the modes still ringing */
     dkit_line_t lb, ln;                                     /* the body's place in its points, the noise's */
+    uint32_t blk;                                           /* blocks since it was struck */
     uint32_t cut, age;                                      /* frames left of its end (0: none asked) */
     int8_t piece;                                           /* -1: free */
 } dkit_voice_t;
@@ -113,7 +115,7 @@ static void dkit_move(dkit_voice_t *v, const dkit_piece_t *pc, int32_t *ba, int3
             v->ks[i] = s;
             pw = (uint32_t)(((uint64_t)pw * (4194304u - (uint32_t)(s * s))) >> 22);
         }
-        *na = (int32_t)(((int64_t)dkit_db((int32_t)p->lv * 64 + ((int32_t)p[1].lv - (int32_t)p->lv) * 64 * t / len) * (int32_t)dkit_root(pw)) >> 11);   /* Q19 */
+        *na = (int32_t)(((int64_t)dkit_db((int32_t)p->lv * 64 + ((int32_t)p[1].lv - (int32_t)p->lv) * 64 * t / len) * (int32_t)dkit_root(pw)) >> 13);   /* Q17 */
     }
 }
 static void dkit_end(dkit_voice_t *v)
@@ -168,6 +170,7 @@ static void dkit_hit(uint32_t piece, uint32_t vel, uint32_t live)
         v->y[i][1] = DKIT_MODES[pc->mode + i].y2;
     }
     v->nm = pc->nmode;
+    v->blk = 0;
     for (i = 0; i <= DKIT_NK; i++)
         v->z[i] = 0;
     v->ph = (uint32_t)pc->phase << 16;
@@ -198,7 +201,7 @@ static __attribute__((unused)) void dkit_stop(void)                             
         if (dkit_v[i].age && dkit_v[i].piece >= 0)
             dkit_end(&dkit_v[i]);
 }
-/* adds n (<= 32) frames to the finished output, Q15; mg = the level, Q12. The output is never touched where no piece sounds, and
+/* adds n (even, <= 32) frames to the finished output, Q15; mg = the level, Q12. The output is never touched where no piece sounds, and
  * the synth's part of the sum never is: near full scale the drums alone bend into the room it leaves */
 static void dkit_render(int32_t *out, uint32_t n, int32_t mg)
 {
@@ -227,19 +230,19 @@ static void dkit_render(int32_t *out, uint32_t n, int32_t mg)
             x[i] = 0;                                       /* Q19 */
         for (j = 0; j < v->nm; j++) {                       /* the modes, the longest first */
             const dkit_mode_t *m = &DKIT_MODES[pc->mode + j];
-            int32_t y1 = v->y[j][0], y2 = v->y[j][1], y;
-            for (i = 0; i < n; i++) {
-                y = (int32_t)(((int64_t)m->c * y1 - (((int64_t)m->r * y2) >> 1)) >> 29);
-                x[i] += y >> 7;
-                y2 = y1;
-                y1 = y;
+            int32_t y1 = v->y[j][0], y2 = v->y[j][1], c = m->c, r = m->r, *p = x;
+            for (i = n / 2u; i; i--) {                      /* (two samples a turn: nothing to move) */
+                y2 = (int32_t)(((int64_t)c * y1 - (int64_t)r * y2) >> 29);
+                *p++ += y2 >> 7;
+                y1 = (int32_t)(((int64_t)c * y2 - (int64_t)r * y1) >> 29);
+                *p++ += y1 >> 7;
             }
             v->y[j][0] = y1;
             v->y[j][1] = y2;
         }
-        while (v->nm && (uint32_t)(v->y[v->nm - 1u][0] < 0 ? -v->y[v->nm - 1u][0] : v->y[v->nm - 1u][0]) < 1500u &&
-               (uint32_t)(v->y[v->nm - 1u][1] < 0 ? -v->y[v->nm - 1u][1] : v->y[v->nm - 1u][1]) < 1500u)
-            v->nm--;                                        /* (under -93 dB: it is over) */
+        v->blk++;
+        while (v->nm && (int32_t)v->blk >= DKIT_MODES[pc->mode + v->nm - 1u].life)
+            v->nm--;
         dkit_step(&v->lb, pc->nbody, 2u, pc->bstep);
         dkit_step(&v->ln, pc->nnoise, 3u, pc->nstep);
         dkit_move(v, pc, &ba, &na, &inc);
@@ -248,20 +251,23 @@ static void dkit_render(int32_t *out, uint32_t n, int32_t mg)
                 x[i] += (int32_t)(((int64_t)dkit_sin(v->ph) * (v->ba * 32 + (ba - v->ba) * (int32_t)i)) >> 16);
                 v->ph += inc;
             }
-        if (na | v->na)
+        if (na | v->na) {
+            int32_t dn = na - v->na;
             for (i = 0; i < n; i++) {
                 int32_t f, *z = v->z;
                 dkit_rnd ^= dkit_rnd << 13;
                 dkit_rnd ^= dkit_rnd >> 17;
                 dkit_rnd ^= dkit_rnd << 5;
-                f = (int32_t)(((int64_t)((int32_t)dkit_rnd >> 16) * (v->na + ((na - v->na) / 32) * (int32_t)i)) >> 15);
+                f = (((int32_t)dkit_rnd >> 18) * ((v->na >> 2) + ((dn * (int32_t)i) >> 7))) >> 11;   /* Q17; |f| stays under 2^20 */
                 for (j = DKIT_NK; j-- > 0u;) {
-                    f -= (int32_t)(((int64_t)z[j] * v->ks[j]) >> 11);
-                    z[j + 1u] = z[j] + (int32_t)(((int64_t)f * v->ks[j]) >> 11);
+                    f -= (z[j] * v->ks[j] + 1024) >> 11;
+                    z[j + 1u] = z[j] + ((f * v->ks[j] + 1024) >> 11);
                 }
+                f = f > 524287 ? 524287 : f < -524287 ? -524287 : f;
                 z[0] = f;
-                x[i] += f;
+                x[i] += f * 4;
             }
+        }
         v->ba = ba;
         v->na = na;
         g = (int32_t)(((uint32_t)v->gain * pc->gain) >> 12);
