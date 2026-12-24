@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Edição gratuita (desktop/livre): a transformação tira só o licenciamento e o pacote de atualização gratuito é assinado e verificável.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), os = require('os');
 const raiz = path.join(__dirname, '..'); const { transformarIndex, LIVRE, GUARDA } = require(path.join(raiz, 'desktop/livre/transformar'));

@@ -1,4 +1,4 @@
-// Ledix Plugins - sistema visual da família AURA (JUCE). Copyright (c) 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
+// Ledix Plugins - sistema visual da família AURA (JUCE). Copyright (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Cores, fontes e controles usados pelos plugins. Só desenho e interação: não conhece o motor de som.
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>

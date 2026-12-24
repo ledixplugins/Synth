@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Knob girado no controlador muda o som na hora, mesmo sem quadro de tela (janela minimizada); o desenho vem depois.
 from playwright.sync_api import sync_playwright
 URL='http://localhost:8765/index.html'

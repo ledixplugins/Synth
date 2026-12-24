@@ -1,5 +1,6 @@
 {
  "name": "AURA Synth",
+ "description": "Sintetizador criado por Thiago Rodrigo Galvão, da Ledix Plugins.",
  "short_name": "AURA Synth",
  "start_url": "./",
  "scope": "./",

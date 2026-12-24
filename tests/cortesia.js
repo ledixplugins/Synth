@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Chaves de cortesia: só a chave privada certa gera chaves aceitas; qualquer alteração invalida.
 const crypto = require('crypto'), path = require('path');
 const { gerar, verificar } = require(path.join(__dirname, '..', 'desktop', 'src', 'cortesia.js'));

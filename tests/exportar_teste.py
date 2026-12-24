@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # No teste grátis (desktop) só os presets criados pelo usuário podem ser exportados; os de fábrica, só com licença.
 import json,time,zipfile,sys
 from playwright.sync_api import sync_playwright

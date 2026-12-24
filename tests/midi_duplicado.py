@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Um pad que chega por várias portas MIDI (ou repica) deve trocar UM preset por aperto, não vários.
 from playwright.sync_api import sync_playwright
 INIT="""window.__ins=[1,2,3].map(i=>({name:'SMK '+i,onmidimessage:null}));

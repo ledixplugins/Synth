@@ -1,4 +1,4 @@
-// Chaves de cortesia (presente) do AURA Synth. © 2026 Thiago R. Galvão.
+// Chaves de cortesia (presente) do AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins).
 // Formato: AURA1.<dados em base64url>.<assinatura Ed25519 em base64url>, dados = "synth|<e-mail>|<id>".
 // A assinatura usa a mesma chave privada das atualizações, mas sobre o texto "AURA-CORTESIA|<dados>":
 // assim uma assinatura de chave nunca vale como pacote de atualização, e vice-versa.

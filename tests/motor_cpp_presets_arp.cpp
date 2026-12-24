@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Verifica, com o motor e o arpejador do plugin (os mesmos arquivos do VST3/AU), os 36 presets de fábrica:
 //  1) cada preset toca (não é mudo, não tem NaN, não passa de um nível absurdo);
 //  2) só os 4 presets do AURA Keys com arpejo (GRIT BASS, 808 BOOM, WALK BASS, DISCO ARP) trazem arpejo, com valores válidos, e o arpejador do plugin toca no andamento do preset.

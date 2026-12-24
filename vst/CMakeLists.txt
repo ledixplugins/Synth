@@ -16,7 +16,10 @@ if(APPLE)
 endif()
 
 juce_add_plugin(AuraSynthBass
-  COMPANY_NAME "Thiago R. Galvao"
+  COMPANY_NAME "Ledix Plugins"
+  COMPANY_COPYRIGHT "(c) 2026 Thiago Rodrigo Galvao (Ledix Plugins)"
+  COMPANY_WEBSITE "https://ledixplugins.com.br"
+  DESCRIPTION "AURA Synth, criado por Thiago Rodrigo Galvao, da Ledix Plugins"
   PLUGIN_MANUFACTURER_CODE Trgl
   PLUGIN_CODE Asb1
   FORMATS ${FORMATS}

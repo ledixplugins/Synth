@@ -1,3 +1,4 @@
+; AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 ; Instala o plugin VST3 junto com o app e remove na desinstalação.
 ; O produto se chamava AURA Synth Bass: o plugin com o nome antigo é removido para não aparecer duas vezes na DAW.
 !macro customInstall

@@ -1,9 +1,10 @@
 AURA SYNTH
-Copyright (c) 2026 Thiago R. Galvão. Todos os direitos reservados.
+Copyright (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.
 All rights reserved.
 
 O código-fonte, o design, o logotipo, os textos e a estrutura do AURA Synth
-são de autoria e propriedade de Thiago R. Galvão (GitHub: thiagorgalvao-sketch).
+são criação de Thiago Rodrigo Galvão (GitHub: thiagorgalvao-sketch), que os publica
+em nome da Ledix Plugins (https://ledixplugins.com.br).
 
 É permitido apenas:
   - abrir e usar o aplicativo publicado pelo autor para fins pessoais;
@@ -17,8 +18,9 @@ Sem autorização prévia e por escrito do autor, é proibido:
 
 Presets: os presets importados de terceiros (por exemplo, arquivos de patches
 de fabricantes ou de outros autores) não são de propriedade do autor deste
-projeto e não são cobertos por esta licença.
+projeto e não são cobertos por esta licença. Os componentes de terceiros e a
+origem dos presets de fábrica estão em AUTORIA.md.
 
 O software é fornecido "como está", sem garantias de qualquer tipo.
 
-Contato para autorização: via perfil do GitHub thiagorgalvao-sketch.
+Contato para autorização: contato@ledixplugins.com.br

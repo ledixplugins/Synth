@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Copia o app web (index.html e ícones) da raiz do repositório para desktop/app antes de empacotar.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), out = path.join(__dirname, '..', 'app');

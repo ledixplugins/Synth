@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 import json,re,sys,os
 from playwright.sync_api import sync_playwright
 IDX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'); APPLY=len(sys.argv)>1 and sys.argv[1]=='apply'

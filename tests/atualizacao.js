@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Atualização sem reinstalar: assinatura, integridade, versões, "o que mudou", decisão do usuário, reversão e nova instalação.
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const upd = require('../desktop/src/updater');

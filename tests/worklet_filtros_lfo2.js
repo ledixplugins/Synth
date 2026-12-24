@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Verifica no Node: modos de filtro (LP/BP/HP, ácido), LFO 2 (vibrato com atraso) e erro/FM
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');

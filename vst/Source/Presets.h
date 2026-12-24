@@ -1,6 +1,6 @@
 // Gerado por vst/gerar-presets.js a partir dos presets de fábrica do index.html.
 // NÃO edite à mão: mexa no index.html e rode o script de novo.
-// Autor: Thiago R. Galvão (AURA-SB-TRG-2026)
+// AURA Synth, de Thiago Rodrigo Galvão (Ledix Plugins). ID: AURA-SB-TRG-2026. Origem dos presets: AUTORIA.md
 #pragma once
 namespace aura {
 static const int kNumParams = 74;

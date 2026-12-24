@@ -1,5 +1,5 @@
 // Edição gratuita do AURA Synth: tira só o licenciamento (teste de 15 dias, chave, e-mail) da interface.
-// Todo o resto do app é idêntico ao da edição comercial. © 2026 Thiago R. Galvão.
+// Todo o resto do app é idêntico ao da edição comercial. © 2026 Thiago Rodrigo Galvão (Ledix Plugins).
 // A transformação é feita na hora de montar o instalador e o pacote de atualização: o index.html do repositório não muda.
 const GUARDA = "const D=window.auraDesktop; if(!D) return;           // app web: sem licenciamento";
 const LIVRE  = "const D=window.auraDesktop; window.__licReady=true; return;   // edição gratuita: sem licenciamento (nada de teste, chave ou e-mail)";

@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Botão mapeado vale pela nota E pelo canal: o pad (canal 10) troca de preset; a tecla de mesmo número (canal 1) toca a nota.
 # O primeiro preset de fábrica é o WORSHIP SUB (os presets do AURA Keys).
 from playwright.sync_api import sync_playwright

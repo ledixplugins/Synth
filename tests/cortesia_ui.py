@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Tela de ativação com chave de cortesia (a assinatura é conferida pelo app; aqui o app é simulado).
 import json
 from playwright.sync_api import sync_playwright

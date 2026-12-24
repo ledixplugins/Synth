@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 exec(open('tests/_fxhead.py').read())
 import numpy as np
 from playwright.sync_api import sync_playwright

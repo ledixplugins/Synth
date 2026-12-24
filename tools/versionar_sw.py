@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 """Carimba o nome do cache do service worker (sw.js) com um resumo do conteúdo dos arquivos guardados.
 Uso:  python3 tools/versionar_sw.py          -> atualiza o sw.js
       python3 tools/versionar_sw.py --check  -> só confere (sai com erro se o sw.js estiver velho; usado no CI)

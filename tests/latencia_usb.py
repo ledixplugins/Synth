@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # MIDI por cabo liga ao abrir (sem tocar na tela); no app instalado a 1ª nota do teclado já soa; buffer de áudio mínimo.
 import json
 from playwright.sync_api import sync_playwright

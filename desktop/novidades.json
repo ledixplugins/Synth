@@ -1,6 +1,16 @@
 [
   {
     "version": "2.6.8",
+    "date": "2026-12-24",
+    "titulo": "Autoria",
+    "itens": [
+      "O programa e o plugin mostram a autoria completa: AURA Synth, criado por Thiago Rodrigo Galvão, da Ledix Plugins.",
+      "Na DAW, o plugin passa a aparecer como sendo da Ledix Plugins (depois de baixar o instalador de novo).",
+      "O som, os presets e os ajustes continuam iguais."
+    ]
+  },
+  {
+    "version": "2.6.8",
     "date": "2026-12-23",
     "titulo": "O mesmo número do AURA Keys",
     "itens": [

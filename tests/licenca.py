@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Testa o licenciamento do app desktop com um servidor de licenças falso (compatível com o protocolo ativar/validar/desativar).
 import json,time,sys
 from playwright.sync_api import sync_playwright

@@ -1,4 +1,4 @@
-// Arpejador do AURA (porte da versão web). (c) 2026 Thiago R. Galvão
+// Arpejador do AURA (porte da versão web). (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins)
 #pragma once
 #include <vector>
 #include <algorithm>

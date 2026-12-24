@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # O AURA nunca pode ter rolagem: em qualquer tamanho de janela o painel inteiro cabe.
 from playwright.sync_api import sync_playwright
 T=[(1440,900),(1280,720),(1366,768),(1100,650),(1024,600),(1920,1080),(1280,600),(900,500),(2560,1300),(800,450)]

@@ -1,4 +1,4 @@
-// AURA Synth (plugin) - Copyright (c) 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
+// AURA Synth (plugin) - Copyright (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "AuraEngine.h"

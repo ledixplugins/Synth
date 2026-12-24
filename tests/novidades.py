@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Testes das novidades: exportação .syx/.mdp (ida e volta e bloqueio no teste/demonstração), arpejo ligado pelo preset,
 # aviso de som bloqueado no celular, lista de presets por família com busca. Requer o servidor em http://localhost:8765.
 import zipfile, glob, os, tempfile

@@ -1,4 +1,4 @@
-// AURA Synth (plugin) - Copyright (c) 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
+// AURA Synth (plugin) - Copyright (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 using namespace juce;
@@ -169,7 +169,7 @@ bool AuraProcessor::exportJson(const File& f) const {
         }
         list.add(var(o));
     }
-    auto* root = new DynamicObject(); root->setProperty("aura", 1); root->setProperty("origem", "AURA-SB-TRG-2026 (c) 2026 Thiago R. Galvao"); root->setProperty("presets", list);
+    auto* root = new DynamicObject(); root->setProperty("aura", 1); root->setProperty("origem", "AURA-SB-TRG-2026 (c) 2026 Thiago Rodrigo Galvao (Ledix Plugins)"); root->setProperty("presets", list);
     return f.replaceWithText(JSON::toString(var(root)));
 }
 

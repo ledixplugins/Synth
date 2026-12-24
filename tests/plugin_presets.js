@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Confere o plugin VST3/AU com o app: Presets.h tem de ser exatamente o que o gerador produz a partir do index.html
 // (mesma ordem e mesmos valores), os parâmetros de arpejo têm de existir no plugin e o preset deve ligar/desligar o arpejador.
 const fs=require('fs'), cp=require('child_process'), path=require('path');

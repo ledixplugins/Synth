@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # CHURCH SYNTH BASS virou WORSHIP SYNTH BASS, e os presets do AURA Keys foram renomeados (PYT BASS virou POP BASS...):
 # favoritos e setlist salvos com o nome antigo passam para o nome novo.
 from playwright.sync_api import sync_playwright

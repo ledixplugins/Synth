@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins)
+# Copyright (C) 2026 Thiago Rodrigo Galvão (Ledix Plugins)
 """AURA Keys -> AURA Synth: os presets de fábrica do AURA Synth são os do AURA Keys (decisão do Thiago, 16/12/2026).
 
 A fonte é a biblioteca do firmware, source/tools/synth_library.json em ledixplugins/aura-smk37 (o AURA Keys mora lá desde

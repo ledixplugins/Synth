@@ -3,7 +3,7 @@
 // Renderiza presets do AURA Synth com o motor do próprio app (o AudioWorklet "aura-voice" e o compressor "aura-comp" do
 // index.html, as mesmas automações do app). Usado por tools/keys_para_synth.py para aproximar os presets do AURA Keys.
 //   node tools/synth_render.js JOBS.json DIR      (JOBS: [{p: preset, seq: [[t, on, nota, vel], ...], secs}], um WAV por job)
-// Baseado em smk37/tests/aura_ref.js. © 2026 Thiago R. Galvão (Ledix Plugins).
+// Baseado em smk37/tests/aura_ref.js. © 2026 Thiago Rodrigo Galvão (Ledix Plugins).
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');

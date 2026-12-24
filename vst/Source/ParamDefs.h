@@ -1,4 +1,4 @@
-// Definição dos parâmetros do plugin (mesma ordem de aura::P). (c) 2026 Thiago R. Galvão
+// Definição dos parâmetros do plugin (mesma ordem de aura::P). (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins)
 #pragma once
 #include "AuraEngine.h"
 namespace aura {

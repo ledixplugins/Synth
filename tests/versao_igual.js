@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // O AURA Synth usa sempre o mesmo número de versão do AURA Keys (firmware). Uso: node tests/versao_igual.js
 const fs = require('fs'), path = require('path');
 const ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');

@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Gera chaves de cortesia do AURA Synth. Uso: node tools/gerar_cortesia.js <chave-privada.pem> email1 [email2 ...]
 // A chave privada é a mesma do segredo AURA_UPDATE_KEY. Anote o id de cada chave: é ele que cancela a chave depois.
 const fs = require('fs'), path = require('path');

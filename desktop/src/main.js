@@ -1,4 +1,4 @@
-// AURA Synth — app desktop. © 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
+// AURA Synth — app desktop. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 const { app, BrowserWindow, Menu, protocol, net, session, shell, ipcMain, dialog, powerSaveBlocker } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const cortesia = require('./cortesia');
@@ -105,7 +105,7 @@ app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm));
-  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o ' + NOME, message: NOME + ' ' + app.getVersion(), detail: 'Criado por Thiago R. Galvão\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\n' + (LIVRE ? 'Edição gratuita, para sempre.\nhttps://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') });
+  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o ' + NOME, message: NOME + ' ' + app.getVersion(), detail: 'Criado por Thiago Rodrigo Galvão, da Ledix Plugins\nledixplugins.com.br\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\n' + (LIVRE ? 'Edição gratuita, para sempre.\nhttps://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === 'darwin' ? [{ label: NOME, submenu: [{ label: 'Sobre o ' + NOME, click: about }, { type: 'separator' }, { role: 'hide', label: 'Ocultar' }, { role: 'hideOthers', label: 'Ocultar outros' }, { type: 'separator' }, { role: 'quit', label: 'Sair' }] }] : []),
     { label: 'Exibir', submenu: [{ role: 'togglefullscreen', label: 'Tela cheia' }, { role: 'reload', label: 'Recarregar' }, { role: 'zoomIn', label: 'Aumentar' }, { role: 'zoomOut', label: 'Diminuir' }, { role: 'resetZoom', label: 'Tamanho normal' }] },

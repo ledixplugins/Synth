@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Edição gratuita no app desktop (interface transformada por desktop/livre): nada de teste, chave, e-mail ou bloqueio.
 import sys, json
 from playwright.sync_api import sync_playwright

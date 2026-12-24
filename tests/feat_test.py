@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 import json,sys
 from playwright.sync_api import sync_playwright
 URL='http://localhost:8765/index.html'

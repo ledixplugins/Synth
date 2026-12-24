@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # O AURA Synth é gratuito (1.4.0): no app instalado abre direto, sem tela de licença, também para quem vem do 1.3.4 com o
 # teste vencido; os presets do usuário, os favoritos e a setlist ficam, e itens de timbres que saíram são pulados.
 from playwright.sync_api import sync_playwright

@@ -3,7 +3,7 @@
   "productName": "AURA Synth",
   "version": "2.6.8",
   "description": "AURA Synth — sintetizador de baixo",
-  "author": "Thiago R. Galvão",
+  "author": { "name": "Thiago Rodrigo Galvão, Ledix Plugins", "url": "https://ledixplugins.com.br" },
   "license": "UNLICENSED",
   "private": true,
   "main": "src/main.js",
@@ -22,7 +22,7 @@
   "build": {
     "appId": "br.com.ledixplugins.aurasynthbass",
     "productName": "AURA Synth",
-    "copyright": "© 2026 Thiago R. Galvão. Todos os direitos reservados.",
+    "copyright": "© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -44,7 +44,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "publisherName": "Thiago R. Galvão",
+      "publisherName": "Ledix Plugins",
       "legalTrademarks": "AURA Synth",
       "extraResources": [
         {
@@ -80,7 +80,7 @@
         }
       ],
       "extendInfo": {
-        "NSHumanReadableCopyright": "© 2026 Thiago R. Galvão. Todos os direitos reservados."
+        "NSHumanReadableCopyright": "© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados."
       }
     }
   }

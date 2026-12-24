@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Ícone "NOVA VERSÃO" + o que mudou + decisão do usuário (simula a ponte do Electron).
 from playwright.sync_api import sync_playwright
 INIT="""window.__calls=[];window.__cb=null;window.__apply=true;

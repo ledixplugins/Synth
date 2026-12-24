@@ -1,4 +1,4 @@
-# Testes da interface do plugin. (c) 2026 Thiago R. Galvão
+# Testes da interface do plugin. (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins)
 # cmake -S tests/plugin_interface -B b -DJUCE_DIR=<pasta do JUCE 8.0.6> && cmake --build b
 # teste: confere os 119 controles, presets, A/B, desfazer. shot som: impressão digital do som dos 28 presets (comparar antes e depois). shot x.png 1280 772 0 300 <aba>: foto.
 # Linux sem Xrandr/Xinerama/ALSA: exporte CXXFLAGS com -DJUCE_USE_XRANDR=0 -DJUCE_USE_XINERAMA=0 -DJUCE_USE_XCURSOR=0 -DJUCE_USE_XRENDER=0 -DJUCE_USE_XSHM=0

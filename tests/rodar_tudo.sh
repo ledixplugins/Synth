@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Roda todos os testes automáticos antes de publicar. Uso: tests/rodar_tudo.sh   (na raiz do repositório)
 cd "$(dirname "$0")/.." || exit 1
 ok=0; falha=0; T=$(mktemp -d)
@@ -9,6 +10,7 @@ echo "Motor (Node):";  for f in tests/worklet_unit.js tests/worklet_filtros_lfo2
 echo "Motor C++:";     for f in tests/motor_cpp_efeitos tests/motor_cpp_filtros tests/motor_cpp_modmix tests/motor_cpp_unissono_anel tests/motor_cpp_presets_arp; do g++ -O2 -std=c++17 -Ivst/Source "$f.cpp" -o "$T/t" 2>"$T/e.txt" && rodar "$f" "$T/t" || { echo "  FALHOU $f (compilação)"; falha=$((falha+1)); }; done
 echo "Atualização do app (Node):"; rodar tests/atualizacao.js node tests/atualizacao.js
 echo "Chaves de cortesia (Node):"; rodar tests/cortesia.js node tests/cortesia.js
+echo "Autoria (Node):"; rodar tests/autoria.js node tests/autoria.js
 echo "Versão igual à do AURA Keys (Node):"; rodar tests/versao_igual.js node tests/versao_igual.js
 echo "Presets do AURA Keys:"; rodar tools/keys_para_synth.py python3 tools/keys_para_synth.py --conferir
 echo "Plugin x app (Node):"; rodar tests/plugin_presets.js node tests/plugin_presets.js

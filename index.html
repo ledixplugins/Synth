@@ -3,14 +3,16 @@
 <head>
 <!--
   AURA Synth — sintetizador de baixo para navegador.
-  Criação e direção: Thiago R. Galvão (GitHub: thiagorgalvao-sketch), 2026.
-  © 2026 Thiago R. Galvão. Todos os direitos reservados.
+  Criação, autoria e direção: Thiago Rodrigo Galvão, em nome da Ledix Plugins (https://ledixplugins.com.br), 2026.
+  Autoria e componentes de terceiros: AUTORIA.md no repositório do projeto.
+  © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.
   Proibida a cópia, redistribuição, modificação ou uso comercial sem autorização por escrito.
   Código-fonte original; programa de computador protegido pela Lei 9.609/1998 e pela Lei 9.610/1998.
   Projeto: https://github.com/ledixplugins/Synth
 -->
-<meta name="author" content="Thiago R. Galvão">
-<meta name="copyright" content="© 2026 Thiago R. Galvão. Todos os direitos reservados.">
+<meta name="author" content="Thiago Rodrigo Galvão, Ledix Plugins">
+<meta name="publisher" content="Ledix Plugins">
+<meta name="copyright" content="© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.">
 <meta charset="utf-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
@@ -835,7 +837,7 @@
   <div id="mNone" class="ios-f" hidden>Nenhum ajuste encontrado.</div>
   <p class="ios-f">Gire os knobs arrastando para cima e para baixo. Toque duplo volta ao valor salvo, marcado pelo ponto vermelho. Toque no visor para abrir a lista de presets. Pitch bend: +2 semitons acima, −12 abaixo. A roda MOD (CC1) adiciona vibrato. O cadeado trava os controles da tela.</p>
   <p id="engineInfo"></p>
-  <p class="about"><i class="ldx ldx-about" role="img" aria-label="Ledix Plugins"></i>AURA SYNTH · Ledix Plugins · © 2026 · Todos os direitos reservados</p>
+  <p class="about"><i class="ldx ldx-about" role="img" aria-label="Ledix Plugins"></i>AURA SYNTH · criado por Thiago Rodrigo Galvão · Ledix Plugins · © 2026 · Todos os direitos reservados</p>
   <input id="fileIn" type="file" accept=".syx,.mdp,.json,application/json" multiple hidden>
 </div></div>
 
@@ -884,7 +886,7 @@
 
 <script>
 (function(){
-  const AURA_AUTOR='Thiago R. Galvão', AURA_ANO=2026, AURA_ID='AURA-SB-TRG-2026';
+  const AURA_AUTOR='Thiago Rodrigo Galvão (Ledix Plugins)', AURA_ANO=2026, AURA_ID='AURA-SB-TRG-2026';
   try{ console.log('%cAURA SYNTH%c © 2026 '+AURA_AUTOR+' — todos os direitos reservados','font-weight:700;color:#e8a33d','');}catch(e){ dbg(e); }
   const $ = id => document.getElementById(id);
   const LS = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
@@ -2536,7 +2538,7 @@
 })();
 </script>
 <script>
-/* AURA SYNTH — gratuito. © 2026 Thiago R. Galvão. Todos os direitos reservados.
+/* AURA SYNTH — gratuito. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.
    Sem teste, chave de ativação, cadastro nem servidor de licenças: o app abre direto, com todos os recursos.
    Só resta o botão "APOIE", que abre a página de apoio do site (opcional, o valor é livre).
    window.AuraLic continua existindo para o restante do app, sempre como "liberado". */
@@ -2555,10 +2557,10 @@
 <script>document.querySelectorAll(".seg.lever").forEach(function(g){if(g.querySelectorAll("button").length===2)g.classList.add("rk")});</script>
 <script>
 /* AURA Synth — modo demonstração (só quando a página é aberta com ?demo=1, como no site de vendas).
-   © 2026 Thiago R. Galvão. Sem limite de tempo: o AURA é gratuito; a demonstração só convida a baixar o app. */
+   © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Sem limite de tempo: o AURA é gratuito; a demonstração só convida a baixar o app. */
 (function(){
   const dbg=function(e){ try{ if(window.auraDbg) window.auraDbg(e); }catch(_){ /* só registro */ } };
-  if(window.auraDesktop || !/[?&]demo=1(&|$)/.test(location.search)) return;
+  if(window.auraDesktop || !/[?&]demo=1(&|$)/.test(location.search) || location.hostname==='synth.ledixplugins.com.br') return;   // no endereço do AURA Synth online, sempre completo
   var LIM=300, KEY='aura_demo_v1', JANELA=12*3600*1000, BUY='https://ledixplugins.com.br/aurasynth/#baixar';
   function ld(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o && Date.now()-o.t0<JANELA) return o; }catch(e){ dbg(e); } return {t0:Date.now(),used:0}; }
   function sv(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){ dbg(e); } }

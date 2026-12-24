@@ -165,7 +165,7 @@ jobs:
           TAG="v${VERSAO}"
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 \
             && gh release upload "$TAG" rel/* --clobber --repo "${{ github.repository }}" \
-            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "AURA Synth $TAG" --notes "Instaladores do AURA Synth (antes AURA Synth Bass) para Windows e macOS. © 2026 Thiago R. Galvão."
+            || gh release create "$TAG" rel/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "AURA Synth $TAG" --notes "Instaladores do AURA Synth (antes AURA Synth Bass) para Windows e macOS. © 2026 Thiago Rodrigo Galvão (Ledix Plugins)."
   atualizacao:
     # publica a interface nova, assinada, para os apps já instalados se atualizarem sozinhos (sem reinstalar)
     if: github.ref == 'refs/heads/comercial' || startsWith(github.ref, 'refs/tags/v')

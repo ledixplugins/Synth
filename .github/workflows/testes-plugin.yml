@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 name: Testes do plugin (presets e arpejo)
 # Roda a cada push: confere que Presets.h bate com o app e que os 33 presets e o arpejador do plugin funcionam no motor C++.
 on:

@@ -1,4 +1,4 @@
-// AURA Synth (plugin) - interface. Copyright (c) 2026 Thiago R. Galvão. Todos os direitos reservados. ID: AURA-SB-TRG-2026
+// AURA Synth (plugin) - interface. Copyright (c) 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Só tela: todos os valores vão e voltam pelos parâmetros do processador (automação e presets seguem iguais).
 #include "PluginEditor.h"
 #include <complex>
@@ -213,7 +213,7 @@ public:
         w->enterModalState(true, ModalCallbackFunction::create([s = SafePointer<AuraPanel>(this), w](int r) { if (r == 1 && s && w->getTextEditorContents("nome").trim().isNotEmpty()) { s->proc.saveUserPreset(w->getTextEditorContents("nome")); s->refreshPreset(true); } w->setLookAndFeel(nullptr); delete w; }), false);
     }
     void menu() {
-        PopupMenu m, s; int i = 10; for (auto* t : { "80%", "100%", "120%", "150%" }) s.addItem(i++, t); m.addItem(1, "Importar presets..."); m.addItem(2, "Exportar meus presets...", proc.userCount() > 0); m.addSeparator(); m.addSubMenu("Tamanho da janela", s); m.addSeparator(); m.addItem(3, U8("AURA Synth · © 2026 Thiago R. Galvão"), false);
+        PopupMenu m, s; int i = 10; for (auto* t : { "80%", "100%", "120%", "150%" }) s.addItem(i++, t); m.addItem(1, "Importar presets..."); m.addItem(2, "Exportar meus presets...", proc.userCount() > 0); m.addSeparator(); m.addSubMenu("Tamanho da janela", s); m.addSeparator(); m.addItem(3, U8("AURA Synth · © 2026 Thiago Rodrigo Galvão (Ledix Plugins)"), false);
         m.setLookAndFeel(&getLookAndFeel()); m.showMenuAsync(PopupMenu::Options().withTargetComponent(kMenu), [w = SafePointer<AuraPanel>(this)](int r) { if (!w) return; if (r == 1) w->imp(); else if (r == 2) w->exp(); else if (r >= 10 && w->onScale) w->onScale(std::array<float, 4>{ 0.8f, 1.0f, 1.2f, 1.5f }[(size_t)(r - 10)]); });
     }
     void imp() { chooser = std::make_unique<FileChooser>("Importar presets (backup .json do AURA)", File(), "*.json"); chooser->launchAsync(FileBrowserComponent::openMode | FileBrowserComponent::canSelectFiles, [s = SafePointer<AuraPanel>(this)](const FileChooser& f) { const auto q = f.getResult(); if (s && q.existsAsFile()) { const int n = s->proc.importJson(q); s->hintText(String(n) + (n == 1 ? " preset importado" : " presets importados")); s->refreshPreset(true); } }); }

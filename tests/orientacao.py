@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Celular e tablet só funcionam na horizontal; em pé aparece o aviso. Também confere nome das teclas, ids únicos e registro de erros.
 import re,os,sys
 from playwright.sync_api import sync_playwright

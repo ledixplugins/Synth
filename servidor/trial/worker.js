@@ -1,5 +1,5 @@
 // Servidor do teste grátis dos plugins AURA (Cloudflare Worker + banco D1 "aura-trials").
-// © 2026 Thiago R. Galvão. Todos os direitos reservados.
+// © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.
 // Guarda só o resumo criptografado (SHA-256) do e-mail, nunca o e-mail em texto. Um e-mail só inicia o teste uma vez
 // por produto: se já existe, devolve a data original de início, então o prazo de 15 dias não reinicia.
 // A tabela guarda o teste por produto (chave: product + email_hash). O produto é fixo por rota, nunca vem do corpo

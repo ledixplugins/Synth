@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 import sys,os,numpy as np
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'_fxhead.py')).read())
 with sync_playwright() as p:

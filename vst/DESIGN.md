@@ -1,6 +1,6 @@
 # Sistema visual da família AURA (Ledix Plugins)
 
-Código: `Source/Ledix.h`. Cada produto muda só `Accent` (cor de destaque e cor do visor). © 2026 Thiago R. Galvão.
+Código: `Source/Ledix.h`. Cada produto muda só `Accent` (cor de destaque e cor do visor). © 2026 Thiago Rodrigo Galvão (Ledix Plugins).
 
 - **Assinatura:** o anel de pontos do ícone vira a escala do knob. Os pontos acesos mostram o valor; em parâmetros com centro, acendem a partir do meio.
 - **Superfície:** grafite fosco chapado (`#191B1E`), gaveta mais escura (`#141618`), laterais de madeira. Seções separadas por linhas finas, sem caixas.

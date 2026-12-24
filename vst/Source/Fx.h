@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 #pragma once
 // Efeitos inspirados no JD-Xi: EFX1 (distorção / fuzz / bitcrusher) -> EFX2 (chorus / flanger / phaser / anel) -> reverb.
 // Mesmas faixas e nomes do app web. C++ puro (sem JUCE), para poder ser testado com g++.

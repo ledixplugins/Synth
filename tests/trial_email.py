@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 # Teste grátis com e-mail: começa só depois do e-mail, o mesmo e-mail não reinicia o prazo, e sem internet o primeiro passo avisa.
 import json,time,sys,urllib.parse as up
 from playwright.sync_api import sync_playwright

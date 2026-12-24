@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 #include <JuceHeader.h>
 #include "PluginEditor.cpp"
 int bad=0; void ok(bool c,String m){ if(!c)bad++; printf("%s %s\n",c?"ok   ":"FALHA",m.toRawUTF8()); }

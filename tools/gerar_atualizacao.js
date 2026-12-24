@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 // Gera o pacote de atualização assinado (aura-update.json) com a interface atual do app.
 // Uso: AURA_UPDATE_KEY="<chave privada PEM>" AURA_BUILD=<número crescente> AURA_VERSAO=1.2.0 node tools/gerar_atualizacao.js [saida.json]
 const fs = require('fs'), path = require('path'), crypto = require('crypto');

@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 from playwright.sync_api import sync_playwright
 src=open('/tmp/feat_test.py').read(); exec(src.split("res={}; errs=[]")[0])
 HOOK=open('/tmp/arp_test.py').read().split('HOOK="""')[1].split('"""')[0]

@@ -1,3 +1,4 @@
+# AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 """Um preset pode trazer os próprios efeitos.
 
 Com os presets do AURA Keys (16/12/2026): o preset que pede chorus liga o chorus, o que pede distorção liga a

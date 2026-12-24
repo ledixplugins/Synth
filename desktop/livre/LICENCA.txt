@@ -1,6 +1,6 @@
 AURA SYNTH FREE — TERMOS DE USO
 
-© 2026 Thiago R. Galvão (Ledix Plugins). Todos os direitos reservados.
+© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados.
 
 1. O AURA Synth Free é gratuito, e continuará gratuito. Não há teste, chave de ativação, cadastro nem prazo.
 2. Você pode usar o programa e o plugin (VST3 e AU) para fins pessoais e profissionais, inclusive em shows,

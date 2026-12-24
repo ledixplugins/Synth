@@ -1,3 +1,4 @@
+// AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
 const fs=require('fs');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const a=html.indexOf('const WORKLET = `')+'const WORKLET = `'.length, b=html.indexOf('`;',a);
