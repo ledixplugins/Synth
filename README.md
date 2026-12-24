@@ -10,6 +10,11 @@ Baixe ou toque agora: https://ledixplugins.com.br/aurasynth/
 - Importa presets `.syx` (Moog Sub Phatty) e `.mdp` (Minimoog Model D para iPad) por aproximação.
 - Mapeamento de knobs e botões do controlador, modo tocar em tela cheia e uso sem internet depois da primeira visita.
 
+## AURA Keys
+
+O firmware AURA Keys, para o M-Vave SMK-37 Pro (GPL-3.0), tem repositório próprio, com o código-fonte e os downloads: [ledixplugins/aura-smk37](https://github.com/ledixplugins/aura-smk37).
+The source code of the AURA Keys firmware is at [ledixplugins/aura-smk37](https://github.com/ledixplugins/aura-smk37).
+
 ## Autoria e direitos
 
 © 2026 Thiago R. Galvão. Todos os direitos reservados. Veja o arquivo LICENSE. Presets importados de terceiros não são cobertos por essa licença.
