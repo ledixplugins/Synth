@@ -105,11 +105,11 @@ app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'media', 'audioCapture', 'fullscreen'].includes(perm));
-  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o ' + NOME, message: NOME + ' ' + app.getVersion(), detail: 'Criado por Thiago Rodrigo Galvão, da Ledix Plugins\nledixplugins.com.br\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\n' + (LIVRE ? 'Edição gratuita, para sempre.\nhttps://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') });
+  const about = () => dialog.showMessageBox({ type: 'info', title: 'Sobre o ' + NOME, message: NOME + ' ' + app.getVersion(), detail: 'Criado por Thiago Rodrigo Galvão, da Ledix Plugins\nledixplugins.com.br\n© 2026 · Todos os direitos reservados\nID: AURA-SB-TRG-2026\n\n' + (LIVRE ? 'Edição gratuita, para sempre.\nhttps://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynth/') });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === 'darwin' ? [{ label: NOME, submenu: [{ label: 'Sobre o ' + NOME, click: about }, { type: 'separator' }, { role: 'hide', label: 'Ocultar' }, { role: 'hideOthers', label: 'Ocultar outros' }, { type: 'separator' }, { role: 'quit', label: 'Sair' }] }] : []),
     { label: 'Exibir', submenu: [{ role: 'togglefullscreen', label: 'Tela cheia' }, { role: 'reload', label: 'Recarregar' }, { role: 'zoomIn', label: 'Aumentar' }, { role: 'zoomOut', label: 'Diminuir' }, { role: 'resetZoom', label: 'Tamanho normal' }] },
-    { label: 'Ajuda', submenu: [{ label: LIVRE ? 'Página do AURA Synth Free' : 'Site do AURA', click: () => shell.openExternal(LIVRE ? 'https://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynthbass/') }, ...(process.platform !== 'darwin' ? [{ label: 'Sobre', click: about }] : [])] }]));
+    { label: 'Ajuda', submenu: [{ label: LIVRE ? 'Página do AURA Synth Free' : 'Site do AURA Synth', click: () => shell.openExternal(LIVRE ? 'https://github.com/ledixplugins/Synth/releases/tag/livre' : 'https://ledixplugins.com.br/aurasynth/') }, ...(process.platform !== 'darwin' ? [{ label: 'Sobre', click: about }] : [])] }]));
   createWindow();
   setTimeout(() => verificarAtualizacao().catch(() => {}), 4000);                          // procura atualização uma vez, pouco depois de abrir
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

@@ -1,5 +1,5 @@
 # AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
-# Testes das novidades: exportação .syx/.mdp (ida e volta e bloqueio no teste/demonstração), arpejo ligado pelo preset,
+# Testes das novidades: exportação .syx/.mdp (ida e volta, sempre liberada), arpejo ligado pelo preset,
 # aviso de som bloqueado no celular, lista de presets por família com busca. Requer o servidor em http://localhost:8765.
 import zipfile, glob, os, tempfile
 from playwright.sync_api import sync_playwright
@@ -23,14 +23,14 @@ with sync_playwright() as p:
         pg.set_input_files('#fileIn',[os.path.join(tmp,n) for n in nomes]); pg.wait_for_timeout(2200)
         conferir(pg.evaluate("window.__live.presets().length")-n0==28 and not pg.errs, f'.{kind}: os 28 voltam para o AURA sem erro')
         pg.close()
-    # 2) exportação bloqueada no teste e na demonstração
-    pg=nova("window.AuraLic={status:()=>'trial'};")
-    baixou=[]; pg.on('download',lambda d:baixou.append(d)); pg.evaluate("document.getElementById('mExpSyx').click()"); pg.wait_for_timeout(1200)
-    conferir(not baixou, 'exportar .syx bloqueado no período de teste'); pg.close()
-    pg=nova("window.AuraLic={status:()=>'trial'};"); baixou=[]; pg.on('download',lambda d:baixou.append(d)); pg.evaluate("document.getElementById('mExpMdp').click()"); pg.wait_for_timeout(1200)
-    conferir(not baixou, 'exportar .mdp bloqueado no período de teste'); pg.close()
-    pg=b.new_page(viewport={'width':1280,'height':800},accept_downloads=True); baixou=[]; pg.on('download',lambda d:baixou.append(d)); pg.goto(URL+'?demo=1'); pg.wait_for_timeout(900)
-    pg.evaluate("document.getElementById('mExpSyx').click()"); pg.wait_for_timeout(1200); conferir(not baixou,'exportar .syx bloqueado na demonstração'); pg.close()
+    # 2) não existe mais modo demonstração: com o endereço antigo (?demo=1) o AURA abre completo e exporta
+    pg=b.new_page(viewport={'width':1280,'height':800},accept_downloads=True); pg.goto(URL+'?demo=1'); pg.wait_for_timeout(900)
+    pg.mouse.click(640,300); pg.wait_for_timeout(500)
+    conferir(pg.evaluate("!window.AuraDemo && !document.getElementById('demoChip')"),'sem modo demonstração')
+    with pg.expect_download(timeout=8000) as d: pg.evaluate("document.getElementById('mExpSyx').click()")
+    conferir(d.value.suggested_filename.endswith('.zip'),'exportar .syx liberado')
+    with pg.expect_download(timeout=8000) as d: pg.evaluate("document.getElementById('mExport').click()")
+    conferir(d.value.suggested_filename=='aura-synth-backup.json','exportar backup liberado'); pg.close()
     # 3) arpejo ligado pelo preset
     pg=nova(); pg.mouse.click(640,300); pg.wait_for_timeout(500)
     idx=lambda n: pg.evaluate("n=>window.__live.presets().findIndex(p=>p.name===n)",n)

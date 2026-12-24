@@ -2,6 +2,16 @@
   {
     "version": "2.6.8",
     "date": "2026-12-24",
+    "titulo": "Limpeza interna",
+    "itens": [
+      "O modo demonstração, que só existia no site, saiu do código.",
+      "O menu Ajuda abre a página atual do AURA Synth.",
+      "O som, os presets e os ajustes continuam iguais."
+    ]
+  },
+  {
+    "version": "2.6.8",
+    "date": "2026-12-24",
     "titulo": "Autoria",
     "itens": [
       "O programa e o plugin mostram a autoria completa: AURA Synth, criado por Thiago Rodrigo Galvão, da Ledix Plugins.",
