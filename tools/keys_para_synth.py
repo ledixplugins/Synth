@@ -3,12 +3,15 @@
 # Copyright (C) 2026 Thiago R. Galvão (Ledix Plugins)
 """AURA Keys -> AURA Synth: os presets de fábrica do AURA Synth são os do AURA Keys (decisão do Thiago, 16/12/2026).
 
-A fonte é aura-synth-smk37/tools/synth_library.json (a biblioteca do firmware). Cada preset é traduzido para o motor do
+A fonte é a biblioteca do firmware, source/tools/synth_library.json em ledixplugins/aura-smk37 (o AURA Keys mora lá desde
+24/12/2026); aqui fica uma cópia dela, com a versão, em tools/aura-keys/. Cada preset é traduzido para o motor do
 AURA Synth: osciladores, oitavas, mixer, filtro, contornos, glide, LFO, arpejador e efeitos pela correspondência direta;
 depois o corte, a ênfase e o contorno do filtro e o volume são ajustados ouvindo os dois motores (o firmware renderizado
 por tests/hostsim.c, o AURA Synth por tools/synth_render.js) até o som ficar o mais próximo possível. Os motores são
 diferentes: o resultado é parecido, não idêntico.
 
+  python3 tools/keys_para_synth.py --trazer    # copia a biblioteca e a versão do AURA Keys (clone de aura-smk37 ao lado, ou AURA_KEYS=<pasta source>)
+  python3 tools/keys_para_synth.py --comparar  # CI: a cópia é a biblioteca e a versão atuais do AURA Keys
   python3 tools/keys_para_synth.py --ajustar   # traduz e ajusta (gcc + node), grava tools/keys_presets.json e o index.html
   python3 tools/keys_para_synth.py --ordem     # a biblioteca só mudou de ordem: reordena, sem ajustar de novo
   python3 tools/keys_para_synth.py             # só reescreve o bloco FACTORY do index.html a partir de tools/keys_presets.json
@@ -19,12 +22,16 @@ Depois: node vst/gerar-presets.js (o plugin acompanha o index.html).
 import hashlib, json, math, os, pathlib, subprocess, sys, tempfile, wave
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KEYS = ROOT / "aura-synth-smk37"
-LIB = KEYS / "tools" / "synth_library.json"
+KEYS = pathlib.Path(os.environ.get("AURA_KEYS") or ROOT.parent / "aura-smk37" / "source")   # só para --trazer, --comparar e --ajustar
+LIB = ROOT / "tools" / "aura-keys" / "synth_library.json"
+VER = ROOT / "tools" / "aura-keys" / "VERSION"
 OUT = ROOT / "tools" / "keys_presets.json"
 HTML = ROOT / "index.html"
 sys.path.insert(0, str(KEYS / "tools"))
-import synth_filter as FF  # noqa: E402
+try:
+    import synth_filter as FF  # noqa: E402
+except ImportError:                                # sem o AURA Keys ao lado dá para conferir, não para ajustar
+    FF = None
 
 INI, FIM = "  const FACTORY = [\n", "\n  ];\n"
 OCT_R = [-4, -2, -1, 0, 1, 2]                      # LO 32' 16' 8' 4' 2' (eng_fmini.c fmini_range16), em oitavas
@@ -337,7 +344,27 @@ def escreve_html(dados, lib, so_conferir=False):
     return True
 
 
+def do_keys():
+    """a biblioteca e a versão atuais do AURA Keys"""
+    core = (KEYS / "firmware/src/core.h").read_text()
+    ver = core.split('#define FMINI_VERSION "v')[1].split('"')[0]
+    return (KEYS / "tools/synth_library.json").read_bytes(), ver + "\n"
+
+
 def main():
+    if "--trazer" in sys.argv:
+        b, v = do_keys()
+        LIB.write_bytes(b)
+        VER.write_text(v)
+        print("cópia do AURA Keys", v.strip(), "em tools/aura-keys/")
+        return
+    if "--comparar" in sys.argv:
+        b, v = do_keys()
+        ok = b == LIB.read_bytes() and v == VER.read_text()
+        print("AURA Keys", v.strip(), "igual à cópia daqui" if ok else "DIFERENTE da cópia daqui: rode --trazer e depois --ajustar (ou --ordem)")
+        sys.exit(0 if ok else 1)
+    if "--ajustar" in sys.argv and FF is None:
+        sys.exit("--ajustar precisa do AURA Keys: clone ledixplugins/aura-smk37 ao lado deste repositório, ou use AURA_KEYS")
     if not LIB.exists():                           # (o branch main só tem o synth web)
         print("sem a biblioteca do AURA Keys neste branch: nada a conferir")
         return

@@ -3,7 +3,7 @@ name: Testes do plugin (presets e arpejo)
 on:
   push:
     branches: [main, comercial]
-    paths: ['index.html', 'sw.js', 'manifest.json', 'tools/**', 'vst/**', 'tests/**', 'aura-synth-smk37/tools/synth_library.json', '.github/workflows/testes-plugin.yml']
+    paths: ['index.html', 'sw.js', 'manifest.json', 'tools/**', 'vst/**', 'tests/**', '.github/workflows/testes-plugin.yml']
   workflow_dispatch:
 jobs:
   testes:
@@ -16,6 +16,11 @@ jobs:
         run: python3 tools/versionar_sw.py --check
       - name: Presets de fábrica = os do AURA Keys (tools/keys_para_synth.py)
         run: python3 tools/keys_para_synth.py --conferir
+      - name: A cópia da biblioteca é a do AURA Keys atual (ledixplugins/aura-smk37)
+        if: github.ref_name == 'comercial'
+        run: |
+          git clone -q --depth 1 https://github.com/ledixplugins/aura-smk37.git /tmp/keys
+          AURA_KEYS=/tmp/keys/source python3 tools/keys_para_synth.py --comparar
       - name: Presets.h igual ao app, arpejo e parâmetros no plugin
         run: node tests/plugin_presets.js
       - name: Motor C++ (presets de fábrica, arpejador, filtros, efeitos)
