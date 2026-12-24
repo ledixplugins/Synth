@@ -1,0 +1,18 @@
+# One time (asked by the owner, 24 Dec 2026): old Releases and old branches. The tags stay.
+name: limpeza-unica
+on:
+  push:
+    branches: [comercial]
+    paths: ['.github/workflows/limpeza-unica.yml']
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          for t in v1.3.0 v1.3.2 v1.3.3 v1.3.4 v1.4.3 v1.4.4; do gh release delete "$t" --yes || exit 1; done
+          for b in audit-sweep audit-sweep-log-aura audit-sweep-log-fmini aura-pad-bank aura-pad-bank-build buildlog-smk37 buildlog-smk37-fmini drum-kit-bank drum-kit-bank-build pads-drums-plus pads-drums-plus-build proof-aura-keys redesign-ledix verifica-final verifica-final-log-1 verifica-final2 verifica-final2-log-1 verifica-final2-log-10 verifica-final2-log-11 verifica-final2-log-12 verifica-final2-log-13 verifica-final2-log-14 verifica-final2-log-15 verifica-final2-log-16 verifica-final2-log-17 verifica-final2-log-18 verifica-final2-log-19 verifica-final2-log-2 verifica-final2-log-20 verifica-final2-log-21 verifica-final2-log-3 verifica-final2-log-4 verifica-final2-log-5 verifica-final2-log-6 verifica-final2-log-7 verifica-final2-log-8 verifica-final2-log-9 verifica-fmini verifica-fmini-log; do gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$b" || echo "FAILED $b"; done
