@@ -36,7 +36,7 @@ EN_S = {
     "note_wr": "While writing, do not turn off the {K}, do not unplug the cable and do not close this page (about 2 minutes).",
     "first_s": "First time? Step by step",
     "first": "<li>Open this page in Google Chrome or Edge, on a computer (it does not work on a phone).</li><li>Connect the {K} to the computer with a USB data cable and close music programs and the M-Vave updater.</li><li>Click Connect to the {K} and, if the browser asks, click Allow.</li><li>Tick the two boxes, click Install firmware and wait about 2 minutes without touching the cable.</li><li>When DONE appears, the {K} restarts by itself with AURA Keys.</li>",
-    "logsum": "Technical log", "savelog": "Save log", "foot": "© 2026 Ledix Plugins, by Thiago R. Galvão.",
+    "logsum": "Technical log", "savelog": "Save log", "foot": "© 2026 Ledix Plugins.",
     "cnt": "This page counts visits and installations anonymously, with no cookies.",
     "fb_t": "Did it work? Tell us how it went", "fb_p": "Your answer is anonymous and helps improve AURA Keys. To tell us more, write to us.",
     "fb_yes": "It worked", "fb_no": "I had a problem", "fb_mail": "Write to us",
