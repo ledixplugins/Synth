@@ -1,0 +1,1653 @@
+-- The C compiler identification is AppleClang 21.0.0.21000101
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring juceaide
+-- Building juceaide
+-- Exporting juceaide
+-- Testing juceaide
+-- Finished setting up juceaide
+CMake Warning at /Users/runner/work/Synth/Synth/build/_deps/juce-src/extras/Build/CMake/JUCEUtils.cmake:1714 (message):
+  Target AuraSynthBass has JUCE_BUNDLE_ID 'com.Ledix Plugins.AuraSynthBass',
+  which contains spaces.  Use the BUNDLE_ID option to specify a valid ID.
+Call Stack (most recent call first):
+  /Users/runner/work/Synth/Synth/build/_deps/juce-src/extras/Build/CMake/JUCEUtils.cmake:2098 (_juce_set_fallback_properties)
+  /Users/runner/work/Synth/Synth/build/_deps/juce-src/extras/Build/CMake/JUCEUtils.cmake:2181 (_juce_initialise_target)
+  CMakeLists.txt:18 (juce_add_plugin)
+
+
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (53.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/runner/work/Synth/Synth/build
+[  1%] Generating juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData1.cpp, juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData2.cpp, juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData3.cpp, juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData4.cpp, juce_binarydata_AuraSynthAssets/JuceLibraryCode/AuraAssets.h
+[  3%] Building CXX object CMakeFiles/juce_vst3_helper.dir/_deps/juce-src/modules/juce_audio_plugin_client/VST3/juce_VST3ManifestHelper.mm.o
+[  7%] Building CXX object CMakeFiles/AuraSynthAssets.dir/juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData2.cpp.o
+[  7%] Building CXX object CMakeFiles/AuraSynthAssets.dir/juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData1.cpp.o
+[  9%] Building CXX object CMakeFiles/AuraSynthAssets.dir/juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData3.cpp.o
+[ 11%] Building CXX object CMakeFiles/AuraSynthAssets.dir/juce_binarydata_AuraSynthAssets/JuceLibraryCode/BinaryData4.cpp.o
+[ 13%] Linking CXX static library libAuraSynthAssets.a
+[ 13%] Built target AuraSynthAssets
+[ 15%] Building CXX object CMakeFiles/AuraSynthBass.dir/Source/PluginProcessor.cpp.o
+[ 16%] Building CXX object CMakeFiles/AuraSynthBass.dir/Source/PluginEditor.cpp.o
+[ 18%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_processors/juce_audio_processors_ara.cpp.o
+[ 20%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_processors/juce_audio_processors_lv2_libs.cpp.o
+[ 22%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_processors/juce_audio_processors.mm.o
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:108:179: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  108 |     double baseCut() const { return std::min(cutHz(p[cut]) * std::pow(2, (p[kts] > 0.5f ? std::round(p[kt] * 3.0) / 3.0 : (double)p[kt]) * ((lastNote + std::lround(p[oct]) * 12) - 24) / 12.0), 20000.0); }
+      |                                                                                                                                          ~  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:42: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                          ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:99: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                                                                                   ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:275:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  275 |             double f = freq; if (cents != 0) f *= std::pow(2, cents / 1200);
+      |                                  ~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:314:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  314 |             double fc = cutNow; if (cm != 0) fc *= std::pow(2, cm);
+      |                                     ~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:55: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                                                 ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:31: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                         ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:346:19: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  346 |             dline[dw] = (float)(sig + dfS * lp_); if (++dw >= L) dw = 0;
+      |             ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:22: warning: unused variable 'ec_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                      ^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:43: warning: unused variable 'ef_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                                           ^~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:5:
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:93:45: warning: declaration shadows a field of 'aura::Fx' [-Wshadow]
+   93 |         void set(double f, double Q, double sr) { double w = 6.283185307 * f / sr, al = std::sin(w) / (2 * Q), c = std::cos(w), a0 = 1 + al; b0 = (1 - al) / a0; b1 = -2 * c / a0; b2 = (1 + al) / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; }
+      |                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:97:12: note: previous declaration is here
+   97 |     double sr = 44100; std::vector<float> dline; size_t wpos = 0; Bq ap[4];
+      |            ^
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double step = 60.0 / std::max(bpm, 1.0) * DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:108:179: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  108 |     double baseCut() const { return std::min(cutHz(p[cut]) * std::pow(2, (p[kts] > 0.5f ? std::round(p[kt] * 3.0) / 3.0 : (double)p[kt]) * ((lastNote + std::lround(p[oct]) * 12) - 24) / 12.0), 20000.0); }
+      |                                                                                                                                          ~  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:67:44: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   67 |     Point<float> centre() const { return { getWidth() / 2.0f, dia / 2 + (big ? 14.0f : 10.0f) }; }
+      |                                            ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:72:29: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   72 |             const float t = i / (float)(kDots - 1), an = A0 + t * (A1 - A0); const bool on = t >= jmin(n, zero) - 0.012f && t <= jmax(n, zero) + 0.012f && (std::abs(n - zero) > 0.004f || (bipolar && std::abs(t - zero) < 0.02f));
+      |                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:101:187: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  101 |     void mouseWheelMove(const MouseEvent& e, const MouseWheelDetails& w) override { const float s = (w.isReversed ? -w.deltaY : w.deltaY) * (e.mods.isShiftDown() ? 0.02f : 0.12f); if (s != 0) { edit(par.convertFrom0to1(jlimit(0.0f, 1.0f, par.convertTo0to1(val) + s))); if (onHover) onHover(this); } }
+      |                                                                                                                                                                                         ~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:42: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                          ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:99: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                                                                                   ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:275:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  275 |             double f = freq; if (cents != 0) f *= std::pow(2, cents / 1200);
+      |                                  ~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:314:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  314 |             double fc = cutNow; if (cm != 0) fc *= std::pow(2, cm);
+      |                                     ~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:55: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                                                 ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:31: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                         ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:346:19: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  346 |             dline[dw] = (float)(sig + dfS * lp_); if (++dw >= L) dw = 0;
+      |             ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:22: warning: unused variable 'ec_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                      ^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:43: warning: unused variable 'ef_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                                           ^~~~
+:147:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x,In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:5:
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:93:45: warning: declaration shadows a field of 'aura::Fx' [-Wshadow]
+   93 |         void set(double f, d m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); }ouble Q, double sr) { double w = 6.283185307 * f / sr, al = std::sin(w) / (2 * Q), c = std::cos(w), a0 = 1 + al; b0 = (1 - al) / a0; b1 = -2 * c / a0; b2 = (1 + al) / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; }
+      |                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:97:12: note: previous declaration is here
+   97 |     double sr = 44100; std::vector<float> dline; size_t wpos = 0; }
+      |                                                                                                                                                           ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:199: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w  Bq ap[4];
+      |            ^
+In file included from == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                                                                  ~  ~~^~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:153:45: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  153 |         const float w = r.getWidth() / opts.size(); const auto a = accent().main;
+      |                                      ~ ~~~~~^~~~~~
+ step = 60.0 /Users/runner/work/Synth/Synth/vst/Source/Ledix.h/ std::max(bpm, 1.0) :155:50: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  155 |             auto c = Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()); const bool on = i == idx();
+      |                                                  ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:163:210: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  163 |     void mouseDown(const MouseEvent& e) override { auto r = strip(); if (!r.contains(e.position)) return; edit((float)(first + jlimit(0, opts.size() - 1, (int)((e.position.x - r.getX()) / (r.getWidth() / opts.size()))))); if (onHover) onHover(this); }
+      |                                                                                                                                                                                                           ~ ~~~~~^~~~~~
+* DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:168: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                                        ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:149: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                     ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:225:42: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  225 |         const float W = 9, top = 14, H = getHeight() - top - 2; const float x[2] = { 0, W + 3 };
+      |                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:228:84: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  228 |         for (int c = 0; c < 2; c++) for (int i = 0; i < n; i++) { const float t = (i + 0.5f) / n; const bool on = t <= pos(db[c]), pk = hold[c] > -60 && std::abs(t - pos(hold[c])) < 0.5f / n; const Colour q = t > pos(-1) ? cHot : (t > pos(-9) ? accent().main : cSignal);
+      |                                                                                    ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:229:91: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |             g.setColour(on || pk ? q : q.withAlpha(0.10f)); g.fillRect(x[c], top + H - (i + 1) * sh + 1, W, sh - 1.4f); }
+      |                                                                                         ~~^~~  ~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:67:44: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   67 |     Point<float> centre() const { return { getWidth() / 2.0f, dia / 2 + (big ? 14.0f : 10.0f) }; }
+      |                                            ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:72:29: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   72 |             const float t = i / (float)(kDots - 1), an = A0 + t * (A1 - A0); const bool on = t >= jmin(n, zero) - 0.012f && t <= jmax(n, zero) + 0.012f && (std::abs(n - zero) > 0.004f || (bipolar && std::abs(t - zero) < 0.02f));
+      |                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:101:187: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  101 |     void mouseWheelMove(const MouseEvent& e, const MouseWheelDetails& w) override { const float s = (w.isReversed ? -w.deltaY : w.deltaY) * (e.mods.isShiftDown() ? 0.02f : 0.12f); if (s != 0) { edit(par.convertFrom0to1(jlimit(0.0f, 1.0f, par.convertTo0to1(val) + s))); if (onHover) onHover(this); } }
+      |                                                                                                                                                                                         ~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                           ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:199: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                                                                  ~  ~~^~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:153:45: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  153 |         const float w = r.getWidth() / opts.size(); const auto a = accent().main;
+      |                                      ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:155:50: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  155 |             auto c = Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()); const bool on = i == idx();
+      |                                                  ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:163:210: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  163 |     void mouseDown(const MouseEvent& e) override { auto r = strip(); if (!r.contains(e.position)) return; edit((float)(first + jlimit(0, opts.size() - 1, (int)((e.position.x - r.getX()) / (r.getWidth() / opts.size()))))); if (onHover) onHover(this); }
+      |                                                                                                                                                                                                           ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:168: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                                        ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:149: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                     ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:225:42: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  225 |         const float W = 9, top = 14, H = getHeight() - top - 2; const float x[2] = { 0, W + 3 };
+      |                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:228:84: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  228 |         for (int c = 0; c < 2; c++) for (int i = 0; i < n; i++) { const float t = (i + 0.5f) / n; const bool on = t <= pos(db[c]), pk = hold[c] > -60 && std::abs(t - pos(hold[c])) < 0.5f / n; const Colour q = t > pos(-1) ? cHot : (t > pos(-9) ? accent().main : cSignal);
+      |                                                                                    ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:229:91: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |             g.setColour(on || pk ? q : q.withAlpha(0.10f)); g.fillRect(x[c], top + H - (i + 1) * sh + 1, W, sh - 1.4f); }
+      |                                                                                         ~~^~~  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:229:94: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |         else if (m.isPitchWheel()) engine.bend = jlimit(-1.0f, 1.0f, (m.getPitchWheelValue() - 8192) / 8192.0f);
+      |                                                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:230:58: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  230 |         else if (m.isChannelPressure()) engine.atVal = m.getChannelPressureValue() / 127.0f;
+      |                                                        ~~^~~~~~~~~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:233:38: warning: implicit conversion from 'const int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  233 |             if (c == 1) engine.mod = v / 127.0f;
+      |                                      ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:20:76: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   20 |     if (id == "cut") return { [](float v) { return ex(v, 30, 18000); }, hz };
+      |                                                                            ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:21:245: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   21 |     if (is({ "glide", "pd", "fa", "fd", "fr", "a", "d", "r", "dt", "l2d" })) return { [](float v) { return v * 1000.0; }, [](double v) { return v >= 1000 ? dec(v / 1000, 2) + " s" : (v < 10 ? dec(v, 1) : String(roundToInt(v))) + " ms"; }, true };
+      |                                                                                                                                                                                                                                                     ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:22:117: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   22 |     if (is({ "lr", "l2r" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " Hz"; } };
+      |                                                                                                                     ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:23:116: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   23 |     if (is({ "d2", "d3" })) return { [](float v) { return (double)v; }, [](double v) { return sgn(v, 2) + " st"; } };
+      |                                                                                                                    ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:24:116: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   24 |     if (is({ "pa", "lp" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " st"; } };
+      |                                                                                                                    ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:25:119: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   25 |     if (is({ "fenv", "lf" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " oit"; } };
+      |                                                                                                                       ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:26:111: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   26 |     if (id == "tun") return { [](float v) { return (double)v; }, [](double v) { return sgn(v, 0) + " cent"; } };
+      |                                                                                                               ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:27:132: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   27 |     if (id == "ud") return { [](float v) { return v * 40.0; }, [](double v) { return U8("±") + String(roundToInt(v)) + " cent"; } };
+      |                                                                                                                                   ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:28:125: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   28 |     if (id == "arpbpm") return { [](float v) { return (double)v; }, [](double v) { return String(roundToInt(v)) + " BPM"; } };
+      |                                                                                                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:29:75: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   29 |     if (id == "fxmr") return { [](float v) { return ex(v, 0.05, 8); }, hz };
+      |                                                                           ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:30:76: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   30 |     if (id == "fxrf") return { [](float v) { return ex(v, 20, 2000); }, hz };
+      |                                                                            ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:32:139: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   32 |     if (id == "fxcb") return { [](float v) { return jmax(2.0, 16 - v * 13.0); }, [](double v) { return String(roundToInt(v)) + " bits"; } };
+      |                                                                                                                                           ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:34:102: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   34 |     return { [](float v) { return v * 100.0; }, [](double v) { return String(roundToInt(v)) + "%"; } };
+      |                                                                                                      ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:42:170: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+   42 |     void poll() { const float s = cut->load() + 7 * res->load() + 31 * drv->load() + 101 * pol->load() + 997 * fm->load() + 5003 * fk->load(), l = p.uiCut.load(); if (s != last || std::abs(l - live) > 0.5f) { last = s; live = l; repaint(); } }
+      |                                                                                                                                                                        ~ ^  ~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:57:153: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   57 |         const double fc = ex(cut->load(), 30, 18000); Path c; for (int i = 0; i <= (int)a.getWidth(); i += 1) { const double f = f0 * std::pow(f1 / f0, i / a.getWidth()); const float y = Y(mag(f, fc)); i ? c.lineTo(a.getX() + i, y) : c.startNewSubPath(a.getX(), y); }
+      |                                                                                                                                                         ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:57:227: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   57 |         const double fc = ex(cut->load(), 30, 18000); Path c; for (int i = 0; i <= (int)a.getWidth(); i += 1) { const double f = f0 * std::pow(f1 / f0, i / a.getWidth()); const float y = Y(mag(f, fc)); i ? c.lineTo(a.getX() + i, y) : c.startNewSubPath(a.getX(), y); }
+      |                                                                                                                                                                                                                                 ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:65:120: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+   65 |     void poll() { const float s = A->load() + 3 * D->load() + 11 * S->load() + 37 * R->load() + 101 * L->load(); if (s != last) { last = s; repaint(); } }
+      |                                                                                                                      ~ ^  ~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:70:141: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   70 |         Path c; float x = a.getX(); c.startNewSubPath(x, Y(0)); x += wa; c.lineTo(x, Y(1)); for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x + wd * t, Y(lin ? 1 + (s - 1) * t : s + (1 - s) * std::exp(-3 * t) - (1 - s) * 0.0498f * t)); } x += wd; c.lineTo(x + ws, Y(s)); const float x2 = x + ws; for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x2 + wr * t, Y(lin ? s * (1 - t) : s * (std::exp(-3 * t) - 0.0498f * t))); }
+      |                                                                                                                                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:70:365: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   70 |         Path c; float x = a.getX(); c.startNewSubPath(x, Y(0)); x += wa; c.lineTo(x, Y(1)); for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x + wd * t, Y(lin ? 1 + (s - 1) * t : s + (1 - s) * std::exp(-3 * t) - (1 - s) * 0.0498f * t)); } x += wd; c.lineTo(x + ws, Y(s)); const float x2 = x + ws; for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x2 + wr * t, Y(lin ? s * (1 - t) : s * (std::exp(-3 * t) - 0.0498f * t))); }
+      |                                                                                                                                                                                                                                                                                                                                                                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:288: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                       ~~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:358: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:414: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:236:346: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  236 |     static void wood(Graphics& g, Rectangle<float> r) { g.setColour(Colour(0xff4f2e17)); g.fillRect(r); Random q(7); for (int i = 0; i < 26; i++) { const float x = r.getX() + q.nextFloat() * r.getWidth(); Path p; p.startNewSubPath(x, r.getY()); for (int k = 1; k <= 8; k++) p.lineTo(x + (q.nextFloat() - 0.5f) * 2.4f, r.getY() + r.getHeight() * k / 8); g.setColour((q.nextBool() ? Colour(0xff2f190b) : Colour(0xff70452a)).withAlpha(0.25f + q.nextFloat() * 0.35f)); g.strokePath(p.createPathWithRoundedCorners(30), PathStrokeType(0.5f + q.nextFloat() * 1.1f)); } }
+      |                                                                                                                                                                                                                                                                                                                                                        ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:252:125: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  252 |         const float sc = jmax(1.0f, g.getInternalContext().getPhysicalPixelScaleFactor()); if (!bg.isValid() || std::abs(bg.getWidth() - W * sc) > 1) { bg = Image(Image::RGB, roundToInt(W * sc), roundToInt(H * sc), false); Graphics b(bg); b.addTransform(AffineTransform::scale(bg.getWidth() / (float)W)); paintBg(b); }
+      |                                                                                                                          ~~~^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:252:281: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  252 |         const float sc = jmax(1.0f, g.getInternalContext().getPhysicalPixelScaleFactor()); if (!bg.isValid() || std::abs(bg.getWidth() - W * sc) > 1) { bg = Image(Image::RGB, roundToInt(W * sc), roundToInt(H * sc), false); Graphics b(bg); b.addTransform(AffineTransform::scale(bg.getWidth() / (float)W)); paintBg(b); }
+      |                                                                                                                                                                                                                                                                                      ~~~^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:74: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:51: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                   ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:183: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                                                                                                                                       ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                                                                                                             ^~~~~~~~~~ ~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double step = 60.0 / std::max(bpm, 1.0) * DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:219:28: note: in instantiation of function template specialization 'aura::Arp::advance<(lambda at /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:205:16) &, (lambda at /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:204:17) &>' requested here
+  219 |             if (arpOn) arp.advance(len, sr, onF, offF);
+      |                            ^
+29 warnings generated.
+54 warnings generated.
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:108:179: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  108 |     double baseCut() const { return std::min(cutHz(p[cut]) * std::pow(2, (p[kts] > 0.5f ? std::round(p[kt] * 3.0) / 3.0 : (double)p[kt]) * ((lastNote + std::lround(p[oct]) * 12) - 24) / 12.0), 20000.0); }
+      |                                                                                                                                          ~  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:42: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                          ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:99: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                                                                                   ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:275:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  275 |             double f = freq; if (cents != 0) f *= std::pow(2, cents / 1200);
+      |                                  ~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:314:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  314 |             double fc = cutNow; if (cm != 0) fc *= std::pow(2, cm);
+      |                                     ~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:55: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                                                 ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:31: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                         ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:346:19: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  346 |             dline[dw] = (float)(sig + dfS * lp_); if (++dw >= L) dw = 0;
+      |             ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:22: warning: unused variable 'ec_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                      ^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:43: warning: unused variable 'ef_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                                           ^~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:5:
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:93:45: warning: declaration shadows a field of 'aura::Fx' [-Wshadow]
+   93 |         void set(double f, double Q, double sr) { double w = 6.283185307 * f / sr, al = std::sin(w) / (2 * Q), c = std::cos(w), a0 = 1 + al; b0 = (1 - al) / a0; b1 = -2 * c / a0; b2 = (1 + al) / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; }
+      |                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:97:12: note: previous declaration is here
+   97 |     double sr = 44100; std::vector<float> dline; size_t wpos = 0; Bq ap[4];
+      |            ^
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double step = 60.0 / std::max(bpm, 1.0) * DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:67:44: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   67 |     Point<float> centre() const { return { getWidth() / 2.0f, dia / 2 + (big ? 14.0f : 10.0f) }; }
+      |                                            ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:72:29: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   72 |             const float t = i / (float)(kDots - 1), an = A0 + t * (A1 - A0); const bool on = t >= jmin(n, zero) - 0.012f && t <= jmax(n, zero) + 0.012f && (std::abs(n - zero) > 0.004f || (bipolar && std::abs(t - zero) < 0.02f));
+      |                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:101:187: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  101 |     void mouseWheelMove(const MouseEvent& e, const MouseWheelDetails& w) override { const float s = (w.isReversed ? -w.deltaY : w.deltaY) * (e.mods.isShiftDown() ? 0.02f : 0.12f); if (s != 0) { edit(par.convertFrom0to1(jlimit(0.0f, 1.0f, par.convertTo0to1(val) + s))); if (onHover) onHover(this); } }
+      |                                                                                                                                                                                         ~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                           ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:199: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                                                                  ~  ~~^~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:153:45: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  153 |         const float w = r.getWidth() / opts.size(); const auto a = accent().main;
+      |                                      ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:155:50: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  155 |             auto c = Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()); const bool on = i == idx();
+      |                                                  ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:163:210: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  163 |     void mouseDown(const MouseEvent& e) override { auto r = strip(); if (!r.contains(e.position)) return; edit((float)(first + jlimit(0, opts.size() - 1, (int)((e.position.x - r.getX()) / (r.getWidth() / opts.size()))))); if (onHover) onHover(this); }
+      |                                                                                                                                                                                                           ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:168: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                                        ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:149: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                     ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:225:42: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  225 |         const float W = 9, top = 14, H = getHeight() - top - 2; const float x[2] = { 0, W + 3 };
+      |                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:228:84: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  228 |         for (int c = 0; c < 2; c++) for (int i = 0; i < n; i++) { const float t = (i + 0.5f) / n; const bool on = t <= pos(db[c]), pk = hold[c] > -60 && std::abs(t - pos(hold[c])) < 0.5f / n; const Colour q = t > pos(-1) ? cHot : (t > pos(-9) ? accent().main : cSignal);
+      |                                                                                    ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:229:91: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |             g.setColour(on || pk ? q : q.withAlpha(0.10f)); g.fillRect(x[c], top + H - (i + 1) * sh + 1, W, sh - 1.4f); }
+      |                                                                                         ~~^~~  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:229:94: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |         else if (m.isPitchWheel()) engine.bend = jlimit(-1.0f, 1.0f, (m.getPitchWheelValue() - 8192) / 8192.0f);
+      |                                                                       ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:230:58: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  230 |         else if (m.isChannelPressure()) engine.atVal = m.getChannelPressureValue() / 127.0f;
+      |                                                        ~~^~~~~~~~~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:233:38: warning: implicit conversion from 'const int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  233 |             if (c == 1) engine.mod = v / 127.0f;
+      |                                      ^ ~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:2:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double step = 60.0 / std::max(bpm, 1.0) * DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:219:28: note: in instantiation of function template specialization 'aura::Arp::advance<(lambda at /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:205:16) &, (lambda at /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.cpp:204:17) &>' requested here
+  219 |             if (arpOn) arp.advance(len, sr, onF, offF);
+      |                            ^
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:108:179: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  108 |     double baseCut() const { return std::min(cutHz(p[cut]) * std::pow(2, (p[kts] > 0.5f ? std::round(p[kt] * 3.0) / 3.0 : (double)p[kt]) * ((lastNote + std::lround(p[oct]) * 12) - 24) / 12.0), 20000.0); }
+      |                                                                                                                                          ~  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:42: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                          ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:200:99: warning: implicit conversion from 'long' to 'double' may lose precision [-Wimplicit-int-float-conversion]
+  200 |         const double ratio = std::pow(2, std::lround(p[o2]) + p[d2] / 12.0), ratio3 = std::pow(2, std::lround(p[o3]) + p[d3] / 12.0);
+      |                                                                                                   ^~~~~~~~~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:275:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  275 |             double f = freq; if (cents != 0) f *= std::pow(2, cents / 1200);
+      |                                  ~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:314:40: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  314 |             double fc = cutNow; if (cm != 0) fc *= std::pow(2, cm);
+      |                                     ~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:55: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                                                 ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:344:31: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  344 |             double dv = dline[i0] * (1 - fr_) + dline[i1] * fr_;
+      |                         ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:346:19: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+  346 |             dline[dw] = (float)(sig + dfS * lp_); if (++dw >= L) dw = 0;
+      |             ~~~~~ ^~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:22: warning: unused variable 'ec_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                      ^~~~
+/Users/runner/work/Synth/Synth/vst/Source/AuraEngine.h:219:43: warning: unused variable 'ef_k' [-Wunused-variable]
+  219 |         const double ec_k = tcCoef(0.05), ef_k = tcCoef(0.03);
+      |                                           ^~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:5:
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:93:45: warning: declaration shadows a field of 'aura::Fx' [-Wshadow]
+   93 |         void set(double f, double Q, double sr) { double w = 6.283185307 * f / sr, al = std::sin(w) / (2 * Q), c = std::cos(w), a0 = 1 + al; b0 = (1 - al) / a0; b1 = -2 * c / a0; b2 = (1 + al) / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; }
+      |                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/Fx.h:97:12: note: previous declaration is here
+   97 |     double sr = 44100; std::vector<float> dline; size_t wpos = 0; Bq ap[4];
+      |            ^
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginProcessor.h:6:
+/Users/runner/work/Synth/Synth/vst/Source/Arp.h:57:42: warning: implicit conversion changes signedness: 'int' to 'size_type' (aka 'unsigned long') [-Wsign-conversion]
+   57 |             auto sq = seq(); int nn = sq[idx((int)sq.size())]; double step = 60.0 / std::max(bpm, 1.0) * DIV[div] * sr * (1.0 + ((sc++ % 2 == 0) ? 1 : -1) * swing * 0.33);
+      |                                       ~~ ^~~~~~~~~~~~~~~~~~~
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:3:
+In file included from /Users/runner/work/Synth/Synth/vst/Source/PluginEditor.h:4:
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:67:44: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   67 |     Point<float> centre() const { return { getWidth() / 2.0f, dia / 2 + (big ? 14.0f : 10.0f) }; }
+      |                                            ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:72:29: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   72 |             const float t = i / (float)(kDots - 1), an = A0 + t * (A1 - A0); const bool on = t >= jmin(n, zero) - 0.012f && t <= jmax(n, zero) + 0.012f && (std::abs(n - zero) > 0.004f || (bipolar && std::abs(t - zero) < 0.02f));
+      |                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:101:187: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  101 |     void mouseWheelMove(const MouseEvent& e, const MouseWheelDetails& w) override { const float s = (w.isReversed ? -w.deltaY : w.deltaY) * (e.mods.isShiftDown() ? 0.02f : 0.12f); if (s != 0) { edit(par.convertFrom0to1(jlimit(0.0f, 1.0f, par.convertTo0to1(val) + s))); if (onHover) onHover(this); } }
+      |                                                                                                                                                                                         ~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                           ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:147:199: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  147 |         else if (w == "rnd") { p.startNewSubPath(x, m); const float h[] = { 0.2f, 0.9f, 0.45f, 0.0f, 0.7f }; for (int i = 0; i < 5; i++) { p.lineTo(x + W * i / 5, y + H * h[i]); p.lineTo(x + W * (i + 1) / 5, y + H * h[i]); } }
+      |                                                                                                                                                                                                  ~  ~~^~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:153:45: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  153 |         const float w = r.getWidth() / opts.size(); const auto a = accent().main;
+      |                                      ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:155:50: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  155 |             auto c = Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()); const bool on = i == idx();
+      |                                                  ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:163:210: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  163 |     void mouseDown(const MouseEvent& e) override { auto r = strip(); if (!r.contains(e.position)) return; edit((float)(first + jlimit(0, opts.size() - 1, (int)((e.position.x - r.getX()) / (r.getWidth() / opts.size()))))); if (onHover) onHover(this); }
+      |                                                                                                                                                                                                           ~ ~~~~~^~~~~~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:168: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                                        ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:207:149: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  207 |         if (!icon.isEmpty()) g.strokePath(icon, PathStrokeType(1.7f, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(getWidth() / 2.0f, getHeight() / 2.0f));
+      |                                                                                                                                                     ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:225:42: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  225 |         const float W = 9, top = 14, H = getHeight() - top - 2; const float x[2] = { 0, W + 3 };
+      |                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:228:84: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  228 |         for (int c = 0; c < 2; c++) for (int i = 0; i < n; i++) { const float t = (i + 0.5f) / n; const bool on = t <= pos(db[c]), pk = hold[c] > -60 && std::abs(t - pos(hold[c])) < 0.5f / n; const Colour q = t > pos(-1) ? cHot : (t > pos(-9) ? accent().main : cSignal);
+      |                                                                                    ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/Ledix.h:229:91: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  229 |             g.setColour(on || pk ? q : q.withAlpha(0.10f)); g.fillRect(x[c], top + H - (i + 1) * sh + 1, W, sh - 1.4f); }
+      |                                                                                         ~~^~~  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:20:76: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   20 |     if (id == "cut") return { [](float v) { return ex(v, 30, 18000); }, hz };
+      |                                                                            ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:21:245: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   21 |     if (is({ "glide", "pd", "fa", "fd", "fr", "a", "d", "r", "dt", "l2d" })) return { [](float v) { return v * 1000.0; }, [](double v) { return v >= 1000 ? dec(v / 1000, 2) + " s" : (v < 10 ? dec(v, 1) : String(roundToInt(v))) + " ms"; }, true };
+      |                                                                                                                                                                                                                                                     ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:22:117: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   22 |     if (is({ "lr", "l2r" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " Hz"; } };
+      |                                                                                                                     ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:23:116: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   23 |     if (is({ "d2", "d3" })) return { [](float v) { return (double)v; }, [](double v) { return sgn(v, 2) + " st"; } };
+      |                                                                                                                    ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:24:116: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   24 |     if (is({ "pa", "lp" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " st"; } };
+      |                                                                                                                    ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:25:119: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   25 |     if (is({ "fenv", "lf" })) return { [](float v) { return (double)v; }, [](double v) { return dec(v, 2) + " oit"; } };
+      |                                                                                                                       ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:26:111: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   26 |     if (id == "tun") return { [](float v) { return (double)v; }, [](double v) { return sgn(v, 0) + " cent"; } };
+      |                                                                                                               ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:27:132: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   27 |     if (id == "ud") return { [](float v) { return v * 40.0; }, [](double v) { return U8("±") + String(roundToInt(v)) + " cent"; } };
+      |                                                                                                                                   ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:28:125: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   28 |     if (id == "arpbpm") return { [](float v) { return (double)v; }, [](double v) { return String(roundToInt(v)) + " BPM"; } };
+      |                                                                                                                             ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:29:75: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   29 |     if (id == "fxmr") return { [](float v) { return ex(v, 0.05, 8); }, hz };
+      |                                                                           ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:30:76: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   30 |     if (id == "fxrf") return { [](float v) { return ex(v, 20, 2000); }, hz };
+      |                                                                            ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:32:139: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   32 |     if (id == "fxcb") return { [](float v) { return jmax(2.0, 16 - v * 13.0); }, [](double v) { return String(roundToInt(v)) + " bits"; } };
+      |                                                                                                                                           ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:34:102: warning: missing field 'pre' initializer [-Wmissing-field-initializers]
+   34 |     return { [](float v) { return v * 100.0; }, [](double v) { return String(roundToInt(v)) + "%"; } };
+      |                                                                                                      ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:42:170: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+   42 |     void poll() { const float s = cut->load() + 7 * res->load() + 31 * drv->load() + 101 * pol->load() + 997 * fm->load() + 5003 * fk->load(), l = p.uiCut.load(); if (s != last || std::abs(l - live) > 0.5f) { last = s; live = l; repaint(); } }
+      |                                                                                                                                                                        ~ ^  ~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:57:153: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   57 |         const double fc = ex(cut->load(), 30, 18000); Path c; for (int i = 0; i <= (int)a.getWidth(); i += 1) { const double f = f0 * std::pow(f1 / f0, i / a.getWidth()); const float y = Y(mag(f, fc)); i ? c.lineTo(a.getX() + i, y) : c.startNewSubPath(a.getX(), y); }
+      |                                                                                                                                                         ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:57:227: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   57 |         const double fc = ex(cut->load(), 30, 18000); Path c; for (int i = 0; i <= (int)a.getWidth(); i += 1) { const double f = f0 * std::pow(f1 / f0, i / a.getWidth()); const float y = Y(mag(f, fc)); i ? c.lineTo(a.getX() + i, y) : c.startNewSubPath(a.getX(), y); }
+      |                                                                                                                                                                                                                                 ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:65:120: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+   65 |     void poll() { const float s = A->load() + 3 * D->load() + 11 * S->load() + 37 * R->load() + 101 * L->load(); if (s != last) { last = s; repaint(); } }
+      |                                                                                                                      ~ ^  ~~~~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:70:141: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   70 |         Path c; float x = a.getX(); c.startNewSubPath(x, Y(0)); x += wa; c.lineTo(x, Y(1)); for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x + wd * t, Y(lin ? 1 + (s - 1) * t : s + (1 - s) * std::exp(-3 * t) - (1 - s) * 0.0498f * t)); } x += wd; c.lineTo(x + ws, Y(s)); const float x2 = x + ws; for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x2 + wr * t, Y(lin ? s * (1 - t) : s * (std::exp(-3 * t) - 0.0498f * t))); }
+      |                                                                                                                                             ^ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:70:365: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+   70 |         Path c; float x = a.getX(); c.startNewSubPath(x, Y(0)); x += wa; c.lineTo(x, Y(1)); for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x + wd * t, Y(lin ? 1 + (s - 1) * t : s + (1 - s) * std::exp(-3 * t) - (1 - s) * 0.0498f * t)); } x += wd; c.lineTo(x + ws, Y(s)); const float x2 = x + ws; for (int i = 1; i <= 24; i++) { const float t = i / 24.0f; c.lineTo(x2 + wr * t, Y(lin ? s * (1 - t) : s * (std::exp(-3 * t) - 0.0498f * t))); }
+      |                                                                                                                                                                                                                                                                                                                                                                             ^ ~
+[ 24%] Linking CXX executable juce_vst3_helper
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:288: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                       ~~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:358: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:228:414: warning: comparing floating point with == or != is unsafe [-Wfloat-equal]
+  228 |         const bool rg = v("rg") > 0.5f; dm({ "lvl" }, v("e1") < 0.5f); dm({ "wave" }, v("e1") < 0.5f && !rg); dm({ "l2" }, v("e2") < 0.5f); dm({ "w2", "o2", "d2", "sync" }, v("e2") < 0.5f && !rg && v("of") < 0.001f); dm({ "l3" }, v("e3") < 0.5f); dm({ "w3" }, v("e3") < 0.5f && v("lsr") != 1 && !(v("mm") > 0.5f && v("ma") < 0.5f)); dm({ "pw1" }, v("wave") != 2 || (v("e1") < 0.5f && !rg)); dm({ "pw2" }, v("w2") != 2 || (v("e2") < 0.5f && !rg)); dm({ "ud" }, v("un") < 0.5f || v("e1") < 0.5f || rg); dm({ "un" }, v("e1") < 0.5f || rg);
+      |                                                                                                                                                                                                                                                                                                                                                                                                                      ~~~~~~~ ^  ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:236:346: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  236 |     static void wood(Graphics& g, Rectangle<float> r) { g.setColour(Colour(0xff4f2e17)); g.fillRect(r); Random q(7); for (int i = 0; i < 26; i++) { const float x = r.getX() + q.nextFloat() * r.getWidth(); Path p; p.startNewSubPath(x, r.getY()); for (int k = 1; k <= 8; k++) p.lineTo(x + (q.nextFloat() - 0.5f) * 2.4f, r.getY() + r.getHeight() * k / 8); g.setColour((q.nextBool() ? Colour(0xff2f190b) : Colour(0xff70452a)).withAlpha(0.25f + q.nextFloat() * 0.35f)); g.strokePath(p.createPathWithRoundedCorners(30), PathStrokeType(0.5f + q.nextFloat() * 1.1f)); } }
+      |                                                                                                                                                                                                                                                                                                                                                        ~ ^
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:252:125: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  252 |         const float sc = jmax(1.0f, g.getInternalContext().getPhysicalPixelScaleFactor()); if (!bg.isValid() || std::abs(bg.getWidth() - W * sc) > 1) { bg = Image(Image::RGB, roundToInt(W * sc), roundToInt(H * sc), false); Graphics b(bg); b.addTransform(AffineTransform::scale(bg.getWidth() / (float)W)); paintBg(b); }
+      |                                                                                                                          ~~~^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:252:281: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  252 |         const float sc = jmax(1.0f, g.getInternalContext().getPhysicalPixelScaleFactor()); if (!bg.isValid() || std::abs(bg.getWidth() - W * sc) > 1) { bg = Image(Image::RGB, roundToInt(W * sc), roundToInt(H * sc), false); Graphics b(bg); b.addTransform(AffineTransform::scale(bg.getWidth() / (float)W)); paintBg(b); }
+      |                                                                                                                                                                                                                                                                                      ~~~^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:74: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                          ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:51: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                   ^~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:183: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                                                                                                                                       ^~~~~~~~~~~ ~
+/Users/runner/work/Synth/Synth/vst/Source/PluginEditor.cpp:275:157: warning: implicit conversion from 'int' to 'float' may lose precision [-Wimplicit-int-float-conversion]
+  275 | void AuraEditor::resized() { const float s = jmin(getWidth() / (float)W, getHeight() / (float)H); panel->setTransform(AffineTransform::scale(s).translated((getWidth() - W * s) / 2, (getHeight() - H * s) / 2)); }
+      |                                                                                                                                                             ^~~~~~~~~~ ~
+[ 24%] Built target juce_vst3_helper
+[ 26%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_gui_extra/juce_gui_extra.mm.o
+29 warnings generated.
+[ 28%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.mm.o
+54 warnings generated.
+[ 30%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.mm:35:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.cpp:187:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm:1902:17: warning: enumeration value 'NSEventTypeMouseCancelled' not explicitly handled in switch [-Wswitch-enum]
+ 1902 |         switch ([e type])
+      |                 ^~~~~~~~
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm:1902:17: note: add missing switch cases
+ 1902 |         switch ([e type])
+      |                 ^
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/juce_graphics_Harfbuzz.cpp:92:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb.hh:548:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:192:33: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::get_crap' requested here
+  192 |   static Type & get () { return Crap (Type); }
+      |                                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-array.hh:83:36: note: in instantiation of member function 'CrapOrNullHelper<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::get' requested here
+   83 |     if (unlikely (!length)) return CrapOrNull (Type);
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:198:50: note: expanded from macro 'CrapOrNull'
+  198 | #define CrapOrNull(Type) CrapOrNullHelper<Type>::get ()
+      |                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:89:41: note: in instantiation of member function 'hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::__item__' requested here
+   89 |   item_t operator * () { return thiz()->__item__ (); }
+      |                                         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:456:55: note: in instantiation of member function 'hb_iter_t<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t &>::operator*' requested here
+  456 |   { while (it && !hb_has (p.get (), hb_get (f.get (), *it))) ++it; }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:482:12: note: in instantiation of member function 'hb_filter_iter_t<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::hb_filter_iter_t' requested here
+  482 |   { return hb_filter_iter_t<Iter, Pred, Proj> (it, p, f); }
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:369:51: note: in instantiation of function template specialization 'hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::operator()<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, nullptr>' requested here
+  369 | operator | (Lhs&& lhs, Rhs&& rhs) HB_AUTO_RETURN (std::forward<Rhs> (rhs) (std::forward<Lhs> (lhs)))
+      |                                                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:424:5: note: in instantiation of function template specialization 'operator|<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>, nullptr>' requested here
+  424 |     | hb_filter (&item_t::is_real)
+      |     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:448:13: note: in instantiation of member function 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::iter_items' requested here
+  448 |     + this->iter_items ()
+      |             ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-multimap.hh:78:36: note: in instantiation of member function 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::values_ref' requested here
+   78 |     for (const auto &m : multiples.values_ref ())
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<unsigned int, Triple>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<unsigned int, Triple>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<unsigned int, Triple>>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-layout-common.hh:2687:15: note: in instantiation of function template specialization 'hb_vector_t<hb_hashmap_t<unsigned int, Triple>>::push<hb_hashmap_t<unsigned int, Triple>>' requested here
+ 2687 |       regions.push (std::move (axis_tuples));
+      |               ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_inc_bimap_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_inc_bimap_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:210:30: note: in instantiation of member function 'CrapHelper<hb_inc_bimap_t>::get_crap' requested here
+  210 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-layout-common.hh:3350:40: note: in instantiation of member function 'hb_vector_t<hb_inc_bimap_t>::push' requested here
+ 3350 |       hb_inc_bimap_t *map = inner_maps.push ();
+      |                                        ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::tuple_delta_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::tuple_delta_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::tuple_delta_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:331:11: note: in instantiation of function template specialization 'hb_vector_t<OT::tuple_delta_t>::push<const OT::tuple_delta_t &>' requested here
+  331 |       out.push (*this);
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:192:33: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::get_crap' requested here
+  192 |   static Type & get () { return Crap (Type); }
+      |                                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-array.hh:83:36: note: in instantiation of member function 'CrapOrNullHelper<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::get' requested here
+   83 |     if (unlikely (!length)) return CrapOrNull (Type);
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:198:50: note: expanded from macro 'CrapOrNull'
+  198 | #define CrapOrNull(Type) CrapOrNullHelper<Type>::get ()
+      |                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:89:41: note: in instantiation of member function 'hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::__item__' requested here
+   89 |   item_t operator * () { return thiz()->__item__ (); }
+      |                                         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:456:55: note: in instantiation of member function 'hb_iter_t<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t &>::operator*' requested here
+  456 |   { while (it && !hb_has (p.get (), hb_get (f.get (), *it))) ++it; }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:482:12: note: in instantiation of member function 'hb_filter_iter_t<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::hb_filter_iter_t' requested here
+  482 |   { return hb_filter_iter_t<Iter, Pred, Proj> (it, p, f); }
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:369:51: note: in instantiation of function template specialization 'hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::operator()<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, nullptr>' requested here
+  369 | operator | (Lhs&& lhs, Rhs&& rhs) HB_AUTO_RETURN (std::forward<Rhs> (rhs) (std::forward<Lhs> (lhs)))
+      |                                                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:424:5: note: in instantiation of function template specialization 'operator|<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>, nullptr>' requested here
+  424 |     | hb_filter (&item_t::is_real)
+      |     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:428:13: note: in instantiation of member function 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::iter_items' requested here
+  428 |     + this->iter_items ()
+      |             ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1153:43: note: in instantiation of member function 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::iter_ref' requested here
+ 1153 |       for (const auto& _ : point_data_map.iter_ref ())
+      |                                           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::TupleVariationData::tuple_variations_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::TupleVariationData::tuple_variations_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::TupleVariationData::tuple_variations_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1611:12: note: in instantiation of function template specialization 'hb_vector_t<OT::TupleVariationData::tuple_variations_t>::push<OT::TupleVariationData::tuple_variations_t>' requested here
+ 1611 |       vars.push (std::move (var_data_tuples));
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_vector_t<int>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_vector_t<int>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_vector_t<int>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1744:23: note: in instantiation of member function 'hb_vector_t<hb_vector_t<int>>::operator[]' requested here
+ 1744 |       if (!(delta_rows[i].resize (num_cols))) return false;
+      |                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::delta_row_encoding_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::delta_row_encoding_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::delta_row_encoding_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1787:19: note: in instantiation of function template specialization 'hb_vector_t<OT::delta_row_encoding_t>::push<OT::delta_row_encoding_t>' requested here
+ 1787 |         encodings.push (std::move (obj));
+      |                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::index_map_subset_plan_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::index_map_subset_plan_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<OT::index_map_subset_plan_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-hvar-table.hh:207:20: note: in instantiation of member function 'hb_vector_t<OT::index_map_subset_plan_t>::operator[]' requested here
+  207 |     index_map_plans[0].init (*index_maps[0], outer_map, inner_sets, plan, false);
+      |                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_set_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_set_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_set_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-subset-cff-common.hh:387:21: note: in instantiation of member function 'hb_vector_t<hb_set_t>::operator[]' requested here
+  387 |       local_closures[i].clear();
+      |                     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::parsed_cs_str_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::parsed_cs_str_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::parsed_cs_str_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-subset-cff-common.hh:604:33: note: in instantiation of member function 'hb_vector_t<CFF::parsed_cs_str_t>::operator[]' requested here
+  604 |           return &(*parsed_local_subrs)[context.subr_num];
+      |                                        ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_font_dict_values_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_font_dict_values_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:456:25: note: in instantiation of member function 'CrapHelper<CFF::cff2_font_dict_values_t>::get_crap' requested here
+  456 |         if (unlikely (font == &Crap (cff2_font_dict_values_t))) goto fail;
+      |                                ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb.hh:273:47: note: expanded from macro 'unlikely'
+  273 | #define unlikely(expr) __builtin_expect (bool(expr), 0)
+      |                                               ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:516:39: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_t, CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+  516 |     accelerator_t (hb_face_t *face) : accelerator_templ_t (face) {}
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:464:2: note: in instantiation of member function 'hb_vector_t<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::operator[]' requested here
+  464 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:516:39: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_t, CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+  516 |     accelerator_t (hb_face_t *face) : accelerator_templ_t (face) {}
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_private_dict_values_base_t<CFF::op_str_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:464:2: note: in instantiation of member function 'hb_vector_t<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::operator[]' requested here
+  464 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:528:46: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_subset_t, CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::accelerator_templ_t' requested here
+  528 |     accelerator_subset_t (hb_face_t *face) : SUPER (face) {}
+      |                                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1159:2: note: in instantiation of member function 'hb_vector_t<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::operator[]' requested here
+ 1159 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1360:39: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_t, CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+ 1360 |     accelerator_t (hb_face_t *face) : SUPER (face)
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_font_dict_values_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_font_dict_values_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:210:30: note: in instantiation of member function 'CrapHelper<CFF::cff1_font_dict_values_t>::get_crap' requested here
+  210 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1172:21: note: in instantiation of member function 'hb_vector_t<CFF::cff1_font_dict_values_t>::push' requested here
+ 1172 |           font = fontDicts.push ();
+      |                            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1360:39: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_t, CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+ 1360 |     accelerator_t (hb_face_t *face) : SUPER (face)
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_private_dict_values_base_t<CFF::op_str_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1159:2: note: in instantiation of member function 'hb_vector_t<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::operator[]' requested here
+ 1159 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1494:46: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_subset_t, CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::accelerator_templ_t' requested here
+ 1494 |     accelerator_subset_t (hb_face_t *face) : SUPER (face) {}
+      |                                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_vector_t<hb_aat_map_t::range_flags_t, true>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_vector_t<hb_aat_map_t::range_flags_t, true>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_vector_t<hb_aat_map_t::range_flags_t, true>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-aat-layout-morx-table.hh:1359:23: note: in instantiation of member function 'hb_vector_t<hb_vector_t<hb_aat_map_t::range_flags_t, true>>::operator[]' requested here
+ 1359 |       map->chain_flags[i].push (hb_aat_map_t::range_flags_t {chain->compile_flags (mapper),
+      |                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-aat-layout.cc:217:10: note: in instantiation of member function 'AAT::mortmorx<AAT::morx, AAT::ExtendedTypes, 1836020344>::compile_flags' requested here
+  217 |     morx.compile_flags (mapper, map);
+      |          ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::VariationSelectorRecord' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::VariationSelectorRecord>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-open-type.hh:722:37: note: in instantiation of member function 'CrapHelper<OT::VariationSelectorRecord>::get_crap' requested here
+  722 |     if (unlikely (i >= len)) return Crap (Type);
+      |                                     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-ot-cmap-table.hh:1446:26: note: in instantiation of member function 'OT::ArrayOf<OT::VariationSelectorRecord, OT::IntType<unsigned int>>::operator[]' requested here
+ 1446 |       c->add_link (record[j].defaultUVS, obj_indices[i].first);
+      |                          ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::IndexSubtableRecord' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::IndexSubtableRecord>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<OT::IndexSubtableRecord>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Color/CBDT/CBDT.hh:607:66: note: in instantiation of member function 'hb_vector_t<OT::IndexSubtableRecord>::operator[]' requested here
+  607 |       IndexSubtableRecord* record = c->serializer->embed (records[i]);
+      |                                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+[ 32%] Building C object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_graphics/juce_graphics_Sheenbidi.c.o
+[ 33%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_graphics/juce_graphics.mm.o
+[ 35%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_events/juce_events.mm.o
+[ 37%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_core/juce_core_CompilationTime.cpp.o
+[ 39%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_core/juce_core.mm.o
+20 warnings generated.
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/juce_graphics_Harfbuzz.cpp:92:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb.hh:548:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:192:33: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::get_crap' requested here
+  192 |   static Type & get () { return Crap (Type); }
+      |                                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-array.hh:83:36: note: in instantiation of member function 'CrapOrNullHelper<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::get' requested here
+   83 |     if (unlikely (!length)) return CrapOrNull (Type);
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:198:50: note: expanded from macro 'CrapOrNull'
+  198 | #define CrapOrNull(Type) CrapOrNullHelper<Type>::get ()
+      |                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:89:41: note: in instantiation of member function 'hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>::__item__' requested here
+   89 |   item_t operator * () { return thiz()->__item__ (); }
+      |                                         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:456:55: note: in instantiation of member function 'hb_iter_t<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t &>::operator*' requested here
+  456 |   { while (it && !hb_has (p.get (), hb_get (f.get (), *it))) ++it; }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:482:12: note: in instantiation of member function 'hb_filter_iter_t<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::hb_filter_iter_t' requested here
+  482 |   { return hb_filter_iter_t<Iter, Pred, Proj> (it, p, f); }
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:369:51: note: in instantiation of function template specialization 'hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::operator()<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, nullptr>' requested here
+  369 | operator | (Lhs&& lhs, Rhs&& rhs) HB_AUTO_RETURN (std::forward<Rhs> (rhs) (std::forward<Lhs> (lhs)))
+      |                                                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:424:5: note: in instantiation of function template specialization 'operator|<hb_array_t<hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::item_t>, hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>, nullptr>' requested here
+  424 |     | hb_filter (&item_t::is_real)
+      |     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:448:13: note: in instantiation of member function 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::iter_items' requested here
+  448 |     + this->iter_items ()
+      |             ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-multimap.hh:78:36: note: in instantiation of member function 'hb_hashmap_t<unsigned int, hb_vector_t<unsigned int>>::values_ref' requested here
+   78 |     for (const auto &m : multiples.values_ref ())
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<unsigned int, Triple>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<unsigned int, Triple>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<unsigned int, Triple>>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-layout-common.hh:2687:15: note: in instantiation of function template specialization 'hb_vector_t<hb_hashmap_t<unsigned int, Triple>>::push<hb_hashmap_t<unsigned int, Triple>>' requested here
+ 2687 |       regions.push (std::move (axis_tuples));
+      |               ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_inc_bimap_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_inc_bimap_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:210:30: note: in instantiation of member function 'CrapHelper<hb_inc_bimap_t>::get_crap' requested here
+  210 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-layout-common.hh:3350:40: note: in instantiation of member function 'hb_vector_t<hb_inc_bimap_t>::push' requested here
+ 3350 |       hb_inc_bimap_t *map = inner_maps.push ();
+      |                                        ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::tuple_delta_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::tuple_delta_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::tuple_delta_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:331:11: note: in instantiation of function template specialization 'hb_vector_t<OT::tuple_delta_t>::push<const OT::tuple_delta_t &>' requested here
+  331 |       out.push (*this);
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:192:33: note: in instantiation of member function 'CrapHelper<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::get_crap' requested here
+  192 |   static Type & get () { return Crap (Type); }
+      |                                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-array.hh:83:36: note: in instantiation of member function 'CrapOrNullHelper<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::get' requested here
+   83 |     if (unlikely (!length)) return CrapOrNull (Type);
+      |                                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:198:50: note: expanded from macro 'CrapOrNull'
+  198 | #define CrapOrNull(Type) CrapOrNullHelper<Type>::get ()
+      |                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:89:41: note: in instantiation of member function 'hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>::__item__' requested here
+   89 |   item_t operator * () { return thiz()->__item__ (); }
+      |                                         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:456:55: note: in instantiation of member function 'hb_iter_t<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t &>::operator*' requested here
+  456 |   { while (it && !hb_has (p.get (), hb_get (f.get (), *it))) ++it; }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:482:12: note: in instantiation of member function 'hb_filter_iter_t<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::hb_filter_iter_t' requested here
+  482 |   { return hb_filter_iter_t<Iter, Pred, Proj> (it, p, f); }
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-iter.hh:369:51: note: in instantiation of function template specialization 'hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>::operator()<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, nullptr>' requested here
+  369 | operator | (Lhs&& lhs, Rhs&& rhs) HB_AUTO_RETURN (std::forward<Rhs> (rhs) (std::forward<Lhs> (lhs)))
+      |                                                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:424:5: note: in instantiation of function template specialization 'operator|<hb_array_t<hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::item_t>, hb_filter_iter_factory_t<bool (item_t::*)() const, const (unnamed struct at /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-algs.hh:228:1) &>, nullptr>' requested here
+  424 |     | hb_filter (&item_t::is_real)
+      |     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-map.hh:428:13: note: in instantiation of member function 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::iter_items' requested here
+  428 |     + this->iter_items ()
+      |             ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-meta.hh:76:55: note: expanded from macro 'HB_AUTO_RETURN'
+   76 | #define HB_AUTO_RETURN(E) -> decltype ((E)) { return (E); }
+      |                                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1153:43: note: in instantiation of member function 'hb_hashmap_t<const hb_vector_t<bool> *, hb_vector_t<char>>::iter_ref' requested here
+ 1153 |       for (const auto& _ : point_data_map.iter_ref ())
+      |                                           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::TupleVariationData::tuple_variations_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::TupleVariationData::tuple_variations_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::TupleVariationData::tuple_variations_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1611:12: note: in instantiation of function template specialization 'hb_vector_t<OT::TupleVariationData::tuple_variations_t>::push<OT::TupleVariationData::tuple_variations_t>' requested here
+ 1611 |       vars.push (std::move (var_data_tuples));
+      |            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_vector_t<int>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_vector_t<int>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_vector_t<int>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1744:23: note: in instantiation of member function 'hb_vector_t<hb_vector_t<int>>::operator[]' requested here
+ 1744 |       if (!(delta_rows[i].resize (num_cols))) return false;
+      |                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::delta_row_encoding_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::delta_row_encoding_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:219:30: note: in instantiation of member function 'CrapHelper<OT::delta_row_encoding_t>::get_crap' requested here
+  219 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-common.hh:1787:19: note: in instantiation of function template specialization 'hb_vector_t<OT::delta_row_encoding_t>::push<OT::delta_row_encoding_t>' requested here
+ 1787 |         encodings.push (std::move (obj));
+      |                   ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::index_map_subset_plan_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::index_map_subset_plan_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<OT::index_map_subset_plan_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../OT/glyf/../../hb-ot-var-hvar-table.hh:207:20: note: in instantiation of member function 'hb_vector_t<OT::index_map_subset_plan_t>::operator[]' requested here
+  207 |     index_map_plans[0].init (*index_maps[0], outer_map, inner_sets, plan, false);
+      |                    ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_set_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_set_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_set_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-subset-cff-common.hh:387:21: note: in instantiation of member function 'hb_vector_t<hb_set_t>::operator[]' requested here
+  387 |       local_closures[i].clear();
+      |                     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::parsed_cs_str_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::parsed_cs_str_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::parsed_cs_str_t>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-subset-cff-common.hh:604:33: note: in instantiation of member function 'hb_vector_t<CFF::parsed_cs_str_t>::operator[]' requested here
+  604 |           return &(*parsed_local_subrs)[context.subr_num];
+      |                                        ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_font_dict_values_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_font_dict_values_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:456:25: note: in instantiation of member function 'CrapHelper<CFF::cff2_font_dict_values_t>::get_crap' requested here
+  456 |         if (unlikely (font == &Crap (cff2_font_dict_values_t))) goto fail;
+      |                                ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb.hh:273:47: note: expanded from macro 'unlikely'
+  273 | #define unlikely(expr) __builtin_expect (bool(expr), 0)
+      |                                               ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:516:39: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_t, CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+  516 |     accelerator_t (hb_face_t *face) : accelerator_templ_t (face) {}
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:464:2: note: in instantiation of member function 'hb_vector_t<CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::operator[]' requested here
+  464 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:516:39: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_t, CFF::cff2_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+  516 |     accelerator_t (hb_face_t *face) : accelerator_templ_t (face) {}
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff2_private_dict_values_base_t<CFF::op_str_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:464:2: note: in instantiation of member function 'hb_vector_t<CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::operator[]' requested here
+  464 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff2-table.hh:528:46: note: in instantiation of member function 'OT::cff2::accelerator_templ_t<CFF::cff2_private_dict_opset_subset_t, CFF::cff2_private_dict_values_base_t<CFF::op_str_t>>::accelerator_templ_t' requested here
+  528 |     accelerator_subset_t (hb_face_t *face) : SUPER (face) {}
+      |                                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1159:2: note: in instantiation of member function 'hb_vector_t<CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::operator[]' requested here
+ 1159 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1360:39: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_t, CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+ 1360 |     accelerator_t (hb_face_t *face) : SUPER (face)
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_font_dict_values_t' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_font_dict_values_t>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:210:30: note: in instantiation of member function 'CrapHelper<CFF::cff1_font_dict_values_t>::get_crap' requested here
+  210 |       return std::addressof (Crap (Type));
+      |                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1172:21: note: in instantiation of member function 'hb_vector_t<CFF::cff1_font_dict_values_t>::push' requested here
+ 1172 |           font = fontDicts.push ();
+      |                            ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1360:39: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_t, CFF::cff1_private_dict_values_base_t<CFF::dict_val_t>>::accelerator_templ_t' requested here
+ 1360 |     accelerator_t (hb_face_t *face) : SUPER (face)
+      |                                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'CFF::cff1_private_dict_values_base_t<CFF::op_str_t>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1159:2: note: in instantiation of member function 'hb_vector_t<CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::operator[]' requested here
+ 1159 |         privateDicts[i].init ();
+      |         ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-ot-cff1-table.hh:1494:46: note: in instantiation of member function 'OT::cff1::accelerator_templ_t<CFF::cff1_private_dict_opset_subset_t, CFF::cff1_private_dict_values_base_t<CFF::op_str_t>>::accelerator_templ_t' requested here
+ 1494 |     accelerator_subset_t (hb_face_t *face) : SUPER (face) {}
+      |                                              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'hb_vector_t<hb_aat_map_t::range_flags_t, true>' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<hb_vector_t<hb_aat_map_t::range_flags_t, true>>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<hb_vector_t<hb_aat_map_t::range_flags_t, true>>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-aat-layout-morx-table.hh:1359:23: note: in instantiation of member function 'hb_vector_t<hb_vector_t<hb_aat_map_t::range_flags_t, true>>::operator[]' requested here
+ 1359 |       map->chain_flags[i].push (hb_aat_map_t::range_flags_t {chain->compile_flags (mapper),
+      |                       ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-aat-layout.cc:217:10: note: in instantiation of member function 'AAT::mortmorx<AAT::morx, AAT::ExtendedTypes, 1836020344>::compile_flags' requested here
+  217 |     morx.compile_flags (mapper, map);
+      |          ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::VariationSelectorRecord' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::VariationSelectorRecord>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Var/VARC/../../../hb-open-type.hh:722:37: note: in instantiation of member function 'CrapHelper<OT::VariationSelectorRecord>::get_crap' requested here
+  722 |     if (unlikely (i >= len)) return Crap (Type);
+      |                                     ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-ot-cmap-table.hh:1446:26: note: in instantiation of member function 'OT::ArrayOf<OT::VariationSelectorRecord, OT::IntType<unsigned int>>::operator[]' requested here
+ 1446 |       c->add_link (record[j].defaultUVS, obj_indices[i].first);
+      |                          ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: warning: first argument in call to 'memcpy' is a pointer to non-trivially copyable type 'OT::IndexSubtableRecord' [-Wnontrivial-memcall]
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:186:38: note: in instantiation of function template specialization 'Crap<OT::IndexSubtableRecord>' requested here
+  186 |   static Type & get_crap () { return Crap<Type> (); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-vector.hh:159:14: note: in instantiation of member function 'CrapHelper<OT::IndexSubtableRecord>::get_crap' requested here
+  159 |       return Crap (Type);
+      |              ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:188:38: note: expanded from macro 'Crap'
+  188 | #define Crap(Type) CrapHelper<Type>::get_crap ()
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/OT/Color/CBDT/CBDT.hh:607:66: note: in instantiation of member function 'hb_vector_t<OT::IndexSubtableRecord>::operator[]' requested here
+  607 |       IndexSubtableRecord* record = c->serializer->embed (records[i]);
+      |                                                                  ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_graphics/fonts/harfbuzz/hb-null.hh:179:11: note: explicitly cast the pointer to silence this warning
+  179 |   memcpy (obj, std::addressof (Null (Type)), sizeof (*obj));
+      |           ^
+      |           (void*)
+1 warning generated.
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.mm:35:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/juce_gui_basics.cpp:187:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm:1902:17: warning: enumeration value 'NSEventTypeMouseCancelled' not explicitly handled in switch [-Wswitch-enum]
+ 1902 |         switch ([e type])
+      |                 ^~~~~~~~
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_gui_basics/native/juce_NSViewComponentPeer_mac.mm:1902:17: note: add missing switch cases
+ 1902 |         switch ([e type])
+      |                 ^
+[ 41%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_data_structures/juce_data_structures.mm.o
+20 warnings generated.
+[ 43%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_basics/juce_audio_basics.mm.o
+[ 45%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_utils/juce_audio_utils.mm.o
+[ 47%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_formats/juce_audio_formats.mm.o
+[ 49%] Building CXX object CMakeFiles/AuraSynthBass.dir/_deps/juce-src/modules/juce_audio_devices/juce_audio_devices.mm.o
+1 warning generated.
+[ 50%] Linking CXX static library "AuraSynthBass_artefacts/Release/libAURA Synth_SharedCode.a"
+[ 50%] Built target AuraSynthBass
+[ 52%] Generating AuraSynthBass_artefacts/JuceLibraryCode/AuraSynthBass_VST3/PkgInfo
+[ 54%] Generating AuraSynthBass_artefacts/JuceLibraryCode/AuraSynthBass_AU/PkgInfo
+[ 56%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[ 58%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o
+[ 60%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[ 62%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o
+[ 64%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[ 66%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o
+[ 67%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[ 69%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o
+[ 71%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[ 73%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[ 75%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.mm.o
+[ 77%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_1.mm.o
+[ 79%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[ 81%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[ 83%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AU_2.mm.o
+[ 84%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[ 86%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[ 88%] Building CXX object CMakeFiles/AuraSynthBass_VST3.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+[ 90%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_AUv3.mm.o
+[ 92%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.mm.o
+[ 94%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.mm.o
+[ 96%] Building CXX object CMakeFiles/AuraSynthBass_AU.dir/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm.o
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm:35:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp:83:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/juce_VST3Headers.h:154:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/base/source/fstring.cpp:41:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:51:31: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:51:31: note: explicitly cast the pointer to silence this warning
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+      |                                      (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:260:10: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:260:10: note: explicitly cast the pointer to silence this warning
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+      |                 (void*)
+2 warnings generated.
+[ 98%] Linking CXX CFBundle shared module "AuraSynthBass_artefacts/Release/AU/AURA Synth.component/Contents/MacOS/AURA Synth"
+[ 98%] Built target AuraSynthBass_AU
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.mm:35:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp:83:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/juce_VST3Headers.h:154:
+In file included from /Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/base/source/fstring.cpp:41:
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:51:31: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:51:31: note: explicitly cast the pointer to silence this warning
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+      |                                      (void*)
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:260:10: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+/Users/runner/work/Synth/Synth/build/_deps/juce-src/modules/juce_audio_processors/format_types/VST3_SDK/pluginterfaces/base/fvariant.h:260:10: note: explicitly cast the pointer to silence this warning
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+      |                 (void*)
+2 warnings generated.
+[100%] Linking CXX CFBundle shared module "AuraSynthBass_artefacts/Release/VST3/AURA Synth.vst3/Contents/MacOS/AURA Synth"
+/Users/runner/work/Synth/Synth/build/AuraSynthBass_artefacts/Release/VST3/AURA Synth.vst3: code object is not signed at all
+-- Replacing invalid signature with ad-hoc signature
+/Users/runner/work/Synth/Synth/build/AuraSynthBass_artefacts/Release/VST3/AURA Synth.vst3: replacing existing signature
+removing moduleinfo.json
+creating /Users/runner/work/Synth/Synth/build/AuraSynthBass_artefacts/Release/VST3/AURA Synth.vst3/Contents/Resources/moduleinfo.json
+[100%] Built target AuraSynthBass_VST3
