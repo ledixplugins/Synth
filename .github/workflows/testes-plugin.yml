@@ -31,6 +31,8 @@ jobs:
             g++ -O2 -std=c++17 -Ivst/Source tests/$f.cpp -o /tmp/$f
             /tmp/$f
           done
+      - name: Volume dos presets (limpos no toque normal e nivelados)
+        run: g++ -O3 -std=c++17 -Ivst/Source tools/nivel.cpp -o /tmp/nivel && /tmp/nivel --conferir
       - name: Motor (Node)
         run: |
           node tests/worklet_unit.js

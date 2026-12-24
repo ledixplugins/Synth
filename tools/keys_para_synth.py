@@ -13,11 +13,12 @@ diferentes: o resultado é parecido, não idêntico.
   python3 tools/keys_para_synth.py --trazer    # copia a biblioteca e a versão do AURA Keys (clone de aura-smk37 ao lado, ou AURA_KEYS=<pasta source>)
   python3 tools/keys_para_synth.py --comparar  # CI: a cópia é a biblioteca e a versão atuais do AURA Keys
   python3 tools/keys_para_synth.py --ajustar   # traduz e ajusta (gcc + node), grava tools/keys_presets.json e o index.html
+  python3 tools/keys_para_synth.py --volume    # só refaz o volume de cada preset (g++ + node): limpo e nivelado, tools/nivel.cpp
   python3 tools/keys_para_synth.py --ordem     # a biblioteca só mudou de ordem: reordena, sem ajustar de novo
   python3 tools/keys_para_synth.py             # só reescreve o bloco FACTORY do index.html a partir de tools/keys_presets.json
   python3 tools/keys_para_synth.py --conferir  # CI: o index.html e o keys_presets.json estão em dia com a biblioteca do Keys
 
-Depois: node vst/gerar-presets.js (o plugin acompanha o index.html).
+Os presets do plugin (vst/Source/Presets.h) acompanham o index.html.
 """
 import hashlib, json, math, os, pathlib, subprocess, sys, tempfile, wave
 
@@ -56,7 +57,7 @@ def fonte(x):
     """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste); o nome não
     entra no som: renomear um preset só troca o nome (keys_presets.json e index.html), sem novo ajuste"""
     y = {k: v for k, v in x.items() if k not in ("name", "stamp", "slot", "level")}   # (slot: a ordem, --ordem; level: o
-    #                                                volume do firmware, que não entra: o do AURA Synth é nivelado por nivela())
+    #                                                volume do firmware, que não entra: o do AURA Synth é nivelado por tools/nivel.cpp)
     y["ps"] = [v for i, v in enumerate(x["ps"]) if i != 1]                   # (ps[1], a roda MOD guardada, não é traduzida)
     return hashlib.sha256(json.dumps(y, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -209,7 +210,6 @@ def ajusta(lib):
         alvo[i] = [tracos(keys_wav(hs, i, n, pathlib.Path(tmp) / ("k%d_%d.wav" % (i, n)), oi)) for n in NOTAS]
         com = [keys_wav(hs, i, n, pathlib.Path(tmp) / "kv.wav", oi, dist=True) for n in NOTAS]
         alvod[i] = [tracos(x) for x in com]
-        alvo[i].append([np.sqrt(np.mean(x[int(0.3 * SR):int(1.2 * SR)] ** 2)) for x in com])
     base = [traduz(x) for x in lib]
     if os.environ.get("K2S_SO"):                   # (teste: só estes presets)
         base = [base[int(k)] for k in os.environ["K2S_SO"].split(",")]
@@ -257,47 +257,21 @@ def ajusta(lib):
         feito.append(atual)
         print("%02d %-12s distância %.2f -> %.2f  cut %.3f res %.2f fenv %.2f drv %.2f" % (
             i, p["name"], inicio, melhor, atual["cut"], atual["res"], atual["fenv"], atual.get("drv", 0)), flush=True)
-    nivela(feito, {p["name"]: float(np.mean(alvo[nomes.index(p["name"])][-1])) for p in feito}, tmp)
     return feito
 
 
-def nivela(feito, ks, tmp):
-    """o volume: perto do nível dos presets de fábrica que o AURA Synth tinha (-4 dB RMS), com um pouco da diferença
-    entre eles que o firmware tem (ks: o nível de cada um no firmware renderizado). Com distorção, o nível sai pela saída dela (dl) e, se ela não
-    der conta, pelo volume de entrada"""
-    import numpy as np
-    # (a diferença de volume medida no firmware renderizado fica em 30 %: o render no computador não tem o LEVEL nem os
-    # releases de cada preset, e ao vivo os presets do Keys soam equilibrados)
-    gm = float(np.exp(np.mean([math.log(v) for v in ks.values()])))
-    alvo_rms = {n: 32768 * 10 ** ((-4 + 0.3 * 20 * math.log10(v / gm)) / 20.0) for n, v in ks.items()}
-    for _ in range(6):
-        ws = synth_wavs(feito, tmp)
-        for i0, p in enumerate(feito):
-            rs = float(np.mean([np.sqrt(np.mean(ws[2 * i0 + k][int(0.3 * SR):int(1.2 * SR)] ** 2)) for k in range(len(NOTAS))]))
-            f = alvo_rms[p["name"]] / max(rs, 1.0)
-            if p["efx"].get("d"):
-                dl = p["efx"]["dl"] * f
-                if dl > 1:
-                    p["vol"] = round(cl(p["vol"] * dl, 0.3, 3), 3); dl = 1
-                p["efx"]["dl"] = round(cl(dl, 0.05, 1), 3)
-            else:
-                p["vol"] = round(cl(p["vol"] * f, 0.3, 3), 3)
-
-
-def so_volume(lib):
-    """refaz só o volume (python3 tools/keys_para_synth.py --volume), sem mexer no resto do ajuste"""
-    import numpy as np
-    dados = json.loads(OUT.read_text())
-    tmp = tempfile.mkdtemp(prefix="k2s")
-    hs = pathlib.Path(tmp) / "hs"
-    subprocess.check_call(["gcc", "-O2", "-w", "-I" + str(KEYS / "build/gen"), "-I" + str(KEYS / "firmware/src"), "-o", str(hs),
-                           str(KEYS / "tests/hostsim.c"), "-lm"])
-    ks = {}
-    for i, x in enumerate(lib):
-        com = [keys_wav(hs, i, n, pathlib.Path(tmp) / "kv.wav", x["oct"], dist=True) for n in NOTAS]
-        ks[x["name"]] = float(np.mean([np.sqrt(np.mean(c[int(0.3 * SR):int(1.2 * SR)] ** 2)) for c in com]))
-        print("%-12s Keys %.1f dB" % (x["name"], 20 * math.log10(ks[x["name"]] / 32768)))
-    nivela(dados["presets"], ks, tmp)
+def so_volume(dados, lib):
+    """o volume de cada preset (e o nível da distorção), medido com o motor e os efeitos do plugin por tools/nivel.cpp: limpo no
+    toque normal e todos perto do mesmo nível. Roda depois de --ajustar e sozinho com --volume, sem mexer no resto do ajuste"""
+    escreve_html(dados, lib)
+    subprocess.check_call(["node", str(ROOT / "vst/gerar-presets.js")])
+    exe = pathlib.Path(tempfile.mkdtemp(prefix="k2s")) / "nivel"
+    subprocess.check_call(["g++", "-O3", "-std=c++17", "-I" + str(ROOT / "vst/Source"), str(ROOT / "tools/nivel.cpp"), "-o", str(exe)])
+    novo = {n: (float(v), float(d)) for n, v, d in (x.split("|") for x in subprocess.check_output([str(exe)], text=True).split("\n") if x)}
+    for p in dados["presets"]:
+        p["vol"] = novo[p["name"]][0]
+        if p["efx"].get("d"):
+            p["efx"]["dl"] = novo[p["name"]][1]
     OUT.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
 
 
@@ -378,8 +352,8 @@ def main():
         por = {p["name"]: (f, p) for f, p in zip(dados["fonte"], dados["presets"])}
         dados = {"fonte": [por[x["name"]][0] for x in lib], "presets": [por[x["name"]][1] for x in lib]}
         OUT.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
-    if "--volume" in sys.argv:
-        so_volume(lib)
+    if "--volume" in sys.argv or "--ajustar" in sys.argv:
+        so_volume(json.loads(OUT.read_text()), lib)
     dados = json.loads(OUT.read_text())
     if "--conferir" in sys.argv:
         ok = dados["fonte"] == assin
@@ -391,6 +365,7 @@ def main():
         print("AURA Synth = presets do AURA Keys:", "em dia" if ok and ok2 else "DESATUALIZADO")
         sys.exit(0 if ok and ok2 else 1)
     escreve_html(dados, lib)
+    subprocess.check_call(["node", str(ROOT / "vst/gerar-presets.js")])
     print("index.html: %d presets do AURA Keys" % len(dados["presets"]))
 
 

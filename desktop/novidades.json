@@ -2,6 +2,16 @@
   {
     "version": "2.6.8",
     "date": "2026-12-24",
+    "titulo": "Presets sem distorção indesejada",
+    "itens": [
+      "Os 28 presets de fábrica abriam com o volume alto demais, até 300%, e o som distorcia sozinho. Agora abrem limpos e com volumes parecidos entre si.",
+      "O som fica mais baixo do que antes: se precisar, aumente no aparelho ou na mesa. Quem gostava da sujeira pode subir o VOLUME do painel até 300%.",
+      "Os presets que você salvou não mudam. No plugin da DAW, a correção vem ao baixar o instalador de novo, e os projetos já salvos ficam como estavam."
+    ]
+  },
+  {
+    "version": "2.6.8",
+    "date": "2026-12-24",
     "titulo": "Limpeza interna",
     "itens": [
       "O modo demonstração, que só existia no site, saiu do código.",
