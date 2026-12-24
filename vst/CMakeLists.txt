@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(AuraSynthBass VERSION 1.0.0)
+project(AuraSynthBass VERSION 2.6.8)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(APPLE)

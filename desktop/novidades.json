@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.6.8",
+    "date": "2026-12-23",
+    "titulo": "O mesmo número do AURA Keys",
+    "itens": [
+      "O AURA Synth passa a usar o mesmo número de versão do AURA Keys: a 2.6.8 vem logo depois da 1.4.5.",
+      "Os dois trazem os mesmos 28 presets, com os mesmos nomes e a mesma ordem.",
+      "O som, os presets salvos, as setlists e os ajustes continuam iguais."
+    ]
+  },
+  {
     "version": "1.4.5",
     "date": "2026-12-23",
     "titulo": "Oito nomes de preset",

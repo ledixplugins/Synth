@@ -10,7 +10,7 @@
 
 Presets, setlists, mapeamentos, personalizações e a licença **não são tocados**: ficam no perfil do app.
 
-**"O que mudou" é obrigatório.** O texto vem de `desktop/novidades.json` (a versão mais nova fica no topo: `version` tipo `1.3.0`, `date`, `titulo`, `itens`). O gerador **não cria o pacote** se o topo do arquivo não tiver `itens`. **A cada mudança no app, acrescente uma entrada nova no topo, com versão maior.** Escreva para o músico (o que ele ganha), não para o programador.
+**"O que mudou" é obrigatório.** O texto vem de `desktop/novidades.json` (a versão mais nova fica no topo: `version` tipo `1.3.0`, `date`, `titulo`, `itens`). O gerador **não cria o pacote** se o topo do arquivo não tiver `itens`. **A cada mudança no app, acrescente uma entrada nova no topo, com a data do dia.** O número é sempre o do AURA Keys (`FMINI_VERSION` em `aura-synth-smk37/firmware/src/core.h`) e só muda junto com ele; o app reconhece a atualização pelo número do build, não pela versão. Escreva para o músico (o que ele ganha), não para o programador.
 
 **Segurança.** Só vale pacote assinado com a chave privada guardada no segredo `AURA_UPDATE_KEY` do GitHub (chave pública embutida em `src/main.js`). Pacote adulterado, de outra chave ou com nome de arquivo estranho é recusado, na procura e de novo na instalação. A assinatura também é conferida a cada abertura.
 
