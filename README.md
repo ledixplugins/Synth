@@ -17,4 +17,6 @@ The source code of the AURA Keys firmware is at [ledixplugins/aura-smk37](https:
 
 ## Autoria e direitos
 
-© 2026 Thiago R. Galvão. Todos os direitos reservados. Veja o arquivo LICENSE. Presets importados de terceiros não são cobertos por essa licença.
+O AURA Synth é uma criação de **Thiago Rodrigo Galvão**, publicada em nome da **Ledix Plugins**.
+
+© 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. Veja o arquivo LICENSE. Presets importados de terceiros não são cobertos por essa licença. Detalhes e componentes de terceiros: [AUTORIA.md](AUTORIA.md).
