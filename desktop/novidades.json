@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.6.9",
+    "date": "2026-12-28",
+    "titulo": "O número acompanha o AURA Keys",
+    "itens": [
+      "O AURA Synth passa para a 2.6.9 para seguir com o mesmo número do AURA Keys, que ganhou um visual novo nas telas do teclado.",
+      "No AURA Synth nada muda: o som, os presets, as setlists e os ajustes continuam iguais.",
+      "No plugin da DAW não é preciso instalar de novo."
+    ]
+  },
+  {
     "version": "2.6.8",
     "date": "2026-12-24",
     "titulo": "Presets sem distorção indesejada",
