@@ -891,7 +891,7 @@
   const $ = id => document.getElementById(id);
   const LS = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
   // Presets de fábrica renomeados: favoritos, setlist e backups antigos passam a usar o nome novo
-  const RENOMEADOS={'CHURCH SYNTH BASS':'WORSHIP SYNTH BASS', 'SUB BASS':'DEEP SUB', 'SUB SINE':'CYNDEL SUB', 'MINI BASS':'WARM BASS', 'MOOG BASS':'MOOGSYNTH', 'MINIMOOG SB':'MOOGMINI', 'MOOG SYNTH':'MOOGSYNTH', 'MINI MOOG':'MOOGMINI', 'SUBPADSYNTH':'ATMO PAD', 'SUB DROP':'SHEEP SUB', 'VIRUSS BASS':'HYPER BASS', 'SUB SZA':'SILK SUB', 'FINESS BASS':'FUNK BASS', 'PARTY':'CASH BASS', 'PYT BASS':'POP BASS', 'AINT NOBODY':'SOUL BASS', 'LIKE A BOY':'RNB BASS', 'HONEY MARIAH':'AMBER BASS', 'PRAYER':'SUSAN BASS', 'REESE':'DIZZY BASS', 'WANNA BE S':'DISCO BASS', 'WONDER BASS':'GROOVE BASS', 'WOBBLE':'TALK BASS', 'I FEEL ARP':'DISCO ARP', 'MINI LEAD':'WARM LEAD', 'HONEY SUB':'AMBER SUB', 'TUBE BASS':'VALVE BASS', 'FUZZ BASS':'GRIT BASS', 'STEP BASS':'WALK BASS', 'WOBBLE BASS':'TALK BASS', 'ROUND 808':'808 BOOM', 'SINE SUB':'CYNDEL SUB', 'DROP SUB':'SHEEP SUB', 'PARTY BASS':'CASH BASS', 'HONEY BASS':'AMBER BASS', 'PRAYER BASS':'SUSAN BASS', 'SUB PAD':'ATMO PAD', 'REESE BASS':'DIZZY BASS', 'BOOM 808':'808 BOOM'}, novoNome=n=>RENOMEADOS[n]||n;
+  const RENOMEADOS={'CHURCH SYNTH BASS':'WORSHIP BASS', 'WORSHIP SYNTH BASS':'WORSHIP BASS', 'DEEP SUB BASS':'DEEP SUBBASS', 'SUB BASS (SOFT)':'SUB SOFT', 'SUB BASS (HARD)':'SUB HARD', 'SUB BASS (808)':'SUB 808', 'DRIVE (STAGE 2)':'DRIVE STAGE2', 'DRIVE (SOFT)':'DRIVE SOFT', 'DRIVE (HEAVY)':'DRIVE HEAVY', 'OCTAVE (CLEAN)':'OCTAVE CLEAN', 'OCTAVE (WILD)':'OCTAVE WILD', 'OCTAVE (SOFT)':'OCTAVE SOFT', 'OCTAVE (HARD)':'OCTAVE HARD', 'FUNK (PLUCK)':'FUNK PLUCK', 'FUNK (SLAP)':'FUNK SLAP', 'POP (ROUND)':'POP ROUND', 'ROCK (GRIT)':'ROCK GRIT', 'LEAD (MONO)':'LEAD MONO', 'LEAD (SOFT)':'LEAD SOFT', 'PLUCK (SHORT)':'PLUCK SHORT', 'PLUCK (WARM)':'PLUCK WARM', 'CHORUS (WIDE)':'CHORUS WIDE', 'SUB BASS':'DEEP SUB', 'SUB SINE':'CYNDEL SUB', 'MINI BASS':'WARM BASS', 'MOOG BASS':'MOOGSYNTH', 'MINIMOOG SB':'MOOGMINI', 'MOOG SYNTH':'MOOGSYNTH', 'MINI MOOG':'MOOGMINI', 'SUBPADSYNTH':'ATMO PAD', 'SUB DROP':'SHEEP SUB', 'VIRUSS BASS':'HYPER BASS', 'SUB SZA':'SILK SUB', 'FINESS BASS':'FUNK BASS', 'PARTY':'CASH BASS', 'PYT BASS':'POP BASS', 'AINT NOBODY':'SOUL BASS', 'LIKE A BOY':'RNB BASS', 'HONEY MARIAH':'AMBER BASS', 'PRAYER':'SUSAN BASS', 'REESE':'DIZZY BASS', 'WANNA BE S':'DISCO BASS', 'WONDER BASS':'GROOVE BASS', 'WOBBLE':'TALK BASS', 'I FEEL ARP':'DISCO ARP', 'MINI LEAD':'WARM LEAD', 'HONEY SUB':'AMBER SUB', 'TUBE BASS':'VALVE BASS', 'FUZZ BASS':'GRIT BASS', 'STEP BASS':'WALK BASS', 'WOBBLE BASS':'TALK BASS', 'ROUND 808':'808 BOOM', 'SINE SUB':'CYNDEL SUB', 'DROP SUB':'SHEEP SUB', 'PARTY BASS':'CASH BASS', 'HONEY BASS':'AMBER BASS', 'PRAYER BASS':'SUSAN BASS', 'SUB PAD':'ATMO PAD', 'REESE BASS':'DIZZY BASS', 'BOOM 808':'808 BOOM'}, novoNome=n=>RENOMEADOS[n]||n;
   ['aura_favs_v1','aura_setlist_v1'].forEach(k=>{ const v=LS.get(k,null); if(Array.isArray(v) && v.some(x=>RENOMEADOS[x])) LS.set(k, v.map(novoNome)); });
 
   // ---- ajustes globais (não fazem parte do preset): afinação, faixa da roda, curva de toque, MIDI, entrada externa
@@ -958,8 +958,8 @@
   }
   const F = p => Object.assign(norm(p), {factory:true});
   const FACTORY = [
-    // Os presets do AURA Keys (firmware do SMK-37 Pro), traduzidos para este motor por tools/keys_para_synth.py.
-    // Não edite à mão: mude a biblioteca do Keys (aura-synth-smk37/tools/synth_library.json) e rode a ferramenta.
+    // Os presets do AURA Keys (firmware do SMK-37 Pro), traduzidos para este motor por tools/keys_para_synth.py, e os
+    // clássicos do AURA Synth, com os ajustes originais (tools/classicos.json). Não edite à mão: rode a ferramenta.
     // 000
     F({name:'WORSHIP SUB', oct:-2, wave:'triangle', pw1:0.5, lvl:0.984, w2:'triangle', pw2:0.5, l2:0.431, o2:1, d2:0, w3:'sawtooth', l3:0.135, o3:2, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0, cut:0.158, res:0.213, fenv:0.745, fa:0.002, fd:0.22, fs:1, fr:0.534, a:0.002, d:0.318, s:1, r:0.02, glide:0.019, lr:1.18, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:0, dr:0.02, dp:0.47, dl:0.836}, vol:1.063}),
     // 001
@@ -1016,18 +1016,94 @@
     F({name:'DISCO ARP', oct:-1, wave:'sawtooth', pw1:0.5, lvl:0.879, w2:'square', pw2:0.5, l2:0.739, o2:0, d2:0.11, w3:'triangle', l3:0.494, o3:-1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.371, res:0.752, fenv:1.22, fa:0.002, fd:0.131, fs:0.157, fr:0.131, a:0.002, d:0.19, s:0.315, r:0.19, glide:0, lr:4.87, lwv:'triangle', lp:0, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.5, dl:0.597, rm:0.08, rt:1.47}, dt:0.185, df:0.28, dm:0.16, arp:{on:1, pat:0, div:3, oct:2, bpm:120, gate:0.45, sw:0}, vol:0.884}),
     // 027
     F({name:'808 BOOM', oct:-2, wave:'square', pw1:0.5, lvl:0.739, w2:'square', pw2:0.5, l2:0.22, o2:-1, d2:0, w3:'sawtooth', l3:0, o3:1, d3:0, k3:1, nz:0, sub:0, pol:4, leg:1, kt:0.315, cut:0.386, res:0.098, fenv:1.676, fa:0.002, fd:0.534, fs:0, fr:0.534, a:0.002, d:0.832, s:0, r:0.832, glide:0, lr:4.87, lwv:'triangle', lp:2.06, lf:0, efx:{d:1, m:0, rv:1, dr:0.1, dp:0.5, dl:0.566, rm:0.16, rt:1.03}, arp:{on:1, pat:0, div:3, oct:1, bpm:120, gate:0.5, sw:0}, vol:1.124}),
+    // 028
+    F({name:'WORSHIP BASS', oct:-2, wave:'square', lvl:1, sub:0, cut:0.056, fenv:1.04, kt:0.667, glide:0, a:0.002, d:0.25, s:0.6, r:0.25, vol:1.131}),
+    // 029
+    F({name:'DEEP SUBBASS', oct:-1, wave:'square', lvl:0.75, sub:0.35, cut:0.41, fenv:0.8, kt:0, glide:0.03, a:0.008, d:0.295, s:0.59, r:0.19, vol:0.785}),
+    // 030
+    F({name:'SUB CLASSIC', oct:-2, wave:'sawtooth', sw:1, lvl:0.62, sub:0.62, cut:0.35, res:0.4, fenv:0.39, kt:0.2, drv:0.5, ovl:0.4, fa:0.008, fd:0.35, fs:0.6, fr:0.25, a:0.008, d:0.4, s:0.92, r:0.18, vol:0.933, efx:{d:0, m:0, rv:0}}),
+    // 031
+    F({name:'SUB SOFT', oct:-2, wave:'triangle', lvl:0.8, sub:0.4, cut:0.3, res:0, fenv:0.3, kt:0.2, drv:0.1, ovl:0.1, fa:0.01, fd:0.3, fs:0.5, fr:0.25, a:0.01, d:0.4, s:0.9, r:0.2, vol:1.056, efx:{d:0, m:0, rv:0}}),
+    // 032
+    F({name:'SUB HARD', oct:-2, wave:'square', lvl:0.85, sub:0.55, cut:0.32, res:0.15, fenv:0.6, kt:0.2, drv:0.55, ovl:0.3, fa:0.003, fd:0.3, fs:0.55, fr:0.18, a:0.003, d:0.3, s:0.9, r:0.15, vol:0.75, efx:{d:0, m:0, rv:0}}),
+    // 033
+    F({name:'SUB 808', oct:-2, wave:'triangle', lvl:0.9, sub:0.5, cut:0.28, res:0, fenv:0.2, kt:0, drv:0.25, ovl:0.15, pa:12, pd:0.08, fa:0.002, fd:0.5, fs:0.2, fr:0.4, a:0.002, d:1.4, s:0, r:0.4, vol:1.004, efx:{d:0, m:0, rv:0}}),
+    // 034
+    F({name:'SUB', oct:-1, wave:'triangle', lvl:0.8, sub:0.5, cut:0.25, res:0, fenv:0.2, kt:0.2, drv:0.08, fa:0.006, fd:0.3, fs:0.6, fr:0.2, a:0.006, d:0.35, s:0.95, r:0.15, vol:0.925, efx:{d:0, m:0, rv:0}}),
+    // 035
+    F({name:'SUB AGRO', oct:-1, wave:'square', lvl:0.8, sub:0.4, cut:0.62, res:0.18, fenv:0.9, kt:0.3, drv:0.85, ovl:0.45, fa:0.003, fd:0.3, fs:0.55, fr:0.15, a:0.003, d:0.32, s:0.92, r:0.12, vol:0.63, efx:{d:0, m:0, rv:0}}),
+    // 036
+    F({name:'SUB ARP', oct:-1, wave:'triangle', lvl:0.8, sub:0.3, cut:0.5, res:0.05, fenv:0.8, kt:0.25, drv:0.2, fa:0.002, fd:0.14, fs:0.5, fr:0.08, a:0.002, d:0.18, s:0.8, r:0.06, vol:0.877, efx:{d:0, m:0, rv:0}, arp:{on:1, pat:0, div:3, oct:2, bpm:100, gate:0.6, sw:0}}),
+    // 037
+    F({name:'SUB AGRO ARP', oct:-1, wave:'square', lvl:0.8, sub:0.35, cut:0.48, res:0.2, fenv:1, kt:0.3, drv:0.75, ovl:0.45, fa:0.002, fd:0.14, fs:0.45, fr:0.08, a:0.002, d:0.18, s:0.85, r:0.06, vol:0.663, efx:{d:0, m:0, rv:0}, arp:{on:1, pat:0, div:3, oct:2, bpm:125, gate:0.8, sw:0}}),
+    // 038
+    F({name:'DRIVE', oct:-1, wave:'square', lvl:0.85, sub:0.18, cut:0.5, res:0.1, fenv:0.45, kt:0.3, drv:0.45, ovl:0.22, fa:0.004, fd:0.3, fs:0.55, fr:0.2, a:0.004, d:0.35, s:0.88, r:0.12, vol:0.591, efx:{d:0, m:0, rv:0}}),
+    // 039
+    F({name:'DRIVE STAGE2', oct:-1, wave:'square', lvl:0.9, sub:0.12, cut:0.21, res:0, fenv:0.5, kt:0.3, drv:0.96, ovl:0.75, fa:0.003, fd:0.28, fs:0.62, fr:0.2, a:0.003, d:0.32, s:0.9, r:0.12, vol:1.079, efx:{d:1, dr:0.25, dp:0.65, dl:0.381, m:0, rv:0}}),
+    // 040
+    F({name:'DRIVE SOFT', oct:-1, wave:'square', lvl:0.85, sub:0.18, cut:0.48, res:0.08, fenv:0.4, kt:0.3, drv:0.25, ovl:0.1, fa:0.004, fd:0.3, fs:0.55, fr:0.2, a:0.004, d:0.35, s:0.88, r:0.12, vol:0.586, efx:{d:0, m:0, rv:0}}),
+    // 041
+    F({name:'DRIVE HEAVY', oct:-1, wave:'sawtooth', lvl:0.9, sub:0.15, cut:0.3, res:0.05, fenv:0.5, kt:0.3, drv:0.85, ovl:0.6, fa:0.003, fd:0.28, fs:0.6, fr:0.18, a:0.003, d:0.32, s:0.9, r:0.12, vol:1.057, efx:{d:1, dr:0.3, dp:0.6, dl:0.374, m:0, rv:0}}),
+    // 042
+    F({name:'BAD!BASS', oct:-1, wave:'square', lvl:0.85, sub:0.3, cut:0.52, res:0.1, fenv:0.4, kt:0.25, drv:0.4, ovl:0.2, fa:0.004, fd:0.3, fs:0.6, fr:0.18, a:0.004, d:0.35, s:0.9, r:0.15, vol:0.58, efx:{d:0, m:0, rv:0}}),
+    // 043
+    F({name:'OCTAVE CLEAN', oct:-1, wave:'square', sw:1, lvl:0.7, sub:0.7, cut:0.52, res:0.06, fenv:0.4, kt:0.3, drv:0.49, ovl:0.39, fa:0.005, fd:0.32, fs:0.55, fr:0.22, a:0.005, d:0.35, s:0.9, r:0.14, vol:0.714, efx:{d:0, m:0, rv:0}}),
+    // 044
+    F({name:'OCTAVE WILD', oct:-1, wave:'square', sw:1, lvl:0.8, sub:0.62, cut:0.2, res:0.01, fenv:0.5, kt:0.3, drv:0.37, ovl:0.66, fa:0.003, fd:0.28, fs:0.62, fr:0.2, a:0.003, d:0.32, s:0.9, r:0.12, vol:0.987, efx:{d:2, dr:0.14, dp:0.55, dl:0.856, m:0, rv:0}}),
+    // 045
+    F({name:'OCTAVE SOFT', oct:-1, wave:'triangle', sw:1, lvl:0.7, sub:0.5, cut:0.48, res:0.04, fenv:0.3, kt:0.3, drv:0.2, ovl:0.15, fa:0.006, fd:0.35, fs:0.55, fr:0.22, a:0.006, d:0.4, s:0.9, r:0.16, vol:0.94, efx:{d:0, m:0, rv:0}}),
+    // 046
+    F({name:'OCTAVE HARD', oct:-1, wave:'square', sw:1, lvl:0.8, sub:0.75, cut:0.4, res:0.08, fenv:0.5, kt:0.3, drv:0.6, ovl:0.5, fa:0.003, fd:0.3, fs:0.6, fr:0.18, a:0.003, d:0.32, s:0.9, r:0.12, vol:0.685, efx:{d:0, m:0, rv:0}}),
+    // 047
+    F({name:'FUNK PLUCK', oct:-1, wave:'sawtooth', lvl:0.85, sub:0.15, cut:0.25, res:0.3, fenv:2.2, kt:0.4, drv:0.2, ovl:0.1, fa:0.002, fd:0.18, fs:0.1, fr:0.1, a:0.002, d:0.3, s:0.5, r:0.1, vol:0.899, efx:{d:0, m:0, rv:0}}),
+    // 048
+    F({name:'FUNK SLAP', oct:-1, wave:'sawtooth', w2:'square', l2:0.15, d2:0.1, lvl:0.85, sub:0.1, cut:0.35, res:0.25, fenv:2.8, kt:0.4, drv:0.3, ovl:0.15, fa:0.002, fd:0.12, fs:0.15, fr:0.08, a:0.002, d:0.22, s:0.4, r:0.08, vol:0.895, efx:{d:0, m:0, rv:0}}),
+    // 049
+    F({name:'POP ROUND', oct:-1, wave:'triangle', lvl:0.85, sub:0.3, cut:0.38, res:0.05, fenv:0.8, kt:0.3, drv:0.12, ovl:0.1, fa:0.004, fd:0.25, fs:0.4, fr:0.18, a:0.004, d:0.3, s:0.85, r:0.14, vol:0.866, efx:{d:0, m:0, rv:0}}),
+    // 050
+    F({name:'ROCK GRIT', oct:-1, wave:'sawtooth', lvl:0.9, sub:0.2, cut:0.45, res:0.1, fenv:0.6, kt:0.3, drv:0.7, ovl:0.5, fa:0.003, fd:0.3, fs:0.55, fr:0.15, a:0.003, d:0.32, s:0.9, r:0.12, vol:1.001, efx:{d:1, dr:0.2, dp:0.55, dl:0.383, m:0, rv:0}}),
+    // 051
+    F({name:'$24$', oct:-1, wave:'sawtooth', w2:'sawtooth', l2:0.8, o2:1, d2:0.05, lvl:0.75, sub:0.15, cut:0.5, res:0.15, fenv:0.6, kt:0.3, drv:0.2, fa:0.003, fd:0.3, fs:0.55, fr:0.15, a:0.003, d:0.32, s:0.9, r:0.12, vol:0.861, efx:{d:0, m:0, rv:0}}),
+    // 052
+    F({name:'LEAD MONO', oct:0, wave:'sawtooth', w2:'sawtooth', l2:0.6, d2:0.08, lvl:0.8, sub:0, cut:0.6, res:0.2, fenv:1.2, kt:0.5, glide:0.06, leg:1, fa:0.006, fd:0.4, fs:0.55, fr:0.25, a:0.006, d:0.4, s:0.85, r:0.2, vol:0.949, efx:{d:0, m:0, rv:0}}),
+    // 053
+    F({name:'LEAD SOFT', oct:0, wave:'triangle', w2:'square', l2:0.4, d2:0.06, lvl:0.8, sub:0, cut:0.55, res:0.1, fenv:0.7, kt:0.5, glide:0.04, leg:1, fa:0.012, fd:0.45, fs:0.6, fr:0.3, a:0.012, d:0.45, s:0.85, r:0.28, vol:0.968, efx:{d:0, m:0, rv:0}}),
+    // 054
+    F({name:'DUO-GLIDE', oct:-2, wave:'sawtooth', w2:'square', l2:0.7, o2:1, d2:0.06, lvl:0.8, sub:0.2, cut:0.4, res:0.08, fenv:0.5, kt:0.2, glide:0.14, leg:1, drv:0.15, fa:0.006, fd:0.4, fs:0.65, fr:0.2, a:0.006, d:0.4, s:0.92, r:0.18, vol:0.783, efx:{d:0, m:0, rv:0}}),
+    // 055
+    F({name:'PLUCK SHORT', oct:0, wave:'square', pw1:0.3, lvl:0.8, sub:0, cut:0.3, res:0.2, fenv:2.5, kt:0.5, drv:0.1, fa:0.002, fd:0.12, fs:0, fr:0.1, a:0.002, d:0.18, s:0, r:0.1, vol:0.757, efx:{d:0, m:0, rv:0}}),
+    // 056
+    F({name:'PLUCK WARM', oct:0, wave:'triangle', w2:'sawtooth', l2:0.3, d2:0.05, lvl:0.8, sub:0.1, cut:0.35, res:0.1, fenv:1.5, kt:0.5, fa:0.002, fd:0.25, fs:0, fr:0.2, a:0.002, d:0.5, s:0, r:0.2, vol:1.082, efx:{d:0, m:0, rv:0}}),
+    // 057
+    F({name:'HRD PLUCK', oct:-1, wave:'sawtooth', lvl:0.85, sub:0.25, cut:0.2, res:0.25, fenv:2.6, kt:0.35, drv:0.55, ovl:0.3, fa:0.002, fd:0.12, fs:0, fr:0.08, a:0.002, d:0.2, s:0, r:0.08, vol:0.958, efx:{d:0, m:0, rv:0}}),
+    // 058
+    F({name:'CHORUS', oct:-1, wave:'square', lvl:0.8, sub:0.2, cut:0.55, res:0.1, fenv:0.42, kt:0.3, drv:0.18, ovl:0.4, fa:0.005, fd:0.32, fs:0.58, fr:0.22, a:0.005, d:0.35, s:0.9, r:0.16, vol:0.557, efx:{d:0, m:1, mr:0.3, md:0.47, mb:0.5, rv:0}}),
+    // 059
+    F({name:'CHORUS WIDE', oct:-1, wave:'sawtooth', w2:'sawtooth', l2:0.8, d2:0.08, lvl:0.75, sub:0.2, cut:0.5, res:0.08, fenv:0.5, kt:0.3, drv:0.15, ovl:0.2, fa:0.005, fd:0.32, fs:0.58, fr:0.22, a:0.005, d:0.35, s:0.9, r:0.16, vol:0.749, efx:{d:0, m:1, mr:0.25, md:0.6, mb:0.5, rv:0}}),
+    // 060
+    F({name:'ANGRY DROP', oct:-1, wave:'sawtooth', lvl:0.9, sub:0.25, cut:0.46, res:0.55, fenv:1.5, kt:0.2, drv:0.65, ovl:0.3, pa:18, pd:0.22, fa:0.002, fd:0.3, fs:0.4, fr:0.15, a:0.002, d:0.35, s:0.88, r:0.14, vol:0.734, efx:{d:0, m:0, rv:0}}),
+    // 061
+    F({name:'SINE PING', oct:1, wave:'triangle', w2:'triangle', l2:0.16, o2:1, d2:0, lvl:1, sub:0, cut:0.65, res:0, fenv:0, kt:0, a:0.01, d:0.9, s:0.2, r:0.06, vol:1.052, efx:{d:0, m:0, rv:0}}),
+    // 062
+    F({name:'ZAP DROP', oct:-1, wave:'triangle', lvl:1, sub:0, cut:0.6, res:0, fenv:0, kt:0, pa:24, pd:0.18, a:0.003, d:0.16, s:0, r:0.08, vol:1.094, efx:{d:0, m:0, rv:0}}),
+    // 063
+    F({name:'ZAP + PING', oct:1, wave:'triangle', lvl:1, w2:'triangle', o2:1, d2:0, l2:0.16, w3:'triangle', o3:-3, d3:0, k3:1, l3:0.15, sub:0, cut:0.3, res:0, fenv:3.5, fa:0.2, fd:0.5, fs:1, fr:0.1, kt:0, pa:24, pd:0.09, a:0.003, d:0.9, s:0.2, r:0.06, vol:1.105, efx:{d:0, m:0, rv:0}}),
   ];
-  const FAMILIAS = [["AURA KEYS", ["WORSHIP SUB", "DEEP SUB", "CYNDEL SUB", "SILK SUB", "WARM BASS", "SHEEP SUB", "AMBER SUB", "WARM LEAD", "POP BASS", "MOOGSYNTH", "MOOGMINI", "FUNK BASS", "VALVE BASS", "GRIT BASS", "CASH BASS", "SOUL BASS", "RNB BASS", "AMBER BASS", "SUSAN BASS", "DISCO BASS", "GROOVE BASS", "WALK BASS", "ATMO PAD", "HYPER BASS", "DIZZY BASS", "TALK BASS", "DISCO ARP", "808 BOOM"]]];   // título de cada grupo na lista de presets
+  const FAMILIAS = [["AURA KEYS", ["WORSHIP SUB", "DEEP SUB", "CYNDEL SUB", "SILK SUB", "WARM BASS", "SHEEP SUB", "AMBER SUB", "WARM LEAD", "POP BASS", "MOOGSYNTH", "MOOGMINI", "FUNK BASS", "VALVE BASS", "GRIT BASS", "CASH BASS", "SOUL BASS", "RNB BASS", "AMBER BASS", "SUSAN BASS", "DISCO BASS", "GROOVE BASS", "WALK BASS", "ATMO PAD", "HYPER BASS", "DIZZY BASS", "TALK BASS", "DISCO ARP", "808 BOOM"]], ["CLÁSSICOS", ["WORSHIP BASS", "DEEP SUBBASS", "SUB CLASSIC", "SUB SOFT", "SUB HARD", "SUB 808", "SUB", "SUB AGRO", "SUB ARP", "SUB AGRO ARP", "DRIVE", "DRIVE STAGE2", "DRIVE SOFT", "DRIVE HEAVY", "BAD!BASS", "OCTAVE CLEAN", "OCTAVE WILD", "OCTAVE SOFT", "OCTAVE HARD", "FUNK PLUCK", "FUNK SLAP", "POP ROUND", "ROCK GRIT", "$24$", "LEAD MONO", "LEAD SOFT", "DUO-GLIDE", "PLUCK SHORT", "PLUCK WARM", "HRD PLUCK", "CHORUS", "CHORUS WIDE", "ANGRY DROP", "SINE PING", "ZAP DROP", "ZAP + PING"]]];   // título de cada grupo na lista de presets
   const FAMILIA_DE = {}; FAMILIAS.forEach(([f,l])=>l.forEach(n=>FAMILIA_DE[n]=f));
   const UKEY='aura_user_presets_v1', LKEY='aura_last_preset_v1', FKEY='aura_favs_v1', FOKEY='aura_fav_only_v1';
   const asList = v => Array.isArray(v) ? v : [];
   let USER = asList(LS.get(UKEY,[])).filter(p=>p&&typeof p==='object'&&typeof p.name==='string').map(p=>{ const q=norm(p); delete q.factory; return q; });
   let ER = asList(LS.get('aura_er_cache_v1',[])).filter(p=>p&&typeof p==='object'&&typeof p.name==='string').slice(0,300).map(p=>Object.assign(norm(p),{factory:true}));
+  { const deFab=new Set(FACTORY.map(p=>p.name)), troca={};      // um preset do usuário com o nome de um de fábrica novo ganha um número: favoritos e setlist continuam no dele
+    USER.forEach(p=>{ if(!deFab.has(p.name)) return; const base=p.name; let i=2, n; do{ const suf=' '+(i++); n=base.slice(0,18-suf.length)+suf; }while(deFab.has(n)||USER.some(q=>q.name===n)); troca[base]=n; p.name=n; });
+    if(Object.keys(troca).length){ LS.set(UKEY,USER); ['aura_favs_v1','aura_setlist_v1'].forEach(k=>{ const v=LS.get(k,null); if(Array.isArray(v)) LS.set(k, v.map(n=>troca[n]||n)); }); } }
   let PRESETS = FACTORY.concat(USER);          // (16/12/2026: os de fábrica são só os do AURA Keys; os ER da nuvem ficam lá, fora da lista)
   let favs = new Set(asList(LS.get(FKEY,[])).filter(x=>typeof x==='string')), favOnly = !!LS.get(FOKEY,false);
   let curPreset = 0, dirty = false;
   { let l=LS.get(LKEY,null);
     if(!LS.get('aura_ord_v2',0)){ LS.set('aura_ord_v2',1); if(Number.isInteger(l)){ if(l===29) l=0; else if(l>=0 && l<29) l++; LS.set(LKEY,l); } }     // o WORSHIP SYNTH BASS (antes CHURCH SYNTH BASS) passou a ser o nº 1: o preset salvo acompanha
+    if(!LS.get('aura_ord_v3',0)){ LS.set('aura_ord_v3',1); if(Number.isInteger(l) && l>=28){ l+=36; LS.set(LKEY,l); } }     // 30/12/2026: os 36 clássicos entraram na 029, antes dos presets do usuário: o preset salvo acompanha
     if(Number.isInteger(l) && l>=0 && l<PRESETS.length) curPreset=l; }
   const P = {}; PKEYS.forEach(k=>P[k]=PRESETS[curPreset][k]);
 
