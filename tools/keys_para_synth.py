@@ -89,7 +89,7 @@ def traduz(x):
          "wave": ONDA[g[3]], "pw1": PW[g[3]], "lvl": nivel(g[8]) if on[0] else 0,
          "w2": ONDA[g[4]], "pw2": PW[g[4]], "l2": nivel(g[9]) if on[1] else 0, "o2": cl(o[1] - o[0], -2, 3), "d2": round(det[0] / 100.0, 2),
          "w3": ONDA[g[5]], "l3": nivel(g[10]) if on[2] else 0, "o3": cl(o[2] - o[0], -3, 3), "d3": round(det[1] / 100.0, 2), "k3": 1,
-         "nz": nivel(g[11]) if sw1 & 8 else 0, "sub": 0, "pol": 4, "leg": 1 if x["mono"] else 0}
+         "nz": nivel(g[11]) if sw1 & 8 else 0, "sub": 0, "pol": 4, "leg": 1}   # (o AURA Synth toca uma nota por vez: um preset de acordes do Keys fica ligado)
     # o 1.º oscilador fora da faixa do AURA (oct -3..1): a oitava que sobra vai para os outros
     falta = oct1 - p["oct"]
     p["o2"] = cl(p["o2"] + falta, -2, 3)
