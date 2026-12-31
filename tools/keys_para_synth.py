@@ -10,6 +10,10 @@ depois o corte, a ênfase e o contorno do filtro e o volume são ajustados ouvin
 por tests/hostsim.c, o AURA Synth por tools/synth_render.js) até o som ficar o mais próximo possível. Os motores são
 diferentes: o resultado é parecido, não idêntico.
 
+Os clássicos (029 a 064 na lista) fazem o caminho contrário: nasceram no AURA Synth, voltaram em 30/12/2026 e foram
+recriados no AURA Keys. Aqui eles tocam com os ajustes originais (tools/classicos.json), sem tradução; só o volume é
+nivelado com os outros.
+
   python3 tools/keys_para_synth.py --trazer    # copia a biblioteca e a versão do AURA Keys (clone de aura-smk37 ao lado, ou AURA_KEYS=<pasta source>)
   python3 tools/keys_para_synth.py --comparar  # CI: a cópia é a biblioteca e a versão atuais do AURA Keys
   python3 tools/keys_para_synth.py --ajustar   # traduz e ajusta (gcc + node), grava tools/keys_presets.json e o index.html
@@ -28,6 +32,7 @@ LIB = ROOT / "tools" / "aura-keys" / "synth_library.json"
 VER = ROOT / "tools" / "aura-keys" / "VERSION"
 OUT = ROOT / "tools" / "keys_presets.json"
 HTML = ROOT / "index.html"
+CLASSICOS = {x["stamp"]: x["p"] for x in json.loads((ROOT / "tools" / "classicos.json").read_text())}   # pelo "stamp" do Keys
 sys.path.insert(0, str(KEYS / "tools"))
 try:
     import synth_filter as FF  # noqa: E402
@@ -56,10 +61,17 @@ def nivel(v):                                      # mixer do firmware: curva qu
 def fonte(x):
     """o que do preset do Keys entra na tradução (muda isto, muda a assinatura e o CI pede um novo ajuste); o nome não
     entra no som: renomear um preset só troca o nome (keys_presets.json e index.html), sem novo ajuste"""
+    if x["stamp"] in CLASSICOS:                    # um clássico: o que vale é o ajuste original daqui, não o do Keys
+        return "classico-" + hashlib.sha256(json.dumps(CLASSICOS[x["stamp"]], sort_keys=True).encode()).hexdigest()[:16]
     y = {k: v for k, v in x.items() if k not in ("name", "stamp", "slot", "level")}   # (slot: a ordem, --ordem; level: o
     #                                                volume do firmware, que não entra: o do AURA Synth é nivelado por tools/nivel.cpp)
     y["ps"] = [v for i, v in enumerate(x["ps"]) if i != 1]                   # (ps[1], a roda MOD guardada, não é traduzida)
     return hashlib.sha256(json.dumps(y, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def classico(x):
+    """o preset original do AURA Synth, com o nome que ele tem no Keys"""
+    return dict(json.loads(json.dumps(CLASSICOS[x["stamp"]])), name=x["name"])
 
 
 def traduz(x):
@@ -198,7 +210,13 @@ def distancia(a, b):
     return cor / len(a) + 0.5 * forma / len(a)
 
 
-def ajusta(lib):
+def ajusta(todos):
+    """os presets do AURA Synth na ordem da biblioteca: os do Keys traduzidos e ajustados, os clássicos como são"""
+    feitos = {p["name"]: p for p in ajusta_keys([x for x in todos if x["stamp"] not in CLASSICOS])}
+    return [classico(x) if x["stamp"] in CLASSICOS else feitos[x["name"]] for x in todos if x["stamp"] in CLASSICOS or x["name"] in feitos]
+
+
+def ajusta_keys(lib):
     import numpy as np
     tmp = tempfile.mkdtemp(prefix="k2s")
     hs = pathlib.Path(tmp) / "hs"
@@ -207,8 +225,8 @@ def ajusta(lib):
     alvo, alvod = {}, {}
     for i in range(len(lib)):
         oi = lib[i]["oct"]
-        alvo[i] = [tracos(keys_wav(hs, i, n, pathlib.Path(tmp) / ("k%d_%d.wav" % (i, n)), oi)) for n in NOTAS]
-        com = [keys_wav(hs, i, n, pathlib.Path(tmp) / "kv.wav", oi, dist=True) for n in NOTAS]
+        alvo[i] = [tracos(keys_wav(hs, lib[i]["slot"], n, pathlib.Path(tmp) / ("k%d_%d.wav" % (i, n)), oi)) for n in NOTAS]
+        com = [keys_wav(hs, lib[i]["slot"], n, pathlib.Path(tmp) / "kv.wav", oi, dist=True) for n in NOTAS]
         alvod[i] = [tracos(x) for x in com]
     base = [traduz(x) for x in lib]
     if os.environ.get("K2S_SO"):                   # (teste: só estes presets)
@@ -270,7 +288,7 @@ def so_volume(dados, lib):
     novo = {n: (float(v), float(d)) for n, v, d in (x.split("|") for x in subprocess.check_output([str(exe)], text=True).split("\n") if x)}
     for p in dados["presets"]:
         p["vol"] = novo[p["name"]][0]
-        if p["efx"].get("d"):
+        if (p.get("efx") or {}).get("d"):
             p["efx"]["dl"] = novo[p["name"]][1]
     OUT.write_text(json.dumps(dados, ensure_ascii=False, indent=1) + "\n")
 
@@ -289,8 +307,8 @@ def js(p):
 
 
 def bloco(dados):
-    linhas = ["    // Os presets do AURA Keys (firmware do SMK-37 Pro), traduzidos para este motor por tools/keys_para_synth.py.",
-              "    // Não edite à mão: mude a biblioteca do Keys (aura-synth-smk37/tools/synth_library.json) e rode a ferramenta."]
+    linhas = ["    // Os presets do AURA Keys (firmware do SMK-37 Pro), traduzidos para este motor por tools/keys_para_synth.py, e os",
+              "    // clássicos do AURA Synth, com os ajustes originais (tools/classicos.json). Não edite à mão: rode a ferramenta."]
     for i, p in enumerate(dados["presets"]):
         linhas.append("    // %03d" % i)
         linhas.append(js(p))
@@ -298,8 +316,9 @@ def bloco(dados):
 
 
 def familias(lib):
-    """um grupo só, na ordem do teclado (000, 001, ...): a lista do AURA Synth é a do AURA Keys"""
-    return "  const FAMILIAS = " + json.dumps([["AURA KEYS", [x["name"] for x in lib]]], ensure_ascii=False) + ";"
+    """a ordem do teclado (000, 001, ...), a lista do AURA Synth é a do AURA Keys: primeiro os dele, depois os clássicos"""
+    g = [["AURA KEYS", [x["name"] for x in lib if x["stamp"] not in CLASSICOS]], ["CLÁSSICOS", [x["name"] for x in lib if x["stamp"] in CLASSICOS]]]
+    return "  const FAMILIAS = " + json.dumps([x for x in g if x[1]], ensure_ascii=False) + ";"
 
 
 def escreve_html(dados, lib, so_conferir=False):
@@ -359,6 +378,15 @@ def main():
         ok = dados["fonte"] == assin
         if not ok:
             print("keys_presets.json está velho: a biblioteca do AURA Keys mudou. Rode python3 tools/keys_para_synth.py --ajustar")
+        for x, p in zip(lib, dados["presets"]):    # um clássico só difere do original no volume e no nível da distorção
+            if x["stamp"] in CLASSICOS:
+                a, b = classico(x), json.loads(json.dumps(p))
+                for q in (a, b):
+                    q.pop("vol", None)
+                    (q.get("efx") or {}).pop("dl", None)
+                if a != b:
+                    ok = False
+                    print("%s: não é o ajuste original de tools/classicos.json" % x["name"])
         ok2 = escreve_html(dados, lib, so_conferir=True)
         if not ok2:
             print("index.html: o bloco FACTORY não é o de tools/keys_presets.json. Rode python3 tools/keys_para_synth.py")
@@ -366,7 +394,7 @@ def main():
         sys.exit(0 if ok and ok2 else 1)
     escreve_html(dados, lib)
     subprocess.check_call(["node", str(ROOT / "vst/gerar-presets.js")])
-    print("index.html: %d presets do AURA Keys" % len(dados["presets"]))
+    print("index.html: %d presets, %d deles clássicos" % (len(dados["presets"]), sum(x["stamp"] in CLASSICOS for x in lib)))
 
 
 if __name__ == "__main__":

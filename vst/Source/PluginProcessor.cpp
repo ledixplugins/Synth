@@ -257,7 +257,7 @@ void AuraProcessor::processBlock(AudioBuffer<float>& buf, MidiBuffer& midi) {
 AudioProcessorEditor* AuraProcessor::createEditor() { return new AuraEditor(*this); }
 
 void AuraProcessor::getStateInformation(MemoryBlock& dest) {
-    auto st = apvts.copyState(); st.setProperty("program", program, nullptr);
+    auto st = apvts.copyState(); st.setProperty("program", program, nullptr); st.setProperty("factory", aura::kNumFactory, nullptr);
     ValueTree us("USERPRESETS");
     for (auto& u : user) { ValueTree p("P"); p.setProperty("name", u.name, nullptr); String s; for (int i = 0; i < aura::NP; i++) s << u.v[i] << ","; p.setProperty("v", s, nullptr); us.appendChild(p, nullptr); }
     st.addChild(us, -1, nullptr);
@@ -272,6 +272,7 @@ void AuraProcessor::setStateInformation(const void* data, int size) {
         for (auto p : us) { UserPreset u; u.name = p["name"].toString(); auto t = StringArray::fromTokens(p["v"].toString(), ",", ""); for (int i = 0; i < aura::NP; i++) u.v[i] = i < t.size() ? t[i].getFloatValue() : kDefault[i]; user.push_back(u); }
         if (us.isValid()) st.removeChild(us, nullptr);
         program = (int)st.getProperty("program", 0); st.removeProperty("program", nullptr);
+        { const int n = (int)st.getProperty("factory", 28); st.removeProperty("factory", nullptr); if (program >= n) program += aura::kNumFactory - n; }   // projeto salvo com menos presets de fábrica: os do usuário vêm depois deles
         apvts.replaceState(st);
         if (onPresetsChanged) onPresetsChanged();
     }

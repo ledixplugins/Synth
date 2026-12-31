@@ -23,7 +23,7 @@ with sync_playwright() as p:
     conf(pg.evaluate("![...document.querySelectorAll('[id^=lic]')].some(e=>e.offsetParent!==null)"),'nenhuma tela de licença ou e-mail')
     conf(pg.evaluate("window.__calls.length===0"),'nenhum contato com servidor de licença')
     conf(pg.evaluate("JSON.parse(localStorage.getItem('aura_user_presets_v1')).some(x=>x.name==='MEU GRAVE')"),'o preset do usuário continua')
-    conf(pg.evaluate("JSON.parse(localStorage.getItem('aura_setlist_v1')).join()")=='WORSHIP SYNTH BASS,MEU GRAVE,VALVE BASS','setlist mantida, com o nome novo')
+    conf(pg.evaluate("JSON.parse(localStorage.getItem('aura_setlist_v1')).join()")=='WORSHIP BASS,MEU GRAVE,VALVE BASS','setlist mantida, com o nome novo')
     pg.click('.brand'); pg.wait_for_timeout(500); vis=[]
     for _ in range(3): pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(250); vis.append(pg.inner_text('#oBig'))
     conf(not errs,f'sem erros na página {errs}'); print('     visor:',vis)

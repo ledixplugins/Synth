@@ -1,7 +1,7 @@
 // AURA Synth. © 2026 Thiago Rodrigo Galvão (Ledix Plugins). Todos os direitos reservados. ID: AURA-SB-TRG-2026
-// Verifica, com o motor e o arpejador do plugin (os mesmos arquivos do VST3/AU), os 36 presets de fábrica:
+// Verifica, com o motor e o arpejador do plugin (os mesmos arquivos do VST3/AU), os 64 presets de fábrica:
 //  1) cada preset toca (não é mudo, não tem NaN, não passa de um nível absurdo);
-//  2) só os 4 presets do AURA Keys com arpejo (GRIT BASS, 808 BOOM, WALK BASS, DISCO ARP) trazem arpejo, com valores válidos, e o arpejador do plugin toca no andamento do preset.
+//  2) só os 6 presets com arpejo (GRIT BASS, 808 BOOM, WALK BASS, DISCO ARP, SUB ARP, SUB AGRO ARP) trazem arpejo, com valores válidos, e o arpejador do plugin toca no andamento do preset.
 #include "AuraEngine.h"
 #include "Arp.h"
 #include "Presets.h"
@@ -16,7 +16,7 @@ int main(){
     double pk=0; bool nan=false; float o;
     for(int i=0;i<48000;i++){ e.process(&o,1); if(!std::isfinite(o)) nan=true; double a=std::fabs(o); if(a>pk) pk=a; }
     if(nan || pk<0.01 || pk>4.0){ printf("FALHA %s: pico %.4f nan=%d\n",P.name,pk,(int)nan); falhas++; }
-    bool esperaArp = !strcmp(P.name,"GRIT BASS") || !strcmp(P.name,"808 BOOM") || !strcmp(P.name,"WALK BASS") || !strcmp(P.name,"DISCO ARP");   // (os presets do AURA Keys com o arpejador ligado)
+    bool esperaArp = !strcmp(P.name,"GRIT BASS") || !strcmp(P.name,"808 BOOM") || !strcmp(P.name,"WALK BASS") || !strcmp(P.name,"DISCO ARP") || !strcmp(P.name,"SUB ARP") || !strcmp(P.name,"SUB AGRO ARP");   // (os presets do AURA Keys com o arpejador ligado)
     if(P.temArp!=esperaArp){ printf("FALHA %s: temArp=%d, esperado %d\n",P.name,(int)P.temArp,(int)esperaArp); falhas++; }
     if(!P.temArp) continue;
     comArp++;
@@ -30,7 +30,7 @@ int main(){
     if(std::fabs(ons-esperado)>2.5){ printf("FALHA %s: %d notas em 2 s, esperado cerca de %.1f\n",P.name,ons,esperado); falhas++; }
     else printf("ok %s: arpejo %d notas em 2 s (esperado %.1f)\n",P.name,ons,esperado);
   }
-  if(comArp!=4){ printf("FALHA: %d presets com arpejo, esperado 4\n",comArp); falhas++; }
+  if(comArp!=6){ printf("FALHA: %d presets com arpejo, esperado 6\n",comArp); falhas++; }
   printf("presets: %d, problemas: %d\n",aura::kNumFactory,falhas);
   return falhas?1:0;
 }

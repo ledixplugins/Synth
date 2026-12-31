@@ -1,6 +1,18 @@
 [
   {
     "version": "3.0.0",
+    "date": "2026-12-30",
+    "titulo": "Os 36 timbres clássicos estão de volta",
+    "itens": [
+      "Os 36 presets que o AURA Synth tinha antes voltaram, da posição 029 à 064, num grupo próprio da lista: CLÁSSICOS. Os 28 primeiros não mudaram.",
+      "Todos foram conferidos na afinação e abrem com volume parecido com o dos outros. Em FUNK SLAP e CHORUS WIDE o grave ficou mais firme.",
+      "Alguns nomes ficaram mais curtos, para caber também no visor do teclado: WORSHIP SYNTH BASS agora é WORSHIP BASS, SUB BASS é SUB CLASSIC e DRIVE (SOFT) é DRIVE SOFT.",
+      "Seus presets, favoritos e setlists continuam no lugar. Quem chama os próprios presets por número (Program Change) deve somar 36.",
+      "No plugin da DAW, os 36 chegam ao baixar o instalador de novo."
+    ]
+  },
+  {
+    "version": "3.0.0",
     "date": "2026-12-28",
     "titulo": "O número acompanha o AURA Keys 3.0.0",
     "itens": [

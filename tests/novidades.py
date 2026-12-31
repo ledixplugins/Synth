@@ -18,10 +18,10 @@ with sync_playwright() as p:
         pg=nova(); pg.evaluate("document.getElementById('menuBtn').click()")
         with pg.expect_download(timeout=8000) as d: pg.evaluate(f"document.getElementById('{btn}').click()")
         z=zipfile.ZipFile(d.value.path()); nomes=[n for n in z.namelist() if n.endswith('.'+kind)]
-        conferir(len(nomes)==28 and z.testzip() is None, f'exportar .{kind}: zip com 28 arquivos ({len(nomes)})')
+        conferir(len(nomes)==64 and z.testzip() is None, f'exportar .{kind}: zip com 64 arquivos ({len(nomes)})')
         tmp=tempfile.mkdtemp(); z.extractall(tmp); n0=pg.evaluate("window.__live.presets().length")
         pg.set_input_files('#fileIn',[os.path.join(tmp,n) for n in nomes]); pg.wait_for_timeout(2200)
-        conferir(pg.evaluate("window.__live.presets().length")-n0==28 and not pg.errs, f'.{kind}: os 28 voltam para o AURA sem erro')
+        conferir(pg.evaluate("window.__live.presets().length")-n0==64 and not pg.errs, f'.{kind}: os 64 voltam para o AURA sem erro')
         pg.close()
     # 2) não existe mais modo demonstração: com o endereço antigo (?demo=1) o AURA abre completo e exporta
     pg=b.new_page(viewport={'width':1280,'height':800},accept_downloads=True); pg.goto(URL+'?demo=1'); pg.wait_for_timeout(900)
@@ -52,9 +52,9 @@ with sync_playwright() as p:
     # 5) lista de presets por família e busca
     pg=nova(); pg.click('.brand'); pg.wait_for_timeout(300); pg.click('#oled'); pg.wait_for_timeout(400)
     grupos=pg.evaluate("[...document.querySelectorAll('#pList .pgrp')].map(e=>e.textContent)"); linhas=pg.evaluate("document.querySelectorAll('#pList .prow').length")
-    conferir(grupos==['AURA KEYS'] and linhas==28, f'lista com os 28 presets do AURA Keys num grupo só ({len(grupos)} grupos, {linhas} linhas)')
+    conferir(grupos==['AURA KEYS','CLÁSSICOS'] and linhas==64, f'lista com os 64 presets em dois grupos, AURA Keys e clássicos ({len(grupos)} grupos, {linhas} linhas)')
     pg.fill('#pSearch','sub'); pg.wait_for_timeout(200)
-    conferir(pg.evaluate("document.querySelectorAll('#pList .pgrp').length")==0 and pg.evaluate("document.querySelectorAll('#pList .prow').length")==6, 'busca "sub" acha 6 presets e esconde os títulos')
+    conferir(pg.evaluate("document.querySelectorAll('#pList .pgrp').length")==0 and pg.evaluate("document.querySelectorAll('#pList .prow').length")==15, 'busca "sub" acha 15 presets e esconde os títulos')
     pg.fill('#pSearch',''); pg.click('#pCats button:text-is("PLUCK")'); pg.wait_for_timeout(200)
     conferir(pg.evaluate("document.querySelectorAll('#pList .pgrp').length")==0,'com filtro de categoria os títulos de família somem'); pg.close()
     b.close()

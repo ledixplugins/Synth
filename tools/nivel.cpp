@@ -32,10 +32,13 @@ static std::vector<double> pesoK(const std::vector<float>& x) {
     return y;
 }
 template <class V> static double max400(const V& x) { const size_t J = 19200, H = 2400; double m = 1e-12; for (size_t i = 0; i + J <= x.size(); i += H) { double s = 0; for (size_t k = 0; k < J; k++) s += (double)x[i + k] * x[i + k]; m = std::max(m, s / J); } return 10 * std::log10(m); }
+// (o volume do motor muda em rampa: sem 50 ms de silêncio antes, o ataque de um pluck era medido com o volume padrão. Só nos clássicos,
+// da 029 em diante: os 28 do AURA Keys já foram nivelados e publicados sem isso e não mudam)
+static bool aquece(const FactoryPreset& P) { return &P - kFactory >= 28; }
 static Med mede(const FactoryPreset& P, float vol, float dl) {
     Med r; const int V = par("vol"); FxParams q = efeitos(P); if (q.d) q.dl = dl; double soma = 0;
     for (int forca : {127, 100}) for (int n : NOTAS) {
-        const int N = 62400; Engine e; e.prepare(SR); for (int k = 0; k < NP; k++) e.p[k] = P.v[k]; e.p[V] = vol; e.reset(); e.noteOn(n, forca);
+        const int N = 62400; Engine e; e.prepare(SR); for (int k = 0; k < NP; k++) e.p[k] = P.v[k]; e.p[V] = vol; e.reset(); if (aquece(P)) for (int i = 0; i < 2400; i++) { float o; e.process(&o, 1); } e.noteOn(n, forca);
         std::vector<float> x(N), L(N), R(N); for (int i = 0; i < N; i++) { float o; e.process(&o, 1); x[i] = (float)e.preOut; }   // (sem o limitador: ele não deve agir)
         Fx f; f.prepare(SR); f.process(q, x.data(), L.data(), R.data(), N);
         const double esc = forca == 127 ? JOELHO / FORTE : 1.0;
