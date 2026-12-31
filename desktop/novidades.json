@@ -1,6 +1,17 @@
 [
   {
     "version": "3.0.0",
+    "date": "2026-12-31",
+    "titulo": "Os timbres clássicos na altura e no volume dos 28 primeiros",
+    "itens": [
+      "17 baixos clássicos desceram uma oitava. Agora, ao trocar de WARM BASS para DRIVE, por exemplo, a mesma tecla continua na mesma região grave.",
+      "LEAD MONO, LEAD SOFT, os PLUCK e os baixos FUNK PLUCK, FUNK SLAP, POP ROUND, ROCK GRIT e $24$ ganharam um reverb leve. Os subs continuam secos.",
+      "Os timbres DRIVE ficaram mais diferentes entre si: BAD!BASS abre o filtro a cada nota, DRIVE SOFT está mais escuro.",
+      "Os 28 primeiros e os seus presets não mudaram. No plugin da DAW, o ajuste chega ao baixar o instalador de novo."
+    ]
+  },
+  {
+    "version": "3.0.0",
     "date": "2026-12-30",
     "titulo": "Os 36 timbres clássicos estão de volta",
     "itens": [
