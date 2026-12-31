@@ -2,6 +2,16 @@
   {
     "version": "3.0.0",
     "date": "2026-12-31",
+    "titulo": "AMBER SUB e 808 BOOM corrigidos",
+    "itens": [
+      "AMBER SUB subiu uma oitava: nas teclas graves, quase todo o som ficava abaixo do que dá para ouvir.",
+      "808 BOOM não balança mais a afinação: agora cada nota fica firme. O arpejador continua ligado.",
+      "Os outros timbres e os seus presets salvos não mudaram. No plugin da DAW, o ajuste chega ao baixar o instalador de novo."
+    ]
+  },
+  {
+    "version": "3.0.0",
+    "date": "2026-12-31",
     "titulo": "Os timbres clássicos na altura e no volume dos 28 primeiros",
     "itens": [
       "17 baixos clássicos desceram uma oitava. Agora, ao trocar de WARM BASS para DRIVE, por exemplo, a mesma tecla continua na mesma região grave.",
