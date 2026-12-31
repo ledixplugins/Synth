@@ -29,37 +29,37 @@
   "79c3c01ec01ee9e7",
   "565b5d53407001b7",
   "classico-d66f9fc99f538bf3",
-  "classico-a61c41c2fed5ccc1",
+  "classico-d489c45b7d0a8aea",
   "classico-6508357c1ff18bf7",
   "classico-b950b143e8438ce7",
   "classico-d18afd3d37f3d5c7",
   "classico-1b7771ff559447ce",
-  "classico-58d2e529b042de94",
-  "classico-89f1d3e5592b320f",
-  "classico-ab240f083f549a83",
-  "classico-6bd8c5a90470656e",
-  "classico-688a52a5476f9973",
-  "classico-998d342833f3e97b",
-  "classico-3989c05facfc8160",
-  "classico-84b211722e3bcde1",
-  "classico-39df9c6f75d81f53",
+  "classico-e4b780a9381a4cf8",
+  "classico-483d24a1c126b612",
+  "classico-ec54a11600b83066",
+  "classico-6dba80cfca72d0d1",
+  "classico-f9bf29b42e09905b",
+  "classico-f3ea1c78a4030f36",
+  "classico-6bd8c995165fcd78",
+  "classico-9fdebfe822d53903",
+  "classico-9cda3c1933d0db2d",
   "classico-1be40974c1857fa3",
   "classico-4b8c471841ee61c3",
   "classico-4646e2dffa855d4a",
   "classico-f60ec07650c1392d",
-  "classico-ac37185b9e76c447",
-  "classico-f942b279f6c9d0d0",
-  "classico-69517766ad9c126d",
-  "classico-cafed9c625c34e1e",
-  "classico-9e102d6d1ee51916",
-  "classico-71a8dd02c46e00fd",
-  "classico-c9736edf82a87299",
+  "classico-7617a7b06d27af4b",
+  "classico-4801801d4cd0d33a",
+  "classico-d575a8585a64c5ae",
+  "classico-855503819b997ed5",
+  "classico-2d3c8a0d33e5e9a9",
+  "classico-b53eb473ac635b98",
+  "classico-91ba2aa70cf958d4",
   "classico-53cf9cdfff528372",
-  "classico-9ed34f9642596a6d",
-  "classico-e639ca350614e776",
-  "classico-cba693a28bf9f407",
-  "classico-b7218b891874967d",
-  "classico-ae6bb0c4094a2592",
+  "classico-8e011a4d7a938d52",
+  "classico-a787967a9e1ccc8c",
+  "classico-dfb776f78126f36b",
+  "classico-43a916ab3dd38f83",
+  "classico-b834ffc92dcab370",
   "classico-9e845057c7ee934f",
   "classico-00993930926b9890",
   "classico-52f738b5650a9e76",
@@ -1501,7 +1501,7 @@
   },
   {
    "name": "DEEP SUBBASS",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.75,
    "sub": 0.35,
@@ -1513,7 +1513,7 @@
    "d": 0.295,
    "s": 0.59,
    "r": 0.19,
-   "vol": 0.785
+   "vol": 0.914
   },
   {
    "name": "SUB CLASSIC",
@@ -1628,7 +1628,7 @@
   },
   {
    "name": "SUB",
-   "oct": -1,
+   "oct": -2,
    "wave": "triangle",
    "lvl": 0.8,
    "sub": 0.5,
@@ -1645,7 +1645,7 @@
    "d": 0.35,
    "s": 0.95,
    "r": 0.15,
-   "vol": 0.925,
+   "vol": 1.068,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1654,7 +1654,7 @@
   },
   {
    "name": "SUB AGRO",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.8,
    "sub": 0.4,
@@ -1672,7 +1672,7 @@
    "d": 0.32,
    "s": 0.92,
    "r": 0.12,
-   "vol": 0.63,
+   "vol": 0.73,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1681,7 +1681,7 @@
   },
   {
    "name": "SUB ARP",
-   "oct": -1,
+   "oct": -2,
    "wave": "triangle",
    "lvl": 0.8,
    "sub": 0.3,
@@ -1698,7 +1698,7 @@
    "d": 0.18,
    "s": 0.8,
    "r": 0.06,
-   "vol": 0.877,
+   "vol": 1.025,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1716,7 +1716,7 @@
   },
   {
    "name": "SUB AGRO ARP",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.8,
    "sub": 0.35,
@@ -1734,7 +1734,7 @@
    "d": 0.18,
    "s": 0.85,
    "r": 0.06,
-   "vol": 0.663,
+   "vol": 0.761,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1752,7 +1752,7 @@
   },
   {
    "name": "DRIVE",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.85,
    "sub": 0.18,
@@ -1770,7 +1770,7 @@
    "d": 0.35,
    "s": 0.88,
    "r": 0.12,
-   "vol": 0.591,
+   "vol": 0.691,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1779,55 +1779,55 @@
   },
   {
    "name": "DRIVE STAGE2",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.9,
    "sub": 0.12,
-   "cut": 0.21,
-   "res": 0,
-   "fenv": 0.5,
+   "cut": 0.204,
+   "res": 0.169,
+   "fenv": 1.135,
    "kt": 0.3,
-   "drv": 0.96,
+   "drv": 0.689,
    "ovl": 0.75,
    "fa": 0.003,
-   "fd": 0.28,
-   "fs": 0.62,
+   "fd": 0.08,
+   "fs": 0.836,
    "fr": 0.2,
    "a": 0.003,
    "d": 0.32,
    "s": 0.9,
    "r": 0.12,
-   "vol": 1.079,
+   "vol": 1.013,
    "efx": {
     "d": 1,
-    "dr": 0.25,
-    "dp": 0.65,
-    "dl": 0.381,
+    "dr": 0.13,
+    "dp": 0.706,
+    "dl": 0.449,
     "m": 0,
     "rv": 0
    }
   },
   {
    "name": "DRIVE SOFT",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.85,
    "sub": 0.18,
-   "cut": 0.48,
-   "res": 0.08,
-   "fenv": 0.4,
+   "cut": 0.427,
+   "res": 0.036,
+   "fenv": 0.432,
    "kt": 0.3,
-   "drv": 0.25,
+   "drv": 0.735,
    "ovl": 0.1,
    "fa": 0.004,
-   "fd": 0.3,
-   "fs": 0.55,
+   "fd": 0.381,
+   "fs": 0.73,
    "fr": 0.2,
    "a": 0.004,
    "d": 0.35,
    "s": 0.88,
    "r": 0.12,
-   "vol": 0.586,
+   "vol": 0.722,
    "efx": {
     "d": 0,
     "m": 0,
@@ -1836,7 +1836,7 @@
   },
   {
    "name": "DRIVE HEAVY",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "lvl": 0.9,
    "sub": 0.15,
@@ -1854,37 +1854,37 @@
    "d": 0.32,
    "s": 0.9,
    "r": 0.12,
-   "vol": 1.057,
+   "vol": 1.059,
    "efx": {
     "d": 1,
     "dr": 0.3,
     "dp": 0.6,
-    "dl": 0.374,
+    "dl": 0.437,
     "m": 0,
     "rv": 0
    }
   },
   {
    "name": "BAD!BASS",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.85,
    "sub": 0.3,
-   "cut": 0.52,
-   "res": 0.1,
-   "fenv": 0.4,
+   "cut": 0.472,
+   "res": 0.269,
+   "fenv": 1.202,
    "kt": 0.25,
-   "drv": 0.4,
+   "drv": 0.775,
    "ovl": 0.2,
    "fa": 0.004,
-   "fd": 0.3,
-   "fs": 0.6,
+   "fd": 0.157,
+   "fs": 0.212,
    "fr": 0.18,
    "a": 0.004,
    "d": 0.35,
    "s": 0.9,
    "r": 0.15,
-   "vol": 0.58,
+   "vol": 0.791,
    "efx": {
     "d": 0,
     "m": 0,
@@ -2008,7 +2008,7 @@
   },
   {
    "name": "FUNK PLUCK",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "lvl": 0.85,
    "sub": 0.15,
@@ -2026,16 +2026,19 @@
    "d": 0.3,
    "s": 0.5,
    "r": 0.1,
-   "vol": 0.899,
+   "vol": 0.902,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.2,
+    "rl": 0.2
    }
   },
   {
    "name": "FUNK SLAP",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "w2": "square",
    "l2": 0.15,
@@ -2056,16 +2059,19 @@
    "d": 0.22,
    "s": 0.4,
    "r": 0.08,
-   "vol": 0.895,
+   "vol": 0.869,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.2,
+    "rl": 0.2
    }
   },
   {
    "name": "POP ROUND",
-   "oct": -1,
+   "oct": -2,
    "wave": "triangle",
    "lvl": 0.85,
    "sub": 0.3,
@@ -2083,16 +2089,19 @@
    "d": 0.3,
    "s": 0.85,
    "r": 0.14,
-   "vol": 0.866,
+   "vol": 1.025,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.2,
+    "rl": 0.2
    }
   },
   {
    "name": "ROCK GRIT",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "lvl": 0.9,
    "sub": 0.2,
@@ -2110,19 +2119,22 @@
    "d": 0.32,
    "s": 0.9,
    "r": 0.12,
-   "vol": 1.001,
+   "vol": 1.007,
    "efx": {
     "d": 1,
     "dr": 0.2,
     "dp": 0.55,
-    "dl": 0.383,
+    "dl": 0.461,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.2,
+    "rl": 0.17
    }
   },
   {
    "name": "$24$",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "w2": "sawtooth",
    "l2": 0.8,
@@ -2143,11 +2155,14 @@
    "d": 0.32,
    "s": 0.9,
    "r": 0.12,
-   "vol": 0.861,
+   "vol": 0.884,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.25,
+    "rl": 0.22
    }
   },
   {
@@ -2173,11 +2188,14 @@
    "d": 0.4,
    "s": 0.85,
    "r": 0.2,
-   "vol": 0.949,
+   "vol": 0.905,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 2,
+    "rm": 0.35,
+    "rl": 0.3
    }
   },
   {
@@ -2203,11 +2221,14 @@
    "d": 0.45,
    "s": 0.85,
    "r": 0.28,
-   "vol": 0.968,
+   "vol": 0.96,
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 2,
+    "rm": 0.45,
+    "rl": 0.32
    }
   },
   {
@@ -2266,7 +2287,10 @@
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.35,
+    "rl": 0.28
    }
   },
   {
@@ -2294,7 +2318,10 @@
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 2,
+    "rm": 0.3,
+    "rl": 0.28
    }
   },
   {
@@ -2321,12 +2348,15 @@
    "efx": {
     "d": 0,
     "m": 0,
-    "rv": 0
+    "rv": 1,
+    "rt": 0,
+    "rm": 0.3,
+    "rl": 0.22
    }
   },
   {
    "name": "CHORUS",
-   "oct": -1,
+   "oct": -2,
    "wave": "square",
    "lvl": 0.8,
    "sub": 0.2,
@@ -2344,7 +2374,7 @@
    "d": 0.35,
    "s": 0.9,
    "r": 0.16,
-   "vol": 0.557,
+   "vol": 0.65,
    "efx": {
     "d": 0,
     "m": 1,
@@ -2356,7 +2386,7 @@
   },
   {
    "name": "CHORUS WIDE",
-   "oct": -1,
+   "oct": -2,
    "wave": "sawtooth",
    "w2": "sawtooth",
    "l2": 0.8,
@@ -2377,7 +2407,7 @@
    "d": 0.35,
    "s": 0.9,
    "r": 0.16,
-   "vol": 0.749,
+   "vol": 0.747,
    "efx": {
     "d": 0,
     "m": 1,
